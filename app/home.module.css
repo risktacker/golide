@@ -63,7 +63,7 @@
 
 /* Everything GOLIDE does */
 .doorsSection{padding:24px 0 96px}
-.doorsSection h2,.blockHead h2,.founder h2,.contact h2{margin:0; font-size:clamp(28px,3vw,40px); line-height:1.15; font-weight:450; letter-spacing:-.025em}
+.doorsSection h2,.sectionTitle,.blockHead h2,.founder h2,.contact h2{margin:0; font-size:clamp(28px,3vw,40px); line-height:1.15; font-weight:450; letter-spacing:-.025em}
 .doors{margin:36px 0 0; padding:0; list-style:none; border-top:1px solid var(--line)}
 .doors li{border-bottom:1px solid var(--line)}
 .door{display:grid; grid-template-columns:200px minmax(0,1fr) 150px 28px; align-items:center; gap:28px; padding:30px 8px; text-decoration:none; transition:background .2s}

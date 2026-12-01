@@ -83,15 +83,9 @@ const worker = {
         return Response.redirect(`https://marketplace.golidee.com${url.pathname.slice(0, -1)}${url.search}`, 308);
       }
 
-      // The free library (2026-12-01): 3D blocks playing live, the kit and the video guides (public/free/).
-      if (url.pathname === "/free" || url.pathname === "/free/" || url.pathname === "/free/block" || url.pathname === "/free/block/") {
-        const page = url.pathname.startsWith("/free/block") ? "/free/block" : "/free/";
-        const assetResponse = await env.ASSETS.fetch(new Request(new URL(page, request.url), request));
-        const headers = new Headers(assetResponse.headers);
-        headers.set("content-type", "text/html; charset=utf-8");
-        headers.set("cache-control", "public, max-age=300");
-        return new Response(assetResponse.body, { status: assetResponse.status, headers });
-      }
+      // The free library (/free, /free/block) is a page of the Next app (both themes, site header and footer); its
+      // data and the 3D kit stay static in public/free/. wrangler.jsonc routes these paths to the worker first so the
+      // exported static index.html/block.html are never served in their place.
 
       // Every product lives at marketplace.golidee.com/<slug> (its canonical URL, see
       // market-links.ts). A single lowercase slug segment that isn't an app route or a
