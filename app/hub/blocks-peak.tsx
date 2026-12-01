@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./hub.module.css";
+import { useSiteTheme } from "./use-theme";
 
 // Exhibit 2, the peak. The stage holds while scrolling walks the collection: a beat of dark, then one block at a time,
 // each landing whole with its label. The still shows at once; the live player (/free/embed, its own three.js page, the
@@ -17,6 +18,7 @@ export default function BlocksPeak({ total }: { total: number }) {
   const [at, setAt] = useState(-1);
   const [liveFor, setLiveFor] = useState("");
   const [reduced, setReduced] = useState(false);
+  const light = useSiteTheme() === "light";
 
   useEffect(() => {
     fetch("/free/blocks.json").then((r) => r.json()).then((d: { blocks: Block[] }) => {
@@ -46,7 +48,8 @@ export default function BlocksPeak({ total }: { total: number }) {
 
   const shown = reduced ? 0 : at;
   const block = shown >= 0 ? blocks[shown] : undefined;
-  const live = !!block && liveFor === block.id;
+  const liveKey = block ? `${block.id}-${light ? "l" : "d"}` : "";
+  const live = !!block && liveFor === liveKey;
   const download = `/api/free/download?${block ? `block=${block.id}&` : ""}from=home`;
 
   return <section id="blocks" data-exhibit="" className={`${styles.peak} ${reduced ? styles.peakReduced : ""}`} aria-labelledby="blocks-title">
@@ -58,10 +61,10 @@ export default function BlocksPeak({ total }: { total: number }) {
     <div ref={root} className={styles.peakPin}>
     <div className={styles.peakStage}>
       <div className={`${styles.peakObject} ${block ? styles.peakObjectOn : ""}`}>
-        {block && <img key={`s-${block.id}`} className={`${styles.peakStill} ${live ? styles.peakStillOff : ""}`} src={`/free/stills/${block.id}.webp`} alt="" aria-hidden="true"/>}
-        {block && <iframe key={block.id} className={`${styles.peakLive} ${live ? styles.peakLiveOn : ""}`} src={`/free/embed?id=${block.id}`}
+        {block && <img key={`s-${block.id}`} className={`${styles.peakStill} ${live ? styles.peakStillOff : ""}`} src={`/free/stills/${block.id}${light ? "-clear" : ""}.webp`} alt="" aria-hidden="true"/>}
+        {block && <iframe key={`${block.id}-${light ? "l" : "d"}`} className={`${styles.peakLive} ${live ? styles.peakLiveOn : ""}`} src={`/free/embed?id=${block.id}${light ? "&bg=none" : ""}`}
           title={`${block.name}, a free 3D block, playing live`} tabIndex={-1}
-          onLoad={() => { const id = block.id; setTimeout(() => setLiveFor(id), 450); }}/>}
+          onLoad={() => { const k = liveKey; setTimeout(() => setLiveFor(k), 450); }}/>}
       </div>
       <div className={`${styles.peakLabel} ${block ? styles.peakLabelOn : ""}`}>
         <dl className={`${styles.label} ${block ? styles.labelOn : ""}`} aria-live="polite">

@@ -110,7 +110,7 @@ export default async function Home() {
           </dl>
         </article>
         <article data-x="enter" className={styles.exhibit}>
-          <div className={styles.wipe}><img className={styles.fit} src="/free/stills/metaphor-gauge.webp" alt="" loading="lazy"/></div>
+          <div className={styles.wipe}><img className={`${styles.fit} ${styles.onDark}`} src="/free/stills/metaphor-gauge.webp" alt="" loading="lazy"/><img className={`${styles.fit} ${styles.onLight}`} src="/free/stills/metaphor-gauge-clear.webp" alt="" loading="lazy"/></div>
           <dl className={styles.plate}>
             <dt>Market Systems</dt>
             <dd>Risk and execution tools for traders.</dd>
@@ -118,7 +118,7 @@ export default async function Home() {
           </dl>
         </article>
         <article data-x="enter" className={styles.exhibit}>
-          <div className={styles.wipe}><img className={styles.fit} src="/free/stills/glass-server.webp" alt="" loading="lazy"/></div>
+          <div className={styles.wipe}><img className={`${styles.fit} ${styles.onDark}`} src="/free/stills/glass-server.webp" alt="" loading="lazy"/><img className={`${styles.fit} ${styles.onLight}`} src="/free/stills/glass-server-clear.webp" alt="" loading="lazy"/></div>
           <dl className={styles.plate}>
             <dt>Studio</dt>
             <dd>Our content engine. It plans, records, edits and publishes video and posts from one place. The blocks above come from it.</dd>

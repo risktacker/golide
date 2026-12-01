@@ -12,10 +12,6 @@ export const EXHIBIT_EVENT = "golide:exhibit";
 
 export default function HubDriver() {
   useEffect(() => {
-    const html = document.documentElement;
-    const before = { theme: html.dataset.theme, dark: html.classList.contains("dark") };
-    html.dataset.theme = "dark"; html.classList.add("dark"); html.dataset.page = "home";
-
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
     const acts = [...document.querySelectorAll<HTMLElement>("[data-x]")];
@@ -64,9 +60,6 @@ export default function HubDriver() {
       removeEventListener("scroll", request); removeEventListener("resize", request); removeEventListener("pointermove", lean);
       reduced.removeEventListener("change", request);
       if (frame) cancelAnimationFrame(frame);
-      if (before.theme) html.dataset.theme = before.theme;
-      if (!before.dark) html.classList.remove("dark");
-      delete html.dataset.page;
     };
   }, []);
   return null;

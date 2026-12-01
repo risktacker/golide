@@ -1,5 +1,6 @@
-/* golidee.com front page (2026-12-01, scroll-craft method). A night gallery: one dark ground for the whole page,
-   objects lit on it, plain labels, one gold accent. Dark only on this page (no light variant, no boxes on white).
+/* golidee.com front page (2026-12-01, scroll-craft method). A gallery: one ground for the whole page, objects sit
+   straight on it, plain labels, one gold accent. Dark and light both: in light mode the 3D blocks render with a clear
+   background (embed ?bg=none, *-clear stills), so nothing dark ever sits on the white page.
    Motion is transform/opacity/clip-path driven from --p (written by hub-driver.tsx). */
 .hub{
   --canvas:#0b0c10; --surface:#121419; --ink:#ecedef; --ink-soft:#a3a7b1; --line:rgba(236,237,239,.1);
@@ -13,7 +14,9 @@
 .hub a{color:inherit}
 .hub a:focus-visible,.hub button:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:6px}
 .hub ::selection{background:var(--accent); color:var(--accent-ink)}
-:global(html[data-page="home"]) button[aria-label="Switch between light and dark theme"]{display:none}
+.onLight{display:none!important}
+:global([data-theme="light"]) .onLight{display:block!important}
+:global([data-theme="light"]) .onDark{display:none!important}
 .srOnly{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 
 /* Shared controls and labels */
@@ -180,6 +183,23 @@
 .markItemLit{color:var(--ink)}
 .markItem:hover,.markItemLit:hover{background:rgba(236,237,239,.06)}
 .markItemLit[aria-current="true"]::after{content:""; display:inline-block; width:6px; height:6px; margin-left:10px; border-radius:50%; background:var(--accent); vertical-align:middle}
+
+/* Light mode: the same gallery by day. Same layout, the site's light ground, ink points, darker gold. */
+:global([data-theme="light"]) .hub{--canvas:#f7f8fa; --surface:#eceef2; --ink:#101113; --ink-soft:#575b65; --line:rgba(16,17,19,.1);
+  --accent:#9d781f; --accent-ink:#ffffff; --live:#3f7a52}
+:global([data-theme="light"]) .gInner{background:#868a94}
+:global([data-theme="light"]) .halo{background:radial-gradient(closest-side, rgba(157,120,31,.2), rgba(157,120,31,0))}
+:global([data-theme="light"]) .planeNear i:nth-child(1),:global([data-theme="light"]) .planeNear i:nth-child(3){background:rgba(16,17,19,.07)}
+:global([data-theme="light"]) .planeNear i:nth-child(2){background:rgba(157,120,31,.16)}
+:global([data-theme="light"]) .wipe .fit{background:transparent}
+:global([data-theme="light"]) .cover{box-shadow:0 30px 50px -26px rgba(16,17,19,.45)}
+:global([data-theme="light"]) .markButton{background:rgba(247,248,250,.82)}
+:global([data-theme="light"]) .pt{fill:rgba(16,17,19,.14)}
+:global([data-theme="light"]) .ptLit{fill:rgba(16,17,19,.62)}
+:global([data-theme="light"]) .ptNow{fill:#101113}
+:global([data-theme="light"]) .markList{background:rgba(255,255,255,.96); box-shadow:0 24px 50px -20px rgba(16,17,19,.25)}
+:global([data-theme="light"]) .markItem:hover,:global([data-theme="light"]) .markItemLit:hover{background:rgba(16,17,19,.05)}
+:global([data-theme="light"]) .study img{filter:none}
 
 /* Phones: separate composition, not a shrunk desktop */
 @media (max-width:900px){
