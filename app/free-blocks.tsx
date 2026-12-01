@@ -33,7 +33,7 @@ export default function FreeBlocks() {
         <p style={{ color: "var(--gold, #E9C46A)", letterSpacing: ".14em", fontWeight: 700, fontSize: ".75rem", textTransform: "uppercase", margin: 0 }}>Free, playing live</p>
         <h2 id="free-3d-title" style={{ margin: ".25em 0 0" }}>The 3D blocks from our videos</h2>
       </div>
-      <a href="/free/golide-3d-blocks.zip" download style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 16px", borderRadius: 12, background: "#E9C46A", color: "#0b0c10", fontWeight: 700, textDecoration: "none" }}>
+      <a href={`/api/free/download?block=${current}&from=home`} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 16px", borderRadius: 12, background: "#E9C46A", color: "#0b0c10", fontWeight: 700, textDecoration: "none" }}>
         <Download size={16} aria-hidden="true" /> Download all, free
       </a>
     </div>
@@ -59,7 +59,7 @@ export default function FreeBlocks() {
             </button>)}
           </div>
         </div>)}
-        <p style={{ opacity: .7, fontSize: ".9rem", marginTop: 6 }}>Tap one to watch it move. Every block is free to use in your own videos and pages. <a href="/free/" style={{ color: "#E9C46A" }}>See them all</a></p>
+        <p style={{ opacity: .7, fontSize: ".9rem", marginTop: 6 }}>Tap one to watch it move. Every block is free to use in your own videos and pages; downloading needs a free GOLIDE account. <a href="/free/" style={{ color: "#E9C46A" }}>See them all</a></p>
       </div>
     </div>
   </section>;

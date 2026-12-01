@@ -27,6 +27,6 @@ export async function POST(request: Request) {
   const user = toGolideUser(payload.user as Parameters<typeof toGolideUser>[0]);
   if (!user) return NextResponse.json({ error: "Google sign-in did not return a usable account." }, { status: 502 });
 
-  await createGolideSession(user, request.url);
+  await createGolideSession(user, request, "google");
   return NextResponse.json({ ok: true, returnTo: new URL(flow.returnTo, flow.origin).toString() });
 }

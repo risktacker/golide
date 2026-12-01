@@ -53,6 +53,7 @@ export default function LoginClient({ returnTo, alreadySignedIn }: Props) {
     } finally { setLoading(false); }
   }
 
+  const forDownload = returnTo.startsWith("/account?download=");
   const googleUrl = `/api/auth/oauth/google?returnTo=${encodeURIComponent(returnTo)}`;
   const submitLabel = loading ? "Working…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link";
 
@@ -64,7 +65,9 @@ export default function LoginClient({ returnTo, alreadySignedIn }: Props) {
       <h1>{HEADINGS[mode]}</h1>
       <p className={styles.lead}>{mode === "forgot"
         ? "Enter the email you use for GOLIDE and we will send you a link to set a new password."
-        : "Sign in once, then keep your toolkit progress and account state when you return."}</p>
+        : forDownload
+          ? "The 3D blocks are free. Sign in or create a free account and your download starts straight away."
+          : "Sign in once, then keep your toolkit progress and account state when you return."}</p>
 
       {alreadySignedIn ? <a className={styles.continueButton} href={returnTo}>Continue to GOLIDE</a> : <>
         {mode !== "forgot" && <>

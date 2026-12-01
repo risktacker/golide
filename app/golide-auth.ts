@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { type AuthMethod, countryOf, recordSignIn } from "./golide-records";
 
 export type GolideUser = { displayName: string; email: string; id: string };
 export type SupabaseAuthUser = { id?: string; email?: string; user_metadata?: Record<string, unknown> | null };
@@ -84,8 +85,10 @@ export function toGolideUser(user: SupabaseAuthUser | null | undefined): GolideU
   return { id, email, displayName: displayName?.trim() || email };
 }
 
-export async function createGolideSession(user: GolideUser, requestUrl?: string) {
+export async function createGolideSession(user: GolideUser, request: Request, method: AuthMethod) {
+  const requestUrl = request.url;
   await ensureAuthTable();
+  await recordSignIn(user, method, countryOf(request));
   const token = randomToken();
   const hash = await sha256(token);
   const now = Date.now();

@@ -26,7 +26,7 @@ interface ExecutionContext {
 const marketplaceReservedSegments = new Set([
   "jobsearch", "partners", "manage", "shared", "studio", "content-engine", "ventures",
   "api", "auth", "login", "admin-only", "founder", "portfolio", "privacy", "projects", "research", "terms",
-  "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free",
+  "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free", "account",
 ]);
 
 const worker = {
@@ -44,6 +44,15 @@ const worker = {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("returnTo", returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/");
       return Response.redirect(loginUrl, 307);
+    }
+
+    // The free 3D kit needs a free account (owner 2026-12-01). wrangler.jsonc routes this path to the worker first
+    // (assets.run_worker_first), so the zip is never handed out as a plain static file; the API route checks the
+    // sign-in, records the download and streams the zip.
+    if (url.pathname === "/free/golide-3d-blocks.zip") {
+      const gate = new URL("/api/free/download", request.url);
+      gate.searchParams.set("from", "direct");
+      return Response.redirect(gate, 302);
     }
 
     if (!marketplaceHost && ["/studio", "/studio/", "/content-engine", "/content-engine/"].includes(url.pathname)) {

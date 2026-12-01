@@ -33,6 +33,6 @@ export async function POST(request: Request) {
   }
   if (!user) return NextResponse.json({ error: "Supabase did not return a usable user account." }, { status: 502 });
 
-  await createGolideSession(user, request.url);
+  await createGolideSession(user, request, "password");
   return NextResponse.json({ ok: true, returnTo });
 }

@@ -23,7 +23,7 @@ export default function AccountControl() {
 
   const firstName = user.displayName.split(/\s+/)[0] || user.email;
   return <div className="account-control">
-    <span className="account-identity" title={user.displayName || user.email}>{user.isAdmin ? "Admin" : "Account"} · {firstName}</span>
+    <a className="account-identity" href="/account" title={user.displayName || user.email}>{user.isAdmin ? "Admin" : "Account"} · {firstName}</a>
     <form action="/auth/signout" method="post">
       <input type="hidden" name="returnTo" value={returnTo}/>
       <button className="auth-nav-button" type="submit">Sign out</button>

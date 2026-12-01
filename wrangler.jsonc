@@ -21,7 +21,8 @@
 
   // worker/index.ts calls env.ASSETS directly (toolkit page, marketplace
   // assets, image optimizer). The directory is set by the Vite plugin.
-  "assets": { "binding": "ASSETS" },
+  // run_worker_first: the 3D kit zip goes through the worker's sign-in gate (worker/index.ts), never straight out.
+  "assets": { "binding": "ASSETS", "run_worker_first": ["/free/golide-3d-blocks.zip"] },
 
   // Set these as secrets (they survive every deploy, never live in git):
   //   npx wrangler secret put NEXT_PUBLIC_SUPABASE_URL

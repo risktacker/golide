@@ -31,6 +31,6 @@ export async function POST(request: Request) {
   }
 
   const user = toGolideUser(payload as Parameters<typeof toGolideUser>[0]);
-  if (user) await createGolideSession(user, request.url);
+  if (user) await createGolideSession(user, request, "password-reset");
   return NextResponse.json({ ok: true, signedIn: Boolean(user) });
 }
