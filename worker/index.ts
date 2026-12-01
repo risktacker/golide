@@ -26,7 +26,7 @@ interface ExecutionContext {
 const marketplaceReservedSegments = new Set([
   "jobsearch", "partners", "manage", "shared", "studio", "content-engine", "ventures",
   "api", "auth", "login", "admin-only", "founder", "portfolio", "privacy", "projects", "research", "terms",
-  "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos",
+  "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free",
 ]);
 
 const worker = {
@@ -72,6 +72,16 @@ const worker = {
       // which Search Console reports as "Alternate page with proper canonical tag".
       if (url.pathname === "/jobsearch/" || url.pathname === "/partners/") {
         return Response.redirect(`https://marketplace.golidee.com${url.pathname.slice(0, -1)}${url.search}`, 308);
+      }
+
+      // The free library (2026-12-01): 3D blocks playing live, the kit and the video guides (public/free/).
+      if (url.pathname === "/free" || url.pathname === "/free/" || url.pathname === "/free/block" || url.pathname === "/free/block/") {
+        const page = url.pathname.startsWith("/free/block") ? "/free/block" : "/free/";
+        const assetResponse = await env.ASSETS.fetch(new Request(new URL(page, request.url), request));
+        const headers = new Headers(assetResponse.headers);
+        headers.set("content-type", "text/html; charset=utf-8");
+        headers.set("cache-control", "public, max-age=300");
+        return new Response(assetResponse.body, { status: assetResponse.status, headers });
       }
 
       // Every product lives at marketplace.golidee.com/<slug> (its canonical URL, see

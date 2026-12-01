@@ -1,0 +1,280 @@
+{
+ "blocks": [
+  {
+   "id": "glass-laptop",
+   "group": "glass",
+   "name": "Glass Laptop",
+   "use": "A real device in clear glass; one part lifts out with its name. For explaining what is inside.",
+   "player": "glass3d.js",
+   "args": {
+    "name": "laptop"
+   }
+  },
+  {
+   "id": "glass-phone",
+   "group": "glass",
+   "name": "Glass Phone",
+   "use": "A real device in clear glass; one part lifts out with its name. For explaining what is inside.",
+   "player": "glass3d.js",
+   "args": {
+    "name": "phone"
+   }
+  },
+  {
+   "id": "glass-server",
+   "group": "glass",
+   "name": "Glass Server rack",
+   "use": "A real device in clear glass; one part lifts out with its name. For explaining what is inside.",
+   "player": "glass3d.js",
+   "args": {
+    "name": "server"
+   }
+  },
+  {
+   "id": "glass-chip",
+   "group": "glass",
+   "name": "Glass Chip",
+   "use": "A real device in clear glass; one part lifts out with its name. For explaining what is inside.",
+   "player": "glass3d.js",
+   "args": {
+    "name": "chip"
+   }
+  },
+  {
+   "id": "glass-battery",
+   "group": "glass",
+   "name": "Glass Battery",
+   "use": "A real device in clear glass; one part lifts out with its name. For explaining what is inside.",
+   "player": "glass3d.js",
+   "args": {
+    "name": "battery"
+   }
+  },
+  {
+   "id": "hero-robot",
+   "group": "hero",
+   "name": "Robot",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "robot"
+   }
+  },
+  {
+   "id": "hero-padlock",
+   "group": "hero",
+   "name": "Padlock",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "padlock"
+   }
+  },
+  {
+   "id": "hero-shield",
+   "group": "hero",
+   "name": "Shield",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "shield"
+   }
+  },
+  {
+   "id": "hero-cloud",
+   "group": "hero",
+   "name": "Cloud",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "cloud"
+   }
+  },
+  {
+   "id": "hero-database",
+   "group": "hero",
+   "name": "Database",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "database"
+   }
+  },
+  {
+   "id": "hero-brain",
+   "group": "hero",
+   "name": "Brain",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "brain"
+   }
+  },
+  {
+   "id": "hero-key",
+   "group": "hero",
+   "name": "Key",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "key"
+   }
+  },
+  {
+   "id": "hero-globe",
+   "group": "hero",
+   "name": "Globe",
+   "use": "A solid hero object that moves on the word. For a concept with a picture: security, data, AI.",
+   "player": "hero3d.js",
+   "args": {
+    "name": "globe"
+   }
+  },
+  {
+   "id": "metaphor-scales",
+   "group": "metaphor",
+   "name": "Scales",
+   "use": "Two things weighed; the heavier side drops on the word.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "scales",
+    "inputs": {
+     "left": "Free tier",
+     "right": "Paid plan",
+     "winner": "right"
+    }
+   }
+  },
+  {
+   "id": "metaphor-unlock",
+   "group": "metaphor",
+   "name": "Unlock",
+   "use": "A lock that opens on the word.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "unlock",
+    "inputs": {
+     "label": "Full access"
+    }
+   }
+  },
+  {
+   "id": "metaphor-magnify",
+   "group": "metaphor",
+   "name": "Magnify",
+   "use": "A lens finds what was hidden.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "magnify",
+    "inputs": {
+     "label": "The hidden cost",
+     "items": [
+      "Fees",
+      "Limits",
+      "Lock-in"
+     ]
+    }
+   }
+  },
+  {
+   "id": "metaphor-funnel",
+   "group": "metaphor",
+   "name": "Funnel",
+   "use": "Many things pour in, one comes out.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "funnel",
+    "inputs": {
+     "items": [
+      "Ideas",
+      "Drafts",
+      "Feedback"
+     ],
+     "label": "One video"
+    }
+   }
+  },
+  {
+   "id": "metaphor-stack",
+   "group": "metaphor",
+   "name": "Stack",
+   "use": "Layers build on each other.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "stack",
+    "inputs": {
+     "items": [
+      "Model",
+      "Tools",
+      "Memory",
+      "Agent"
+     ]
+    }
+   }
+  },
+  {
+   "id": "metaphor-gauge",
+   "group": "metaphor",
+   "name": "Gauge",
+   "use": "A needle swings to the number.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "gauge",
+    "inputs": {
+     "value": 82,
+     "label": "Accuracy"
+    }
+   }
+  },
+  {
+   "id": "metaphor-transform",
+   "group": "metaphor",
+   "name": "Transform",
+   "use": "One thing becomes another.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "transform",
+    "inputs": {
+     "left": "Prompt",
+     "right": "App"
+    }
+   }
+  },
+  {
+   "id": "metaphor-iceberg",
+   "group": "metaphor",
+   "name": "Iceberg",
+   "use": "What shows, and what is under the water.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "iceberg",
+    "inputs": {
+     "label": "The demo",
+     "items": [
+      "Data",
+      "Infra",
+      "Support"
+     ]
+    }
+   }
+  },
+  {
+   "id": "metaphor-cycle",
+   "group": "metaphor",
+   "name": "Cycle",
+   "use": "Steps that loop back to the start.",
+   "player": "metaphor3d.js",
+   "args": {
+    "kind": "cycle",
+    "inputs": {
+     "items": [
+      "Build",
+      "Ship",
+      "Learn",
+      "Fix"
+     ]
+    }
+   }
+  }
+ ]
+}
