@@ -142,6 +142,10 @@
      "left": "Free tier",
      "right": "Paid plan",
      "winner": "right"
+    },
+    "colors": {
+     "left": "#4C7DFF",
+     "right": "#41E6A1"
     }
    }
   },
@@ -155,7 +159,8 @@
     "kind": "unlock",
     "inputs": {
      "label": "Full access"
-    }
+    },
+    "colors": {}
    }
   },
   {
@@ -173,6 +178,11 @@
       "Limits",
       "Lock-in"
      ]
+    },
+    "colors": {
+     "item0": "#4C7DFF",
+     "item1": "#41E6A1",
+     "item2": "#FF7890"
     }
    }
   },
@@ -191,6 +201,11 @@
       "Feedback"
      ],
      "label": "One video"
+    },
+    "colors": {
+     "item0": "#4C7DFF",
+     "item1": "#41E6A1",
+     "item2": "#FF7890"
     }
    }
   },
@@ -209,6 +224,12 @@
       "Memory",
       "Agent"
      ]
+    },
+    "colors": {
+     "item0": "#4C7DFF",
+     "item1": "#41E6A1",
+     "item2": "#FF7890",
+     "item3": "#38BDF8"
     }
    }
   },
@@ -223,7 +244,8 @@
     "inputs": {
      "value": 82,
      "label": "Accuracy"
-    }
+    },
+    "colors": {}
    }
   },
   {
@@ -237,6 +259,10 @@
     "inputs": {
      "left": "Prompt",
      "right": "App"
+    },
+    "colors": {
+     "left": "#4C7DFF",
+     "right": "#41E6A1"
     }
    }
   },
@@ -255,6 +281,11 @@
       "Infra",
       "Support"
      ]
+    },
+    "colors": {
+     "item0": "#4C7DFF",
+     "item1": "#41E6A1",
+     "item2": "#FF7890"
     }
    }
   },
@@ -273,6 +304,12 @@
       "Learn",
       "Fix"
      ]
+    },
+    "colors": {
+     "item0": "#4C7DFF",
+     "item1": "#41E6A1",
+     "item2": "#FF7890",
+     "item3": "#38BDF8"
     }
    }
   }
