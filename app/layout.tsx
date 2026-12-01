@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { EntrySplash } from "./golide-loader";
+import PageTracker from "./page-tracker";
 import ContactPanel from "./contact-panel";
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <EntrySplash/>
+        <PageTracker/>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
           "@graph": [

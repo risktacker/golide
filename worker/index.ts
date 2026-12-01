@@ -26,7 +26,7 @@ interface ExecutionContext {
 const marketplaceReservedSegments = new Set([
   "jobsearch", "partners", "manage", "shared", "studio", "content-engine", "ventures",
   "api", "auth", "login", "admin-only", "founder", "portfolio", "privacy", "projects", "research", "terms",
-  "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free", "account",
+  "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free", "account", "admin",
 ]);
 
 const worker = {
