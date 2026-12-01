@@ -1,0 +1,70 @@
+/* Free 3D blocks on the home page. Colours come from the .home theme variables (home.module.css), so dark and
+   light both follow the site. The one moment of motion: the live player fading in over the block's still. */
+.section{padding:40px 0 104px}
+.head{max-width:620px;margin-bottom:36px}
+.head h2{margin:0;font-size:clamp(28px,3vw,40px);line-height:1.15;font-weight:450;letter-spacing:-.025em}
+.head p{margin:12px 0 0;color:var(--muted);font-size:16px;line-height:1.6}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center}
+
+/* The stage: no box, no border. In dark mode its edges dissolve into the page. */
+.stage{position:relative;aspect-ratio:1;overflow:hidden;background:#07080b;
+  -webkit-mask-image:radial-gradient(closest-side at 50% 50%,#000 60%,transparent 100%);
+          mask-image:radial-gradient(closest-side at 50% 50%,#000 60%,transparent 100%)}
+.still,.player{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.still{object-fit:cover;animation:fadeIn .35s ease both}
+.player{opacity:0;transition:opacity .6s ease}
+.playerOn{opacity:1}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.side{min-width:0}
+.now{min-height:128px}
+.status{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.6}
+.statusLive{color:var(--live)}
+.statusLive::before{background:var(--live);opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--live) 18%,transparent)}
+.now h3{margin:10px 0 6px;font-size:clamp(24px,2.4vw,32px);line-height:1.15;font-weight:450;letter-spacing:-.02em}
+.now p{margin:0;color:var(--muted);font-size:15px;line-height:1.55;max-width:46ch}
+
+.tabs{display:inline-flex;gap:4px;margin:26px 0 16px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.tab,.tabOn{appearance:none;border:0;border-radius:9px;padding:8px 16px;font-size:14px;cursor:pointer;background:transparent;color:var(--muted)}
+.tab:hover{color:var(--text)}
+.tabOn{background:var(--bg);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+
+.strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 10px}
+.pick,.pickOn{appearance:none;display:grid;gap:7px;width:100%;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer;text-align:left;font-size:12.5px;line-height:1.25}
+.pick img,.pickOn img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:#07080b;outline:1px solid var(--line);outline-offset:-1px}
+.pick:hover{color:var(--text)}
+.pick:hover img{outline-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.pickOn{color:var(--text)}
+.pickOn img{outline:2px solid var(--accent);outline-offset:2px}
+.pick:focus-visible,.pickOn:focus-visible,.tab:focus-visible,.tabOn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
+
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:28px}
+.download{display:inline-flex;align-items:center;gap:9px;padding:14px 20px;border-radius:12px;background:var(--accent);color:var(--accent-ink)!important;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.download:hover{filter:brightness(1.07)}
+.get p{margin:0;color:var(--muted);font-size:14px}
+.get p a{color:var(--text)!important;text-decoration:underline;text-underline-offset:3px}
+
+/* Light theme: a dark stage can't dissolve into a white page, so it becomes a soft-edged screen instead. */
+:global([data-theme="light"]) .stage{-webkit-mask-image:none;mask-image:none;border-radius:28px;box-shadow:0 30px 70px -20px var(--stage-shadow)}
+:global([data-theme="light"]) .tabOn{background:#fff;box-shadow:0 1px 3px rgba(16,17,19,.12)}
+
+@media(max-width:900px){
+  .section{padding:24px 0 80px}
+  .head{margin-bottom:8px}
+  .layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  .stage{margin-inline:-15px}
+  :global([data-theme="light"]) .stage{margin-inline:0;border-radius:22px;margin-top:20px}
+  .now{min-height:0}
+  .tabs{margin-top:22px}
+  /* one swipeable row on phones, faded at both edges */
+  .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-15px;padding:2px 15px 6px;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 28px),transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 28px),transparent)}
+  .strip::-webkit-scrollbar{display:none}
+  .strip li{flex:0 0 84px;scroll-snap-align:start}
+  .get{margin-top:22px}
+  .download{flex:1 1 100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.still{animation:none}.player{transition:none}}
