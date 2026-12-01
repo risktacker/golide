@@ -55,6 +55,13 @@ const worker = {
       return Response.redirect(gate, 302);
     }
 
+    // Old block URLs (/free/block?id=...) from before each block had its own page: YouTube descriptions and the exported
+    // kit still link here, so they move permanently to /free/<id> (wrangler.jsonc routes /free/block to the worker first).
+    if (url.pathname === "/free/block" || url.pathname === "/free/block/") {
+      const id = url.searchParams.get("id") || "";
+      return Response.redirect(new URL(/^[a-z0-9-]{1,60}$/.test(id) ? `/free/${id}` : "/free", request.url), 308);
+    }
+
     if (!marketplaceHost && ["/studio", "/studio/", "/content-engine", "/content-engine/"].includes(url.pathname)) {
       return Response.redirect("https://studio.golidee.com/", 308);
     }

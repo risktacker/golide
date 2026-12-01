@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { listPublishedProducts } from "./ventures/market-systems/market-data";
 import { MARKETPLACE_ORIGIN, marketplaceProductUrl } from "./ventures/market-systems/market-links";
+import { loadBlocks } from "./free/blocks";
 
 // Only final, canonical, indexable URLs belong here. Never list a URL that
 // redirects (worker/index.ts sends /content-engine to studio.golidee.com and
@@ -22,7 +23,7 @@ const hubRoutes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await listPublishedProducts();
+  const [products, blocks] = await Promise.all([listPublishedProducts(), loadBlocks()]);
   const newestProduct = products.reduce<Date | undefined>((latest, product) => {
     const updated = new Date(product.updatedAt);
     return !latest || updated > latest ? updated : latest;
@@ -35,5 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: marketplaceProductUrl(product.slug),
       lastModified: new Date(product.updatedAt),
     })),
+    // The free library and one page per 3D block (each with its own title, image and structured data).
+    { url: `${MARKETPLACE_ORIGIN}/free` },
+    ...blocks.map((block) => ({ url: `${MARKETPLACE_ORIGIN}/free/${block.id}`, images: [`${MARKETPLACE_ORIGIN}/free/stills/${block.id}.webp`] })),
   ];
 }

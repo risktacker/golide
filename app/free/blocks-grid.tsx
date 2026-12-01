@@ -42,7 +42,7 @@ export default function BlocksGrid({ blocks }: { blocks: FreeBlock[] }) {
     {blocks.map((b) => {
       const on = playing === b.id;
       const live = on && ready === key(b.id);
-      return <a key={b.id} data-id={b.id} href={`/free/block?id=${b.id}`} className={styles.card} onPointerEnter={() => setPlaying(b.id)}>
+      return <a key={b.id} data-id={b.id} href={`/free/${b.id}`} className={styles.card} onPointerEnter={() => setPlaying(b.id)}>
         <span className={styles.stage}>
           <img className={`${styles.still} ${live ? styles.hidden : ""}`} src={`/free/stills/${b.id}${light ? "-clear" : ""}.webp`} alt={b.name} loading="lazy"/>
           {on && <iframe key={key(b.id)} className={`${styles.live} ${live ? styles.liveOn : ""}`} src={`/free/embed?id=${b.id}${light ? "&bg=none" : ""}`}

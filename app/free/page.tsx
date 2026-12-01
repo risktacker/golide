@@ -7,17 +7,25 @@ import styles from "./free.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Free 3D blocks | GOLIDE",
-  description: "The 3D blocks from GOLIDE's videos, free. Watch every block play live and download the kit for your own videos and pages.",
+  title: "Free 3D blocks for videos and web pages",
+  description: "Free 3D blocks from GOLIDE's videos: glass devices, hero objects and idea metaphors that play live in your browser. Download the kit free for your own videos and web pages.",
+  keywords: ["free 3D models", "free 3D blocks", "three.js", "animated 3D objects", "video assets", "explainer video assets", "GOLIDE"],
   alternates: { canonical: "https://marketplace.golidee.com/free" },
-  openGraph: { url: "https://marketplace.golidee.com/free", title: "Free 3D blocks | GOLIDE", images: ["/free/stills/glass-laptop.webp"] },
+  openGraph: { url: "https://marketplace.golidee.com/free", title: "Free 3D blocks for videos and web pages", images: ["/free/stills/glass-laptop.webp"] },
 };
 
 // The free library (moved into the site 2026-12-01 so it has the site header, footer, width and both themes; the
 // content engine still exports blocks.json, the kit, the stills and the zip into public/free/).
 export default async function FreeLibrary() {
   const blocks = await loadBlocks();
+  const data = {
+    "@context": "https://schema.org", "@type": "CollectionPage", name: "Free 3D blocks from GOLIDE's videos", url: "https://marketplace.golidee.com/free",
+    isAccessibleForFree: true, publisher: { "@type": "Organization", name: "GOLIDE", url: "https://golidee.com" },
+    mainEntity: { "@type": "ItemList", numberOfItems: blocks.length, itemListElement: blocks.map((b, i) => ({
+      "@type": "ListItem", position: i + 1, name: b.name, url: `https://marketplace.golidee.com/free/${b.id}` })) },
+  };
   return <main className={`neo-site ${styles.wrap}`}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}/>
     <Header/>
     <section className="inner-hero shell">
       <p className="eyebrow"><span/> Free library</p>

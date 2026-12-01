@@ -19,9 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getPublishedProduct(slug);
   if (!product) return { title: "Product  -  G$LIDE Market" };
+  // Every product carries its own tags (owner 2026-12-01): its keywords from Manage become the page's keywords.
+  const keywords = product.keywords.split(",").map((k) => k.trim()).filter(Boolean);
   return {
     title: product.name,
     description: product.summary,
+    ...(keywords.length ? { keywords } : {}),
     alternates: { canonical: marketplaceProductUrl(product.slug) },
     openGraph: { type: "website", url: marketplaceProductUrl(product.slug), title: product.name, description: product.summary, ...(product.imageUrl ? { images: [product.imageUrl] } : {}) },
     twitter: { card: "summary_large_image", title: product.name, description: product.summary, ...(product.imageUrl ? { images: [product.imageUrl] } : {}) },
@@ -37,12 +40,16 @@ export default async function ProductPage({ params }: Props) {
   const book = bookUpsell(product);
   const productData = {
     "@context": "https://schema.org",
-    "@type": "Product",
+    // Books are marked as books too, so Google can show them as one.
+    "@type": /book/i.test(`${product.format} ${product.shelf}`) || product.amazonUrl ? ["Product", "Book"] : "Product",
     name: product.name,
     description: product.summary,
     url: marketplaceProductUrl(product.slug),
     ...(product.imageUrl ? { image: product.imageUrl.startsWith("http") ? product.imageUrl : `${MARKETPLACE_ORIGIN}${product.imageUrl}` } : {}),
     brand: { "@type": "Brand", name: "GOLIDE" },
+    category: product.shelf,
+    ...(product.keywords ? { keywords: product.keywords } : {}),
+    ...(product.amazonUrl ? { sameAs: product.amazonUrl } : {}),
     ...(purchase ? { offers: { "@type": "Offer", url: purchase.href, availability: "https://schema.org/InStock", ...offerPrice(product.priceText) } } : {}),
   };
 
