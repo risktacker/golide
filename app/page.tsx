@@ -5,6 +5,7 @@ import { Footer, Header } from "./shared";
 import { listPublishedProducts } from "./ventures/market-systems/market-data";
 import { marketplaceProductUrl, MARKETPLACE_ORIGIN } from "./ventures/market-systems/market-links";
 import styles from "./home.module.css";
+import FreeBlocks from "./free-blocks";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,8 @@ export default async function Home() {
       </div>
       <HeroMark />
     </section>
+
+    <FreeBlocks/>
 
     <section className={`shell ${styles.doorsSection}`} id="everything" aria-labelledby="everything-title">
       <h2 id="everything-title">Everything GOLIDE does, in one place.</h2>

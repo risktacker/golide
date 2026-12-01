@@ -15,7 +15,7 @@ const MARK: { x: number; y: number; r: number; gold: boolean; alpha: number }[] 
   { x: 44, y: 32, r: 3.6, gold: true, alpha: 1 },
 ];
 
-export default function GolideLoader({ label = "Loading GOLIDE" }: { label?: string }) {
+export default function GolideLoader({ label = "Loading GOLIDE", once = false }: { label?: string; once?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -85,7 +85,10 @@ export default function GolideLoader({ label = "Loading GOLIDE" }: { label?: str
     const start = performance.now();
     const frame = (now: number) => {
       if (stopped) return;
-      const p = ((now - start) / 1000) % CYCLE;
+      // once (the entry splash, owner 2026-12-01: "let the loader just load once and it opens the site"): one
+      // gather, then the mark holds; it never dissolves and gathers again
+      const el = (now - start) / 1000;
+      const p = once ? Math.min(el, GATHER + SETTLE + HOLD - .001) : el % CYCLE;
       ctx.clearRect(0, 0, w, h);
       let partAlpha = 1, markAlpha = 0, wordAlpha = 0, burst = 0;
       if (p >= GATHER && p < GATHER + SETTLE) { const s = ease((p - GATHER) / SETTLE); markAlpha = s; partAlpha = 1 - s; wordAlpha = s * .6; }
@@ -114,7 +117,7 @@ export default function GolideLoader({ label = "Loading GOLIDE" }: { label?: str
     (document.fonts?.load("500 40px Geist") ?? Promise.resolve()).then(go, go);
     addEventListener("resize", build);
     return () => { stopped = true; cancelAnimationFrame(raf); removeEventListener("resize", build); };
-  }, []);
+  }, [once]);
 
   return <div className="golide-loader" role="status" aria-live="polite">
     <canvas ref={canvasRef} className="golide-loader-canvas" aria-hidden="true"/>
@@ -134,18 +137,20 @@ export function EntrySplash() {
     if (root.dataset.splash !== "1") { const t = setTimeout(() => setShow(false), 0); return () => clearTimeout(t); }
     const started = performance.now();
     let done = false;
+    // one gather (1.75 s) and the site opens: it waits for the page itself, not for every picture and video
+    // (waiting for "load" let the mark gather and dissolve up to three times)
     const finish = () => {
       if (done) return; done = true;
-      const wait = Math.max(0, 2500 - (performance.now() - started));
+      const wait = Math.max(0, 1900 - (performance.now() - started));
       setTimeout(() => {
         setFading(true);
         setTimeout(() => { delete root.dataset.splash; try { sessionStorage.setItem("golide-splash", "1"); } catch {} setShow(false); }, 500);
       }, wait);
     };
-    if (document.readyState === "complete") finish(); else addEventListener("load", finish, { once: true });
-    const safety = setTimeout(finish, 6000);
-    return () => { clearTimeout(safety); removeEventListener("load", finish); };
+    if (document.readyState !== "loading") finish(); else addEventListener("DOMContentLoaded", finish, { once: true });
+    const safety = setTimeout(finish, 2600);
+    return () => { clearTimeout(safety); removeEventListener("DOMContentLoaded", finish); };
   }, []);
   if (!show) return null;
-  return <div className={"entry-splash" + (fading ? " is-done" : "")}><GolideLoader label="Opening GOLIDE"/></div>;
+  return <div className={"entry-splash" + (fading ? " is-done" : "")}><GolideLoader label="Opening GOLIDE" once/></div>;
 }
