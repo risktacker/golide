@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, Film } from "lucide-react";
+import { VIDEO_PACK } from "../pack";
 import { Footer, Header } from "../../shared";
 import { KIND, loadBlocks } from "../blocks";
 import { seoFor } from "../seo";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${ORIGIN}/free/${b.id}`;
   return {
     title, description, alternates: { canonical: url },
-    keywords: [...seo.keywords, "free 3D icons", "animated 3D", "three.js"],
+    keywords: [...seo.keywords, "free 3D icons", "animated 3D", "three.js", ...VIDEO_PACK.searches],
     openGraph: { type: "website", url, title, description, images: [{ url: `/free/stills/${b.id}.webp`, width: 900, height: 900, alt: seo.alt }] },
     twitter: { card: "summary_large_image", title, description, images: [`/free/stills/${b.id}.webp`] },
   };
@@ -70,9 +71,11 @@ play(document.getElementById('c'), block, { base: './', overlay: document.getEle
           <h1>{seo.h1}</h1>
           <p>{seo.description}</p>
           <div className={styles.actions} style={{ marginTop: 18 }}>
-            <a className={styles.download} href={`/api/free/download?block=${b.id}&from=block`}><Download size={17} aria-hidden="true"/> Download free (.zip)</a>
+            <a className={styles.download} href={VIDEO_PACK.url} target="_blank" rel="noreferrer"><Film size={17} aria-hidden="true"/> As a video loop, {VIDEO_PACK.price}</a>
+            <a className={styles.pack} href={`/api/free/download?block=${b.id}&from=block`}><Download size={17} aria-hidden="true"/> Download free (.zip)</a>
             <Link className={styles.more} href="/free">More free 3D icons</Link>
           </div>
+          <p className={styles.packNote}>Editing a video? The pack has every icon as a transparent and green screen video.</p>
           <p className={styles.hint}>Free with a GOLIDE account. Free to use: please credit GOLIDE (golidee.com).</p>
           <h2>Use it</h2>
           <p>Unzip the kit, start any local web server in its folder, then open <code>example.html?id={b.id}</code>. Or in your own page:</p>
