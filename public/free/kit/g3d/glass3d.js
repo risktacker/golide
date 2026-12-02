@@ -63,6 +63,29 @@ const OBJECTS = {
 };
 
 // what each part is called (in part order), and the parts labelled by default: the gold one first
+
+// owner 2026-12-02 ("labeling is kinda long"): labels sit just beside the object, not out at the frame's edge
+// columns, so the leader lines stay short. The object's on-screen left/right edges, from its 3D bounds.
+function screenSpan(obj, camera, W) {
+  const b = new THREE.Box3().setFromObject(obj), q = new THREE.Vector3();
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+    const x = (q.x + 1) / 2 * W; lo = Math.min(lo, x); hi = Math.max(hi, x);
+  }
+  return [lo, hi];
+}
+
+
+// owner 2026-12-02 (a label cut at the frame edge, "Shackle"): the width was measured once, before the Poppins label
+// font had loaded, so the narrower fallback width stuck. It is measured again every frame until the font is in.
+let fontAsked = false;
+function labelFontReady() {
+  if (typeof document === 'undefined' || !document.fonts) return true;
+  if (!fontAsked) { fontAsked = true; document.fonts.load('800 42px Poppins').catch(() => {}); }
+  return document.fonts.check('800 42px Poppins');
+}
+
 export const NAMES = {
   laptop: ['Base', 'Keyboard', 'Trackpad', 'Lid', 'Screen'],
   phone: ['Back glass', 'Battery', 'Logic board', 'Midframe', 'Display', 'Cover glass'],
@@ -300,6 +323,7 @@ export function mount(canvas, name, opts = {}) {
       return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * Hh };
     };
     const pts = callouts.map((c) => at(c));
+    const span = screenSpan(turn, camera, W);
     // two dots on the same spot (a part sitting in the middle of another): the bigger part's moves to its edge
     for (let i = 0; i < pts.length; i++) for (let j = 0; j < i; j++) {
       if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 70) {
@@ -319,9 +343,9 @@ export function mount(canvas, name, opts = {}) {
         // owner 2026-11-27 ("some blocks had cut edges"): a label never leaves its frame. The left one was kept
         // 20 px in BEFORE its width was taken off, so long labels ran off the left edge ("...dden credits").
         // Its real width is measured, and both sides keep a margin (the phone crop on a Short).
-        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = true; } }
+        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = labelFontReady(); } }
         const sf = opts.safe || [0, 0, 0, 0], ml = Math.max(40, W * 0.05, sf[0] + 16), mr = Math.max(40, W * 0.05, sf[1] + 16);
-        const lx = side === 'left' ? Math.max(ml, Math.min(p.x - 160, W * 0.16) - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(p.x + 160, W * 0.84)));
+        const lx = side === 'left' ? Math.max(ml, Math.min(span[0], p.x - 60) - 36 - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(span[1], p.x + 60) + 36));
         const edge = side === 'left' ? lx + el.w : lx;
         const knee = side === 'left' ? edge + 30 : edge - 30;
         el.line.setAttribute('points', `${p.x},${p.y} ${knee},${ly} ${edge},${ly}`);

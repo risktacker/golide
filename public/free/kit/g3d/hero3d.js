@@ -9,6 +9,29 @@ import { RoomEnvironment } from '../examples/jsm/environments/RoomEnvironment.js
 import { punchyAgX } from './look.js';
 
 // what each model's parts are called on screen, and which to label by default (first = gold callout)
+
+// owner 2026-12-02 ("labeling is kinda long"): labels sit just beside the object, not out at the frame's edge
+// columns, so the leader lines stay short. The object's on-screen left/right edges, from its 3D bounds.
+function screenSpan(obj, camera, W) {
+  const b = new THREE.Box3().setFromObject(obj), q = new THREE.Vector3();
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+    const x = (q.x + 1) / 2 * W; lo = Math.min(lo, x); hi = Math.max(hi, x);
+  }
+  return [lo, hi];
+}
+
+
+// owner 2026-12-02 (a label cut at the frame edge, "Shackle"): the width was measured once, before the Poppins label
+// font had loaded, so the narrower fallback width stuck. It is measured again every frame until the font is in.
+let fontAsked = false;
+function labelFontReady() {
+  if (typeof document === 'undefined' || !document.fonts) return true;
+  if (!fontAsked) { fontAsked = true; document.fonts.load('800 42px Poppins').catch(() => {}); }
+  return document.fonts.check('800 42px Poppins');
+}
+
 export const HERO = {
   robot: { parts: { head: 'Head', visor: 'Vision', chest_light: 'Core', hand: 'Hands', torso: 'Body' }, show: ['visor', 'chest_light', 'hand'], move: 'glow' },
   padlock: { parts: { body: 'Lock', mover_shackle: 'Shackle', keyhole: 'Key' }, show: ['body', 'mover_shackle'], move: 'open' },
@@ -88,10 +111,19 @@ export async function mount(canvas, name, opts = {}) {
   }) : [];
   const v = new THREE.Vector3();
   function labels(t) {
+    const span = screenSpan(turn, cam, W);
+    // owner 2026-12-02 ("why is hands for robot pointing at waist"): a part made of several pieces (two hands) used
+    // the box around ALL of them, whose middle is the waist. Each piece is projected on its own and the line goes to
+    // the outermost one, so it lands on an actual hand.
     const pts = want.map((c) => {
-      const b = new THREE.Box3(); parts[c.key].forEach((o) => b.expandByObject(o));
-      b.getCenter(v); v.y = b.max.y - (b.max.y - b.min.y) * 0.25; v.project(cam);
-      return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
+      let best = null;
+      for (const o of parts[c.key]) {
+        const b = new THREE.Box3().expandByObject(o);
+        b.getCenter(v); v.y = b.max.y - (b.max.y - b.min.y) * 0.25; v.project(cam);
+        const pt = { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
+        if (!best || Math.abs(pt.x - W / 2) > Math.abs(best.x - W / 2)) best = pt;
+      }
+      return best;
     });
     const sides = { left: [], right: [] };
     pts.forEach((p, i) => (p.x < W / 2 ? sides.left : sides.right).push(i));
@@ -103,9 +135,9 @@ export async function mount(canvas, name, opts = {}) {
         // owner 2026-11-27 ("some blocks had cut edges"): a label never leaves its frame. The left one was kept
         // 20 px in BEFORE its width was taken off, so long labels ran off the left edge ("...dden credits").
         // Its real width is measured, and both sides keep a margin (the phone crop on a Short).
-        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = true; } }
+        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = labelFontReady(); } }
         const sf = opts.safe || [0, 0, 0, 0], ml = Math.max(40, W * 0.05, sf[0] + 16), mr = Math.max(40, W * 0.05, sf[1] + 16);
-        const lx = side === 'left' ? Math.max(ml, Math.min(p.x - 160, W * 0.16) - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(p.x + 160, W * 0.84)));
+        const lx = side === 'left' ? Math.max(ml, Math.min(span[0], p.x - 60) - 36 - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(span[1], p.x + 60) + 36));
         const edge = side === 'left' ? lx + el.w : lx, knee = side === 'left' ? edge + 30 : edge - 30;
         el.line.setAttribute('points', `${p.x},${p.y} ${knee},${ly} ${edge},${ly}`);
         el.dot.setAttribute('cx', p.x); el.dot.setAttribute('cy', p.y);
