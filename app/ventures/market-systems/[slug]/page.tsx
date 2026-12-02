@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Every product carries its own tags (owner 2026-12-01): its keywords from Manage become the page's keywords.
   const keywords = product.keywords.split(",").map((k) => k.trim()).filter(Boolean);
   return {
-    title: product.name,
+    // Name plus what it is (format, shelf), e.g. "Job Search Conversion System: Toolkit for Career".
+    title: [product.name, [product.format, product.shelf && `for ${product.shelf}`].filter(Boolean).join(" ")].filter(Boolean).join(": "),
     description: product.summary,
     ...(keywords.length ? { keywords } : {}),
     alternates: { canonical: marketplaceProductUrl(product.slug) },

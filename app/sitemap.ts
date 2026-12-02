@@ -12,6 +12,7 @@ import { loadBlocks } from "./free/blocks";
 const base = "https://golidee.com";
 const hubRoutes = [
   "/",
+  "/services",
   "/founder",
   "/research",
   "/privacy",

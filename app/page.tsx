@@ -29,7 +29,7 @@ const doors = [
   { name: "Software", text: "SYLA, an AI workspace that turns raw files into charts, forecasts and decisions, and Market Systems, risk and execution tools for traders.", status: "In development", live: false, href: "/projects/syla", external: false },
   { name: "Studio", text: "Our content engine. It plans, records, edits and publishes video and posts across platforms from one place.", status: "Private for now", live: false, href: "https://studio.golidee.com/", external: true },
   { name: "Research", text: "Public-health dashboards, bioinformatics and data analysis, written up as case studies with the work behind them.", status: "Active", live: true, href: "/research", external: false },
-  { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "mailto:hello@golidee.com?subject=Working%20with%20GOLIDE", external: true },
+  { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "/services", external: false },
 ];
 
 const research = [
