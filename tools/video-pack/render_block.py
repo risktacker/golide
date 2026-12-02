@@ -32,8 +32,10 @@ async def frames(page, size, times, folder):
     await page.set_viewport_size({"width": size, "height": size})
     el = page.locator("#frame")
     for i, t in enumerate(times):
-        await page.evaluate("(t) => { window.__p.still(t); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }", t)
+        await asyncio.wait_for(page.evaluate("(t) => { window.__p.still(t); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }", t), 120)
         await el.screenshot(path=str(folder / f"{i:04d}.png"), omit_background=True)
+        if i % 15 == 0:
+            print(f"  {size}px frame {i + 1}/{len(times)}", flush=True)
 
 async def main(a):
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -41,8 +43,12 @@ async def main(a):
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
         for size, times, kind in [(1080, [i / FPS for i in range(int(a.seconds * FPS))], "loop"), (2048, [2.6], "still")]:
             page = await br.new_page(viewport={"width": size, "height": size})
+            page.set_default_timeout(120_000)  # a stuck step fails in 2 minutes instead of hanging the job for hours
+            page.on("console", lambda m: print("  page:", m.text, flush=True))
+            page.on("pageerror", lambda e: print("  page error:", e, flush=True))
+            print(f"{a.id}: {kind} at {size}px", flush=True)
             await page.goto(f"{a.base}/free/embed.html?id=none&bg=none", wait_until="load")
-            await page.evaluate(SETUP, [a.id, size])
+            await asyncio.wait_for(page.evaluate(SETUP, [a.id, size]), 120)
             with tempfile.TemporaryDirectory() as tmp:
                 tmp = pathlib.Path(tmp)
                 await frames(page, size, times, tmp)

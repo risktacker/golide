@@ -4,6 +4,13 @@ name: Render 3D icon video pack
 # (golide-3d-icon-video-pack) to download and upload to Whop. Touches nothing on the live site.
 on:
   workflow_dispatch:
+    inputs:
+      ids:
+        description: "Only these block ids, comma separated (empty = all 22)"
+        default: ""
+      seconds:
+        description: "Loop length in seconds (6 = the real pack; 1 = quick test)"
+        default: "6"
 permissions:
   contents: read
 jobs:
@@ -14,10 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: ids
-        run: echo "ids=$(python3 -c "import json;print(json.dumps([b['id'] for b in json.load(open('public/free/blocks.json'))['blocks']]))")" >> "$GITHUB_OUTPUT"
+        env: { ONLY: "${{ inputs.ids }}" }
+        run: echo "ids=$(python3 -c "import json,os;a=[b['id'] for b in json.load(open('public/free/blocks.json'))['blocks']];o=[x.strip() for x in os.environ.get('ONLY','').split(',') if x.strip()];print(json.dumps([x for x in a if x in o] if o else a))")" >> "$GITHUB_OUTPUT"
   render:
     needs: list
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -28,11 +37,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
       - run: |
           python -m http.server 8080 --directory public >/dev/null 2>&1 &
           sleep 2
-          python tools/video-pack/render_block.py --id "${{ matrix.id }}" --out "out"
+          nproc
+          python -u tools/video-pack/render_block.py --id "${{ matrix.id }}" --out "out" --seconds "${{ inputs.seconds || '6' }}"
       - uses: actions/upload-artifact@v4
         with: { name: "block-${{ matrix.id }}", path: out/, retention-days: 3 }
   pack:
