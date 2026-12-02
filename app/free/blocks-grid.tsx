@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FreeBlock } from "./blocks";
 import { track } from "../page-tracker";
+import { seoFor } from "./seo";
 import styles from "./free.module.css";
 
 // Cards of free 3D blocks (the /free library look the owner chose, 2026-12-01). Every card shows its still at once, so
@@ -44,7 +45,7 @@ export default function BlocksGrid({ blocks }: { blocks: FreeBlock[] }) {
       const live = on && ready === key(b.id);
       return <a key={b.id} data-id={b.id} href={`/free/${b.id}`} className={styles.card} onPointerEnter={() => setPlaying(b.id)}>
         <span className={styles.stage}>
-          <img className={`${styles.still} ${live ? styles.hidden : ""}`} src={`/free/stills/${b.id}${light ? "-clear" : ""}.webp`} alt={b.name} loading="lazy"/>
+          <img className={`${styles.still} ${live ? styles.hidden : ""}`} src={`/free/stills/${b.id}${light ? "-clear" : ""}.webp`} alt={seoFor(b.id, b.name, b.use).alt} loading="lazy"/>
           {on && <iframe key={key(b.id)} className={`${styles.live} ${live ? styles.liveOn : ""}`} src={`/free/embed?id=${b.id}${light ? "&bg=none" : ""}`}
             title={`${b.name}, playing live`} tabIndex={-1} aria-hidden="true" onLoad={() => { const k = key(b.id); setTimeout(() => setReady(k), 350); track("play", { block: b.id }); }}/>}
           {live && <span className={styles.liveTag}>LIVE</span>}

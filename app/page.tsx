@@ -15,9 +15,12 @@ const HOME_BLOCKS = ["glass-laptop", "hero-robot", "metaphor-scales", "glass-pho
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  // Search wording (2026-12-02): lead with what people type and we can rank for (free 3D icons), then what we sell.
+  title: { absolute: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools" },
+  description: "Free animated 3D icons and models for videos, presentations and websites, plus digital products, templates, practical tools and software from GOLIDE in Lusaka, Zambia.",
   alternates: { canonical: "/" },
   // A page-level openGraph object replaces the layout's whole openGraph, so the image must be repeated here.
-  openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "Digital Products, Software & Practical Tools | GOLIDE", description: "Digital products, practical tools, templates, software and research-driven technology built for real problems.", images: [{ url: "/og.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
+  openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools", description: "Free animated 3D icons and models for videos, presentations and websites, plus digital products, templates, practical tools and software from GOLIDE.", images: [{ url: "/og.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
 };
 
 // Everything GOLIDE runs, with an honest status for each.
@@ -81,12 +84,12 @@ export default async function Home() {
     <section className={`shell ${freeStyles.wrap}`} id="free-3d" aria-labelledby="free-3d-title" style={{ paddingBlock: "24px 72px" }}>
       <div className={freeStyles.head}>
         <div>
-          <h2 id="free-3d-title" className={styles.sectionTitle}>Free 3D blocks from our videos</h2>
-          <p>Every block plays live: point at one, or scroll to it on a phone. Free to use in your own videos and pages.</p>
+          <h2 id="free-3d-title" className={styles.sectionTitle}>Free animated 3D icons and models</h2>
+          <p>The 3D icons from our videos, playing live: point at one, or scroll to it on a phone. Free for your explainer videos, presentations and websites.</p>
         </div>
         <div className={freeStyles.actions}>
           <a className={freeStyles.download} href="/api/free/download?from=home">Download all {allBlocks.length}, free</a>
-          <a className={freeStyles.more} href="/free">See every block</a>
+          <Link className={freeStyles.more} href="/free">See all 22 free 3D icons</Link>
         </div>
       </div>
       <BlocksGrid blocks={HOME_BLOCKS.map((id) => allBlocks.find((b) => b.id === id)).filter((b) => b !== undefined)}/>

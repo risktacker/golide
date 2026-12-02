@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { Footer, Header } from "../../shared";
 import { KIND, loadBlocks } from "../blocks";
+import { seoFor } from "../seo";
 import BlockStage from "./block-stage";
 import { notFound } from "next/navigation";
 
@@ -18,13 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const b = (await loadBlocks()).find((x) => x.id === id);
   if (!b) return { title: "Free 3D block" };
-  const title = `${b.name}: free 3D block for videos and web pages`;
-  const description = `${b.name}, a free ${(KIND[b.group] || "3D block").toLowerCase()} from GOLIDE's videos. ${b.use} Watch it play live and download it free.`;
+  const seo = seoFor(b.id, b.name, b.use);
+  const title = seo.title;
+  const description = seo.description;
   const url = `${ORIGIN}/free/${b.id}`;
   return {
     title, description, alternates: { canonical: url },
-    keywords: [b.name, "free 3D block", "free 3D model", "three.js", "animated 3D", "video asset", KIND[b.group] || "3D block", "GOLIDE"],
-    openGraph: { type: "website", url, title, description, images: [{ url: `/free/stills/${b.id}.webp`, width: 900, height: 900, alt: b.name }] },
+    keywords: [...seo.keywords, "free 3D icons", "animated 3D", "three.js"],
+    openGraph: { type: "website", url, title, description, images: [{ url: `/free/stills/${b.id}.webp`, width: 900, height: 900, alt: seo.alt }] },
     twitter: { card: "summary_large_image", title, description, images: [`/free/stills/${b.id}.webp`] },
   };
 }
@@ -35,15 +37,16 @@ export default async function BlockPage({ params }: Props) {
   const b = blocks.find((x) => x.id === id);
   if (!b) notFound();
   const url = `${ORIGIN}/free/${b.id}`;
+  const seo = seoFor(b.id, b.name, b.use);
   const data = [{
-    "@context": "https://schema.org", "@type": "3DModel", name: b.name, description: b.use, url,
-    image: `${ORIGIN}/free/stills/${b.id}.webp`, isAccessibleForFree: true, encodingFormat: "model/gltf-binary",
+    "@context": "https://schema.org", "@type": "3DModel", name: seo.h1, alternateName: b.name, description: seo.description, url, keywords: seo.keywords.join(", "),
+    image: `${ORIGIN}/free/stills/${b.id}.webp`, isAccessibleForFree: true, ...(b.group === "hero" ? { encodingFormat: "model/gltf-binary" } : {}),
     genre: KIND[b.group] || "3D block", creator: { "@type": "Organization", name: "GOLIDE", url: "https://golidee.com" },
-    isPartOf: { "@type": "CollectionPage", name: "GOLIDE free 3D blocks", url: `${ORIGIN}/free` },
+    isPartOf: { "@type": "CollectionPage", name: "Free animated 3D icons and models", url: `${ORIGIN}/free` },
   }, {
     "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Marketplace", item: `${ORIGIN}/` },
-      { "@type": "ListItem", position: 2, name: "Free 3D blocks", item: `${ORIGIN}/free` },
+      { "@type": "ListItem", position: 2, name: "Free 3D icons and models", item: `${ORIGIN}/free` },
       { "@type": "ListItem", position: 3, name: b.name, item: url },
     ],
   }];
@@ -59,16 +62,16 @@ play(document.getElementById('c'), block, { base: './', overlay: document.getEle
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}/>
     <Header/>
     <section className="shell" style={{ paddingBlock: "48px 110px" }}>
-      <Link className={styles.more} href="/free">Free library</Link>
+      <Link className={styles.more} href="/free">Free 3D icons and models</Link>
       <div className={styles.blockCols} style={{ marginTop: 22 }}>
-        <BlockStage id={b.id} name={b.name}/>
+        <BlockStage id={b.id} name={seo.alt}/>
         <div className={styles.blockInfo}>
           <span className={styles.kind}>{KIND[b.group] || "3D block"}</span>
-          <h1>{b.name}</h1>
-          <p>{b.use}</p>
+          <h1>{seo.h1}</h1>
+          <p>{seo.description}</p>
           <div className={styles.actions} style={{ marginTop: 18 }}>
-            <a className={styles.download} href={`/api/free/download?block=${b.id}&from=block`}><Download size={17} aria-hidden="true"/> Download the 3D kit (.zip)</a>
-            <Link className={styles.more} href="/free">More free blocks</Link>
+            <a className={styles.download} href={`/api/free/download?block=${b.id}&from=block`}><Download size={17} aria-hidden="true"/> Download free (.zip)</a>
+            <Link className={styles.more} href="/free">More free 3D icons</Link>
           </div>
           <p className={styles.hint}>Free with a GOLIDE account: sign in once and the kit is yours.</p>
           <h2>Use it</h2>
