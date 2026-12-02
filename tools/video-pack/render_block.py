@@ -13,7 +13,6 @@ Outputs, per block:
 Serve the repo's public/ folder at --base first.
 """
 import argparse, asyncio, pathlib, shutil, subprocess
-from playwright.async_api import async_playwright
 
 LOOP, FPS, SIZE, STILL_AT = 6.0, 30, 1080, 2.6
 SETUP = """async ([id, size]) => {
@@ -33,6 +32,7 @@ SETUP = """async ([id, size]) => {
 }"""
 
 async def capture(a):
+    from playwright.async_api import async_playwright  # only the capture machines have it
     folder = pathlib.Path(a.frames); folder.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
         br = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
