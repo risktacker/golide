@@ -1,0 +1,50 @@
+name: Render 3D icon video pack
+# Paid video pack (owner 2026-12-02). Run by hand: Actions > Render 3D icon video pack > Run workflow.
+# Renders every free block to transparent WebM, green-screen MP4 and a 2048 PNG, then zips them as one artifact
+# (golide-3d-icon-video-pack) to download and upload to Whop. Touches nothing on the live site.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ids
+        run: echo "ids=$(python3 -c "import json;print(json.dumps([b['id'] for b in json.load(open('public/free/blocks.json'))['blocks']]))")" >> "$GITHUB_OUTPUT"
+  render:
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        id: ${{ fromJson(needs.list.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8080 --directory public >/dev/null 2>&1 &
+          sleep 2
+          python tools/video-pack/render_block.py --id "${{ matrix.id }}" --out "out"
+      - uses: actions/upload-artifact@v4
+        with: { name: "block-${{ matrix.id }}", path: out/, retention-days: 3 }
+  pack:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "block-*", merge-multiple: true, path: "golide-3d-icon-video-pack" }
+      - run: |
+          cp tools/video-pack/README.txt golide-3d-icon-video-pack/
+          ls golide-3d-icon-video-pack | wc -l
+          du -sh golide-3d-icon-video-pack
+      - uses: actions/upload-artifact@v4
+        with: { name: golide-3d-icon-video-pack, path: golide-3d-icon-video-pack/, retention-days: 30 }

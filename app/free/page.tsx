@@ -45,7 +45,7 @@ export default async function FreeLibrary() {
           <li><b>Live</b> in your browser</li>
           <li><b>GLB</b> files for {blocks.filter((b) => b.group === "hero").length} icons</li>
         </ul>
-        <p className={styles.hint}>Watching is open to everyone. Downloading needs a free GOLIDE account.</p>
+        <p className={styles.hint}>Watching is open to everyone. Downloading needs a free GOLIDE account. Free to use: please credit GOLIDE (golidee.com).</p>
       </div>
       <BlockStage id="glass-laptop" name="Animated 3D laptop model in clear glass"/>
     </section>
@@ -55,7 +55,7 @@ export default async function FreeLibrary() {
         <p>{GROUP_SEO[g.key]?.lead || g.lead}</p>
         <BlocksGrid blocks={blocks.filter((b) => b.group === g.key)}/>
       </div>)}
-      <p className={styles.hint} style={{ marginTop: 40 }}>Free to use in your own work. three.js is MIT licensed (included in the kit). Made by GOLIDE.</p>
+      <p className={styles.hint} style={{ marginTop: 40 }}>Free to use in your own videos, presentations and websites. Please credit GOLIDE (golidee.com). three.js is MIT licensed (included in the kit).</p>
     </section>
     <Footer/>
   </main>;

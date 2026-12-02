@@ -73,7 +73,7 @@ play(document.getElementById('c'), block, { base: './', overlay: document.getEle
             <a className={styles.download} href={`/api/free/download?block=${b.id}&from=block`}><Download size={17} aria-hidden="true"/> Download free (.zip)</a>
             <Link className={styles.more} href="/free">More free 3D icons</Link>
           </div>
-          <p className={styles.hint}>Free with a GOLIDE account: sign in once and the kit is yours.</p>
+          <p className={styles.hint}>Free with a GOLIDE account. Free to use: please credit GOLIDE (golidee.com).</p>
           <h2>Use it</h2>
           <p>Unzip the kit, start any local web server in its folder, then open <code>example.html?id={b.id}</code>. Or in your own page:</p>
           <pre className={styles.code}>{code}</pre>
