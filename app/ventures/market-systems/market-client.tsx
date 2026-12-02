@@ -142,6 +142,7 @@ export default function MarketClient({ products, canManage }: Props) {
       <span><small style={{color:"#e9c46a",letterSpacing:".14em",fontWeight:700}}>FREE LIBRARY</small><strong style={{display:"block",fontSize:"1.25rem"}}>The 3D blocks from our videos, free.</strong><span style={{opacity:.75}}>Watch every block play live and download the whole kit.</span></span>
       <ArrowRight size={22}/>
     </a>
+    <p style={{maxWidth:1180,margin:"-16px auto 28px",padding:"0 26px",opacity:.8}}>Need them as video? <a href="https://whop.com/easy-with-golide/goli-3d-icon-video-pack" target="_blank" rel="noreferrer" style={{color:"#e9c46a",fontWeight:700}}>3D Icon Video Pack, $4.99</a>: every icon as a transparent loop, a green-screen MP4 and a PNG.</p>
 
     <section className={styles.marketPromise}><div><strong>Useful first.</strong><span>Products built around a clear problem.</span></div><div><strong>Immediate access.</strong><span>Digital delivery after checkout.</span></div><div><strong>One marketplace.</strong><span>Career, business, creator and learning systems.</span></div></section>
 

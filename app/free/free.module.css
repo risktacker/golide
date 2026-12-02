@@ -29,6 +29,10 @@
 .download{display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:12px; background:var(--gold); color:var(--gold-ink)!important;
   font-weight:600; text-decoration:none; white-space:nowrap}
 .download:hover{filter:brightness(1.06)}
+.pack{display:inline-flex; align-items:center; gap:8px; padding:11px 17px; border-radius:12px; border:1.5px solid var(--gold);
+  color:var(--gold)!important; font-weight:700; text-decoration:none}
+.pack:hover{background:color-mix(in srgb, var(--gold) 12%, transparent)}
+.packNote{margin:10px 0 0; font-size:.9rem; opacity:.72}
 .more{color:var(--muted)!important; text-decoration:underline; text-underline-offset:4px}
 .more:hover{color:var(--text)!important}
 .hint{margin:10px 0 0; color:var(--muted); font-size:.875rem}
@@ -58,3 +62,5 @@
 @media (max-width:560px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px} .meta{padding:10px 12px 12px} .meta span{display:none} .card{border-radius:14px} }
 @media (prefers-reduced-motion:reduce){ .card,.still,.live{transition:none} }
 .bigStage .still,.bigStage .live{inset:6%; width:88%; height:88%}
+.choose{list-style:none; padding:0; margin:16px 0 4px; display:grid; gap:6px; font-size:.95rem; color:var(--muted)}
+.choose b{color:var(--text)}
