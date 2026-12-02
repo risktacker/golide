@@ -46,6 +46,13 @@ const worker = {
       return Response.redirect(loginUrl, 307);
     }
 
+    // One home for the free 3D library (owner 2026-12-02): golidee.com/free. The marketplace copy confused Search
+    // Console (two URLs, one page), so every /free page on the marketplace host moves there permanently. Static files
+    // (kit, stills, embed, blocks.json) are served before the worker and are not affected.
+    if (marketplaceHost && (url.pathname === "/free" || url.pathname.startsWith("/free/")) && url.pathname !== "/free/golide-3d-blocks.zip") {
+      return Response.redirect(`https://golidee.com${url.pathname}${url.search}`, 301);
+    }
+
     // The free 3D kit needs a free account (owner 2026-12-01). wrangler.jsonc routes this path to the worker first
     // (assets.run_worker_first), so the zip is never handed out as a plain static file; the API route checks the
     // sign-in, records the download and streams the zip.

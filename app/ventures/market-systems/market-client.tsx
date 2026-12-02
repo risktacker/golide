@@ -138,7 +138,7 @@ export default function MarketClient({ products, canManage }: Props) {
       }) : <div className={styles.noResults}><Search size={22}/><strong>No products match that search.</strong><span>Try another word or clear the search.</span></div>}
     </section>
 
-    <a href="/free" aria-label="Free 3D blocks from our videos" style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,margin:"8px auto 28px",maxWidth:1180,padding:"22px 26px",borderRadius:18,border:"1px solid rgba(233,196,106,.45)",background:"linear-gradient(120deg,rgba(233,196,106,.14),rgba(18,20,25,.9))",textDecoration:"none",color:"inherit"}}>
+    <a href="https://golidee.com/free" aria-label="Free animated 3D icons and models" style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,margin:"8px auto 28px",maxWidth:1180,padding:"22px 26px",borderRadius:18,border:"1px solid rgba(233,196,106,.45)",background:"linear-gradient(120deg,rgba(233,196,106,.14),rgba(18,20,25,.9))",textDecoration:"none",color:"inherit"}}>
       <span><small style={{color:"#e9c46a",letterSpacing:".14em",fontWeight:700}}>FREE LIBRARY</small><strong style={{display:"block",fontSize:"1.25rem"}}>The 3D blocks from our videos, free.</strong><span style={{opacity:.75}}>Watch every block play live and download the whole kit.</span></span>
       <ArrowRight size={22}/>
     </a>

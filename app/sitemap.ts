@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(product.updatedAt),
     })),
     // The free library and one page per 3D block (each with its own title, image and structured data).
-    { url: `${MARKETPLACE_ORIGIN}/free` },
-    ...blocks.map((block) => ({ url: `${MARKETPLACE_ORIGIN}/free/${block.id}`, images: [`${MARKETPLACE_ORIGIN}/free/stills/${block.id}.webp`] })),
+    { url: `${base}/free` },
+    ...blocks.map((block) => ({ url: `${base}/free/${block.id}`, images: [`${base}/free/stills/${block.id}.webp`] })),
   ];
 }

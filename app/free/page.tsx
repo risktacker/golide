@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   title: "Free 3D Icons and Animated 3D Models for Videos and Websites",
   description: "22 free animated 3D icons and models: laptop, smartphone, robot, padlock, cloud, brain, sales funnel, gauge, iceberg and more. Watch each play live and download free for explainer videos, presentations and websites. GLB included for the 3D icons.",
   keywords: ["free 3D icons", "free 3D models", "animated 3D icons", "3D illustrations", "free GLB models", "3D icons for presentations", "explainer video assets", "three.js models", "3D business icons"],
-  alternates: { canonical: "https://marketplace.golidee.com/free" },
-  openGraph: { url: "https://marketplace.golidee.com/free", title: "Free 3D Icons and Animated 3D Models for Videos and Websites", images: ["/free/stills/glass-laptop.webp"] },
+  alternates: { canonical: "https://golidee.com/free" },
+  openGraph: { url: "https://golidee.com/free", title: "Free 3D Icons and Animated 3D Models for Videos and Websites", images: ["/free/stills/glass-laptop.webp"] },
 };
 
 // The free library (moved into the site 2026-12-01 so it has the site header, footer, width and both themes; the
@@ -21,10 +21,10 @@ export const metadata: Metadata = {
 export default async function FreeLibrary() {
   const blocks = await loadBlocks();
   const data = {
-    "@context": "https://schema.org", "@type": "CollectionPage", name: "Free 3D icons and animated 3D models", url: "https://marketplace.golidee.com/free",
+    "@context": "https://schema.org", "@type": "CollectionPage", name: "Free 3D icons and animated 3D models", url: "https://golidee.com/free",
     isAccessibleForFree: true, publisher: { "@type": "Organization", name: "GOLIDE", url: "https://golidee.com" },
     mainEntity: { "@type": "ItemList", numberOfItems: blocks.length, itemListElement: blocks.map((b, i) => ({
-      "@type": "ListItem", position: i + 1, name: b.name, url: `https://marketplace.golidee.com/free/${b.id}` })) },
+      "@type": "ListItem", position: i + 1, name: b.name, url: `https://golidee.com/free/${b.id}` })) },
   };
   return <main className={`neo-site ${styles.wrap}`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}/>

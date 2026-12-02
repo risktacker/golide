@@ -7,7 +7,7 @@ import { seoFor } from "../seo";
 import BlockStage from "./block-stage";
 import { notFound } from "next/navigation";
 
-const ORIGIN = "https://marketplace.golidee.com";
+const ORIGIN = "https://golidee.com"; // the one home of the free library (marketplace /free redirects here)
 import styles from "../free.module.css";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +45,7 @@ export default async function BlockPage({ params }: Props) {
     isPartOf: { "@type": "CollectionPage", name: "Free animated 3D icons and models", url: `${ORIGIN}/free` },
   }, {
     "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Marketplace", item: `${ORIGIN}/` },
+      { "@type": "ListItem", position: 1, name: "GOLIDE", item: `${ORIGIN}/` },
       { "@type": "ListItem", position: 2, name: "Free 3D icons and models", item: `${ORIGIN}/free` },
       { "@type": "ListItem", position: 3, name: b.name, item: url },
     ],

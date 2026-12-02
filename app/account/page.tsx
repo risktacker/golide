@@ -60,7 +60,7 @@ export default async function AccountPage({ searchParams }: Props) {
       </ul> : <p className={styles.empty}>Nothing downloaded yet.</p>}
 
       <div className={styles.actions}>
-        <a className={login.continueButton} href="https://marketplace.golidee.com/free">Free 3D blocks</a>
+        <a className={login.continueButton} href="https://golidee.com/free">Free 3D blocks</a>
         <a className={styles.ghost} href="https://marketplace.golidee.com/">Marketplace</a>
       </div>
       <form action="/auth/signout" method="post" className={styles.signout}>
