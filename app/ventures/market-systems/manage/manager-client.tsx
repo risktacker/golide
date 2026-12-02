@@ -137,7 +137,7 @@ export default function ManagerClient() {
       <label>Distribution priority<input name="priority" type="number" min="0" max="100" defaultValue={product?.priority ?? 50}/></label>
       <label>Whop purchase URL<input name="whopUrl" type="url" defaultValue={product?.whopUrl || ""} placeholder="https://whop.com/... (digital product)"/></label>
       <label>Amazon book URL<input name="amazonUrl" type="url" defaultValue={product?.amazonUrl || ""} placeholder="https://www.amazon.com/dp/..."/></label>
-      <label>Book price (Amazon)<input name="bookPriceText" defaultValue={product?.bookPriceText || ""} placeholder="$9.99 — only needed when there is also a Whop product"/></label>
+      <label>Book price (Amazon)<input name="bookPriceText" defaultValue={product?.bookPriceText || ""} placeholder="$9.99, only needed when there is also a Whop product"/></label>
       <label>{isEdit ? "Upload replacement image" : "Upload product image"}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => isEdit ? chooseEditImage(event.currentTarget.files?.[0]) : chooseCreateImage(event.currentTarget.files?.[0])}/></label>
       <label>Or image path / URL<input name="imageUrl" defaultValue={isEdit && product?.imageUrl && !product.imageUrl.startsWith("data:image/") ? product.imageUrl : ""} placeholder="Optional: /market/... or https://..."/></label>
       {((isEdit ? editImageData : createImageData) || (isEdit && product?.imageUrl)) && <div className={styles.managerPreview}><img src={(isEdit ? editImageData : createImageData) || product?.imageUrl || ""} alt="Product preview"/><span>{isEdit && !editImageData ? "Current product image" : "Image ready"} <Upload size={14}/></span></div>}

@@ -381,7 +381,7 @@ export default function PartnersClient() {
                     return <li key={run.id}>
                       <div>
                         <strong>{name}</strong>
-                        <small>{when(run.created_at)} — {run.status === "DONE" ? `${run.profiles_added} added` : run.status === "FAILED" ? "Failed" : "Running"}, ${Number(run.estimated_cost_usd || 0).toFixed(3)}</small>
+                        <small>{when(run.created_at)}: {run.status === "DONE" ? `${run.profiles_added} added` : run.status === "FAILED" ? "Failed" : "Running"}, ${Number(run.estimated_cost_usd || 0).toFixed(3)}</small>
                         {run.last_error && <p className={styles.error}>{run.last_error}</p>}
                       </div>
                       <div className={styles.historyActions}>

@@ -996,3 +996,6 @@ linear-gradient(90deg,#0b0c10 0%,#0b0c10 52%,#0b0c10 100%)!important}
 .site-header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .site-header,.neo-site .site-header{background:var(--ink,#0b0c10)}
 [data-theme="light"] .site-header,[data-theme="light"] .neo-site .site-header{background:#f7f8fa}
+
+/* 2026-12-02 owner: no decorative dash line before labels anywhere on the site */
+.eyebrow>span{display:none!important}
