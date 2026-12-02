@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Bot, Clapperboard, Dna, Table2 } from "lucide-react";
+import { ArrowRight, Bot, Clapperboard, Globe, Table2 } from "lucide-react";
 
 type Service = { icon: typeof Bot; id: string; title: string; field: string; image: string; text: string; proof?: string; proofLabel?: string; status?: string };
 import { Footer, Header } from "../shared";
@@ -10,26 +10,26 @@ import { Footer, Header } from "../shared";
 // reporting", "dashboards", "research data analysis", "custom software", "automation", "explainer videos"), each
 // backed by a real project. Honest scope: the malaria work is a DHIS2-style dashboard on WHO data, so it is described
 // that way. Pricing is by request (no invented numbers).
-const TITLE = "AI Playbooks, Data Analysis, Dashboards and Web Apps in Lusaka, Zambia";
-const DESCRIPTION = "GOLIDE in Lusaka, Zambia: data analysis and reporting, dashboards and web apps, research data analysis in R and Python, bioinformatics, AI video editing and explainer videos, and AI playbooks for AI agents, automation and AI tools (coming soon). Remote across Africa and worldwide.";
+const TITLE = "AI Playbooks, Explainer Videos, Websites and Web Apps in Lusaka, Zambia";
+const DESCRIPTION = "GOLIDE in Lusaka, Zambia: AI playbooks for AI agents, automation and AI tools (coming soon), explainer videos with AI video editing and 3D animation, websites and web apps, plus data analysis and dashboards on request. Remote worldwide.";
 
+// Order and weight (owner 2026-12-02): AI, video and web lead. The research projects were school work tied to the
+// founder profile, so data analysis is one short card, not three.
 const services: Service[] = [
-  { icon: Table2, id: "data-analysis", title: "Data analysis and reporting", field: "Excel · R · Python · statistics", image: "/unicef.webp", proof: "/projects/child-mortality", proofLabel: "See the child mortality analysis in R",
-    text: "Data cleaning, statistical analysis and clear reports from your spreadsheets, surveys or research data. For businesses, NGOs, students and researchers, including thesis and project data analysis." },
-  { icon: BarChart3, id: "dashboards", title: "Dashboards, web apps and data visualisation", field: "Web dashboards · KPIs · health data · maps", image: "/dhis2-card.webp", proof: "/projects/malaria", proofLabel: "See the malaria surveillance dashboard",
-    text: "Interactive web dashboards and web apps that turn reports into something people can explore: KPIs, trends, maps, data-quality checks and alerts. Includes health and programme dashboards in a DHIS2 style, built on sources such as the WHO data API." },
-  { icon: Dna, id: "bioinformatics", title: "Bioinformatics and research support", field: "Sequence alignment · phylogenetics · MEGA", image: "/tinospora.webp", proof: "/projects/tinospora", proofLabel: "See the Tinospora phylogenetics study",
-    text: "GenBank data retrieval, sequence alignment, phylogenetic trees (Maximum Likelihood, Neighbor-Joining) and write-ups, from a microbiologist who also writes software." },
-{ icon: Bot, id: "ai-playbooks", title: "AI playbooks, AI agents and automation", field: "AI tools · AI agents · AI workflows", image: "/free/stills/hero-brain-clear.webp", status: "In development",
-    text: "Step-by-step AI playbooks by role (founders, creators, marketers, analysts, operations): which AI tools and AI agents to use, the automation workflow, and every step written out, from content and video editing to research and reporting." },
+  { icon: Bot, id: "ai-playbooks", title: "AI playbooks, AI agents and automation", field: "AI tools · AI agents · AI workflows", image: "/free/stills/hero-brain-clear.webp", status: "In development",
+    text: "Step-by-step AI playbooks by role (founders, creators, marketers, operations): which AI tools and AI agents to use, the automation workflow, and every step written out, from content and video editing to research and reporting." },
   { icon: Clapperboard, id: "videos", title: "Explainer videos, AI video editing and 3D animation", field: "AI video editing · product videos · animated 3D", image: "/free/stills/glass-laptop-clear.webp", proof: "/free", proofLabel: "See our free animated 3D icons",
     text: "Short explainer and product videos made and edited with our own AI-assisted production pipeline, the same one behind the GOLIDE YouTube channel and our free 3D icons." },
+  { icon: Globe, id: "web", title: "Websites and web apps", field: "Websites · web apps · online stores", image: "/free/stills/glass-server-clear.webp", proof: "https://marketplace.golidee.com/", proofLabel: "See the GOLIDE marketplace we built",
+    text: "Fast websites, landing pages, online stores and web apps, built and hosted for you, with search-friendly pages from day one. This site and our marketplace are our own work." },
+  { icon: Table2, id: "data-analysis", title: "Data analysis and dashboards", field: "Excel · R · Python · dashboards", image: "/dhis2-card.webp", proof: "/research", proofLabel: "See examples",
+    text: "On request: data cleaning, analysis and clear reports from your spreadsheets or survey data, and simple interactive dashboards to track what matters." },
 ];
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["AI playbooks", "AI workflows", "AI agents", "AI automation", "AI tools", "AI video editing", "video editing", "web apps", "web developer Zambia", "data analysis services Zambia", "data analyst Lusaka", "dashboard developer Zambia", "data visualisation", "research data analysis", "thesis data analysis", "R data analysis", "bioinformatics services", "phylogenetic analysis", "custom software Zambia", "web app developer Lusaka", "workflow automation", "AI tools", "explainer videos", "health data dashboard", "DHIS2-style dashboard"],
+  keywords: ["AI playbooks", "AI workflows", "AI agents", "AI automation", "AI tools", "AI video editing", "explainer videos", "3D animation", "website developer Zambia", "web apps", "web developer Lusaka", "online store", "data analysis", "dashboards"],
   alternates: { canonical: "/services" },
   openGraph: { url: "/services", title: `${TITLE} | GOLIDE`, description: DESCRIPTION, images: ["/dhis2-card.webp"] },
 };
@@ -49,7 +49,7 @@ export default function ServicesPage() {
     <Header/>
     <section className="inner-hero shell">
       <p className="eyebrow"><span/> Work with GOLIDE</p>
-      <h1>Data analysis, dashboards, web apps and AI <em>playbooks.</em></h1>
+      <h1>AI playbooks, videos, websites and web <em>apps.</em></h1>
       <p>From Lusaka, Zambia, for clients here and anywhere remote. Tell us what you are trying to get done; every live service below links to work we have already built.</p>
       <p style={{ marginTop: 22 }}><a className="coming-link" href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE">Email hello@golidee.com <ArrowRight size={15}/></a></p>
     </section>
