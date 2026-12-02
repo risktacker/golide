@@ -1,7 +1,8 @@
 name: Render 3D icon video pack
 # Paid video pack (owner 2026-12-02). Run by hand: Actions > Render 3D icon video pack > Run workflow.
-# Renders every free block to transparent WebM, green-screen MP4 and a 2048 PNG, then zips them as one artifact
-# (golide-3d-icon-video-pack) to download and upload to Whop. Touches nothing on the live site.
+# Every block's 180 frames are shared across many machines (30 frames each, ~10 min), then each block is encoded to
+# transparent WebM, green-screen MP4 and a PNG, and everything is zipped as one artifact (golide-3d-icon-video-pack)
+# to download and upload to Whop. Touches nothing on the live site.
 on:
   workflow_dispatch:
     inputs:
@@ -17,36 +18,62 @@ jobs:
   list:
     runs-on: ubuntu-latest
     outputs:
-      ids: ${{ steps.ids.outputs.ids }}
+      ids: ${{ steps.plan.outputs.ids }}
+      parts: ${{ steps.plan.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
-      - id: ids
-        env: { ONLY: "${{ inputs.ids }}" }
-        run: echo "ids=$(python3 -c "import json,os;a=[b['id'] for b in json.load(open('public/free/blocks.json'))['blocks']];o=[x.strip() for x in os.environ.get('ONLY','').split(',') if x.strip()];print(json.dumps([x for x in a if x in o] if o else a))")" >> "$GITHUB_OUTPUT"
-  render:
+      - id: plan
+        env: { ONLY: "${{ inputs.ids }}", SECONDS_IN: "${{ inputs.seconds || '6' }}" }
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os
+          ids = [b["id"] for b in json.load(open("public/free/blocks.json"))["blocks"]]
+          only = [x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()]
+          ids = [x for x in ids if x in only] if only else ids
+          total, step = int(float(os.environ["SECONDS_IN"]) * 30), 30
+          parts = [{"id": i, "start": s, "end": min(s + step, total)} for i in ids for s in range(0, total, step)]
+          print("ids=" + json.dumps(ids))
+          print("parts=" + json.dumps(parts))
+          PY
+  frames:
     needs: list
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 40
       matrix:
-        id: ${{ fromJson(needs.list.outputs.ids) }}
+        include: ${{ fromJson(needs.list.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
       - run: |
           python -m http.server 8080 --directory public >/dev/null 2>&1 &
           sleep 2
-          nproc
-          python -u tools/video-pack/render_block.py --id "${{ matrix.id }}" --out "out" --seconds "${{ inputs.seconds || '6' }}"
+          python -u tools/video-pack/render_block.py --id "${{ matrix.id }}" --start ${{ matrix.start }} --end ${{ matrix.end }} --frames frames
+      - uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.id }}-${{ matrix.start }}", path: frames/, retention-days: 2, compression-level: 0 }
+  encode:
+    needs: [list, frames]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJson(needs.list.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { pattern: "frames-${{ matrix.id }}-*", merge-multiple: true, path: frames }
+      - run: python3 tools/video-pack/render_block.py --id "${{ matrix.id }}" --encode frames --out out
       - uses: actions/upload-artifact@v4
         with: { name: "block-${{ matrix.id }}", path: out/, retention-days: 3 }
   pack:
-    needs: render
+    needs: encode
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

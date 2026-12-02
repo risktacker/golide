@@ -9,7 +9,7 @@ For every icon:
                            CapCut desktop, Kdenlive, browsers and web pages).
   <name>-greenscreen.mp4   the same loop on pure green (#00FF00). Use Chroma Key / Remove background in any editor,
                            including CapCut mobile, InShot and Canva.
-  <name>.png               transparent still, 2048x2048, for thumbnails, slides and posts.
+  <name>.png               transparent still, 1080x1080, for thumbnails, slides and posts.
 
 Loop it: place the clip several times back to back; the end joins the start.
 
