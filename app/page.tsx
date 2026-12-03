@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   // Search wording (2026-12-02): lead with what people type and we can rank for (free 3D icons), then what we sell.
   title: { absolute: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools" },
-  description: "Free animated 3D icons and models, AI playbooks and workflows, digital products and practical tools, explainer videos, websites and web apps from GOLIDE in Lusaka, Zambia.",
+  description: "Free animated 3D icons and models, digital products and practical tools, explainer videos, websites and web apps from GOLIDE in Lusaka, Zambia.",
   alternates: { canonical: "/" },
   // A page-level openGraph object replaces the layout's whole openGraph, so the image must be repeated here.
   openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools", description: "Free animated 3D icons and models for videos, presentations and websites, plus digital products, templates, practical tools and software from GOLIDE.", images: [{ url: "/og.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 // Everything GOLIDE runs, with an honest status for each.
 const doors = [
   { name: "Marketplace", text: "Digital products you can buy and use today: toolkits, templates and systems for your career, business and daily work.", status: "Open now", live: true, href: MARKETPLACE_ORIGIN + "/", external: true },
-  { name: "AI playbooks", text: "Step-by-step AI workflows: AI agents, automation and the right AI tools for content, video editing, marketing, research and daily operations, with every step written out.", status: "In development", live: false, href: "/services#ai-playbooks", external: false },
+  { name: "Free 3D library", text: "22 animated 3D icons from our videos. Free to watch and download, or get them as video files for your edits.", status: "Open now", live: true, href: "/free", external: false },
   { name: "Studio", text: "Our content engine. It plans, records, edits and publishes video and posts across platforms from one place.", status: "Private for now", live: false, href: "https://studio.golidee.com/", external: true },
   { name: "Research", text: "Public-health dashboards, bioinformatics and data analysis, written up as case studies with the work behind them.", status: "Active", live: true, href: "/research", external: false },
   { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "/services", external: false },
