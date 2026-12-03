@@ -1,0 +1,28 @@
+.hero{padding:clamp(56px,9vw,110px) 0 40px}
+.hero>*{max-width:780px}
+.kicker{color:var(--gold); font-weight:600; font-size:.95rem; margin:0 0 14px}
+.title{font-size:clamp(2rem,4.6vw,3.25rem); line-height:1.1; letter-spacing:-.02em; margin:0; font-weight:700}
+.lead{font-size:1.125rem; color:var(--muted); margin:18px 0 0; line-height:1.55}
+.actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.primary{display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:12px; background:var(--gold);
+  color:var(--gold-ink)!important; font-weight:600; text-decoration:none}
+.primary:hover{filter:brightness(1.06)}
+.secondary{display:inline-flex; align-items:center; padding:11px 17px; border-radius:12px; border:1.5px solid var(--line);
+  color:var(--text)!important; font-weight:600; text-decoration:none}
+.secondary:hover{border-color:var(--gold)}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding-bottom:24px}
+.card{display:flex; flex-direction:column; gap:10px; padding:26px; border:1px solid var(--line); border-radius:18px; background:var(--card)}
+.card h2{font-size:1.4rem; margin:4px 0 0; line-height:1.2}
+.card p{margin:0; color:var(--muted); line-height:1.55}
+.card .field{font-size:.875rem; color:var(--gold)}
+.icon{display:inline-grid; place-items:center; width:44px; height:44px; border-radius:12px; color:var(--gold);
+  background:color-mix(in srgb, var(--gold) 12%, transparent)}
+.proof{margin-top:auto; padding-top:8px; display:inline-flex; align-items:center; gap:6px; color:var(--text)!important; font-weight:600;
+  text-decoration:none}
+.proof:hover{color:var(--gold)!important}
+.steps{padding:56px 0 90px}
+.steps>*{max-width:780px}
+.steps h2{font-size:1.6rem; margin:0 0 18px}
+.steps ol{margin:0 0 28px; padding-left:1.3em; list-style:decimal; display:grid; gap:12px; color:var(--muted); line-height:1.55; font-size:1.05rem}
+.steps b{color:var(--text)}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
