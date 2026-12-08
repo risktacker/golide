@@ -8,6 +8,8 @@ import styles from "./home.module.css";
 import BlocksGrid from "./free/blocks-grid";
 import { loadBlocks } from "./free/blocks";
 import freeStyles from "./free/free.module.css";
+import StudioShowcase from "./studio-showcase";
+import ScrollRoadmap from "./scroll-roadmap";
 
 // The free 3D blocks shown on the front page (the rest are one click away on /free).
 const HOME_BLOCKS = ["glass-laptop", "hero-robot", "metaphor-scales", "glass-phone", "hero-padlock", "metaphor-funnel", "hero-globe", "metaphor-gauge"];
@@ -27,7 +29,7 @@ export const metadata: Metadata = {
 const doors = [
   { name: "Marketplace", text: "Digital products you can buy and use today: toolkits, templates and systems for your career, business and daily work.", status: "Open now", live: true, href: MARKETPLACE_ORIGIN + "/", external: true },
   { name: "Free 3D library", text: "22 animated 3D icons from our videos. Free to watch and download, or get them as video files for your edits.", status: "Open now", live: true, href: "/free", external: false },
-  { name: "Studio", text: "Our content engine. It plans, records, edits and publishes video and posts across platforms from one place.", status: "Private for now", live: false, href: "https://studio.golidee.com/", external: true },
+  { name: "Studio", text: "Our content engine. It turns what is new in AI into short, clear lessons and a free course on YouTube.", status: "Watch the lessons", live: true, href: "#studio", external: true },
   { name: "Research", text: "Public-health dashboards, bioinformatics and data analysis, written up as case studies with the work behind them.", status: "Active", live: true, href: "/research", external: false },
   { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "/services", external: false },
 ];
@@ -68,6 +70,7 @@ export default async function Home() {
 
   return <main className={`neo-site ${styles.home}`}>
     <Header />
+    <ScrollRoadmap />
 
     <section className={`shell ${styles.hero}`}>
       <div className={styles.heroCopy}>
@@ -81,7 +84,7 @@ export default async function Home() {
       <HeroMark />
     </section>
 
-    <section className={`shell ${freeStyles.wrap}`} id="free-3d" aria-labelledby="free-3d-title" style={{ paddingBlock: "24px 72px" }}>
+    <section className={`shell ${freeStyles.wrap}`} id="free-3d" aria-labelledby="free-3d-title" data-roadmap="Free 3D" style={{ paddingBlock: "24px 72px" }}>
       <div className={freeStyles.head}>
         <div>
           <h2 id="free-3d-title" className={styles.sectionTitle}>Free animated 3D icons and models</h2>
@@ -96,7 +99,9 @@ export default async function Home() {
       <p className={freeStyles.hint}>Downloading needs a free GOLIDE account.</p>
     </section>
 
-    <section className={`shell ${styles.doorsSection}`} id="everything" aria-labelledby="everything-title">
+    <StudioShowcase />
+
+    <section className={`shell ${styles.doorsSection}`} id="everything" aria-labelledby="everything-title" data-roadmap="Everything">
       <h2 id="everything-title">Everything GOLIDE does, in one place.</h2>
       <ul className={styles.doors}>
         {doors.map((door) => {
@@ -115,7 +120,7 @@ export default async function Home() {
       </ul>
     </section>
 
-    {products.length > 0 && <section className={`shell ${styles.block}`} aria-labelledby="products-title">
+    {products.length > 0 && <section className={`shell ${styles.block}`} id="marketplace" aria-labelledby="products-title" data-roadmap="Marketplace">
       <div className={styles.blockHead}>
         <h2 id="products-title">Available in the marketplace</h2>
         <a className={styles.textLink} href={MARKETPLACE_ORIGIN + "/"}>All products <ArrowRight size={16} aria-hidden="true" /></a>
@@ -135,7 +140,7 @@ export default async function Home() {
       </div>
     </section>}
 
-    <section className={`shell ${styles.block}`} aria-labelledby="research-title">
+    <section className={`shell ${styles.block}`} id="research" aria-labelledby="research-title" data-roadmap="Research">
       <div className={styles.blockHead}>
         <h2 id="research-title">From the research lab</h2>
         <Link className={styles.textLink} href="/research">All research <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -149,7 +154,7 @@ export default async function Home() {
       </div>
     </section>
 
-    <section className={`shell ${styles.founder}`} aria-labelledby="founder-title">
+    <section className={`shell ${styles.founder}`} id="founder" aria-labelledby="founder-title" data-roadmap="Founder">
       <img className={styles.founderPhoto} src="/founder/profile-suit-standing.webp?v=20260907-wide" alt="Esiah Kapinga, founder of GOLIDE" loading="lazy" />
       <div>
         <h2 id="founder-title">Built in Lusaka, Zambia.</h2>
@@ -158,7 +163,7 @@ export default async function Home() {
       </div>
     </section>
 
-    <section className={`shell ${styles.contact}`}>
+    <section className={`shell ${styles.contact}`} id="contact" data-roadmap="Contact">
       <h2>Have something you want built?</h2>
       <a className={styles.primary} href="mailto:hello@golidee.com?subject=Hello%20GOLIDE">Email hello@golidee.com <ArrowRight size={18} aria-hidden="true" /></a>
     </section>
