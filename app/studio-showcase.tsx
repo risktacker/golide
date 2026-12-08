@@ -26,10 +26,24 @@ const COURSE = {
 const unescape = (s: string) => s.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 6).join(" ");
 
+// The channel's videos as Studio records them every day (YouTube's own feed refuses requests from our servers).
+async function studioVideos(): Promise<Video[]> {
+  try {
+    const res = await fetch("https://studio.golidee.com/api/public/videos", { cf: { cacheTtl: 900, cacheEverything: true } } as RequestInit);
+    if (!res.ok) return [];
+    const data = (await res.json()) as { videos?: Video[] };
+    return (data.videos || []).filter((v) => v.id && v.title);
+  } catch {
+    return [];
+  }
+}
+
 async function latestVideos(): Promise<Video[]> {
+  const fromStudio = await studioVideos();
+  if (fromStudio.length) return fromStudio;
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`,
-      { cf: { cacheTtl: 1800, cacheEverything: true } } as RequestInit);
+      { cf: { cacheTtl: 1800, cacheEverything: true }, headers: { "user-agent": "Mozilla/5.0 (compatible; GOLIDE)" } } as RequestInit);
     if (!res.ok) return [];
     const xml = await res.text();
     return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => {
