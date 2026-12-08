@@ -6,6 +6,7 @@ import { Footer, Header } from "../../shared";
 import { KIND, loadBlocks } from "../blocks";
 import { seoFor } from "../seo";
 import BlockStage from "./block-stage";
+import MakeItYours from "./make-it-yours";
 import { notFound } from "next/navigation";
 
 const ORIGIN = "https://golidee.com"; // the one home of the free library (marketplace /free redirects here)
@@ -77,6 +78,7 @@ play(document.getElementById('c'), block, { base: './', overlay: document.getEle
           </div>
           <p className={styles.packNote}>Editing a video? The pack has every icon as a transparent and green screen video.</p>
           <p className={styles.hint}>Free with a GOLIDE account. Free to use: please credit GOLIDE (golidee.com).</p>
+          <MakeItYours id={b.id} name={b.name} group={b.group} inputs={b.args?.inputs || {}} colors={b.args?.colors || {}}/>
           <h2>Use it</h2>
           <p>Unzip the kit, start any local web server in its folder, then open <code>example.html?id={b.id}</code>. Or in your own page:</p>
           <pre className={styles.code}>{code}</pre>

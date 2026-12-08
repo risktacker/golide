@@ -64,3 +64,14 @@
 .bigStage .still,.bigStage .live{inset:6%; width:88%; height:88%}
 .choose{list-style:none; padding:0; margin:16px 0 4px; display:grid; gap:6px; font-size:.95rem; color:var(--muted)}
 .choose b{color:var(--text)}
+
+/* Make it yours (2026-12-07) */
+.mine{margin-top:26px; padding:18px; border:1px solid var(--line); border-radius:16px; background:var(--card)}
+.mine h2{margin:0 0 4px}
+.mine label{display:block; font-size:.875rem; color:var(--muted); margin:12px 0 0}
+.mine input[type=text],.mine input[type=number],.mine select{display:block; width:100%; margin-top:5px; padding:9px 11px; border-radius:10px;
+  border:1px solid var(--line); background:transparent; color:var(--text); font:inherit}
+.mine input[type=color]{width:42px; height:40px; margin-top:5px; border:1px solid var(--line); border-radius:10px; background:transparent; padding:2px}
+.pair{display:flex; gap:8px; align-items:center}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.mine button{margin-top:16px; cursor:pointer}
