@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { ArrowUpRight, Play, Zap } from "lucide-react";
 import styles from "./studio-showcase.module.css";
 
@@ -29,7 +30,9 @@ const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s
 // The channel's videos as Studio records them every day (YouTube's own feed refuses requests from our servers).
 async function studioVideos(): Promise<Video[]> {
   try {
-    const res = await fetch("https://studio.golidee.com/api/public/videos", { cf: { cacheTtl: 900, cacheEverything: true } } as RequestInit);
+    const url = "https://studio.golidee.com/api/public/videos";
+    const studio = (env as unknown as { STUDIO?: { fetch: (u: string) => Promise<Response> } }).STUDIO;
+    const res = studio ? await studio.fetch(url) : await fetch(url);
     if (!res.ok) return [];
     const data = (await res.json()) as { videos?: Video[] };
     return (data.videos || []).filter((v) => v.id && v.title);

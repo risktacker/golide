@@ -16,6 +16,10 @@
     }
   ],
 
+  // The Studio Worker, called directly (a Worker cannot fetch another Worker on the same zone over the internet):
+  // the front page's Studio section reads the channel's newest videos from it (/api/public/videos).
+  "services": [{ "binding": "STUDIO", "service": "golide-studio" }],
+
   // Used by /_vinext/image (worker/index.ts)
   "images": { "binding": "IMAGES" },
 
