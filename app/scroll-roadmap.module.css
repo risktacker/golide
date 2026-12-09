@@ -14,4 +14,5 @@
 
 /* Sections arrive whole: set only once the script runs, so nothing is ever hidden without it. */
 :global(html.roadmap-ready [data-roadmap]){opacity:0; transform:translateY(48px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1)}
+:global(html.roadmap-ready [data-roadmap][data-from="above"]){transform:translateY(-48px)}
 :global(html.roadmap-ready [data-roadmap].roadmap-in){opacity:1; transform:none}

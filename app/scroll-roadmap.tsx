@@ -16,9 +16,14 @@ export default function ScrollRoadmap() {
     const frame = requestAnimationFrame(() => setStops(found));
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!still) document.documentElement.classList.add("roadmap-ready");
+    // Both ways (owner 2026-12-09): a section arrives scrolling down and scrolling back up, from the side it enters.
     const arrive = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("roadmap-in"); arrive.unobserve(e.target); }
-    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.08 });
+      for (const e of entries) {
+        const el = e.target as HTMLElement;
+        if (e.isIntersecting) el.classList.add("roadmap-in");
+        else { el.classList.remove("roadmap-in"); el.dataset.from = e.boundingClientRect.top < 0 ? "above" : "below"; }
+      }
+    }, { rootMargin: "-6% 0px -6% 0px", threshold: 0.06 });
     const where = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) setActive((e.target as HTMLElement).id);
     }, { rootMargin: "-45% 0px -50% 0px" });

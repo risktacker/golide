@@ -34,6 +34,20 @@
 .videos a:hover .thumb svg{opacity:1}
 .vtitle{font-size:15px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .watch{display:inline-flex; align-items:center; gap:4px; color:var(--accent); font-size:13px; font-weight:500}
+.courses{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr)); gap:16px; align-items:start}
+.courseCard{border:1px solid var(--edge); border-radius:18px; overflow:hidden}
+.courseCard summary{list-style:none; cursor:pointer; display:grid; grid-template-columns:minmax(0,200px) minmax(0,1fr); gap:18px; padding:14px; align-items:center}
+.courseCard summary::-webkit-details-marker{display:none}
+.cover{display:grid; place-items:center; aspect-ratio:16/9; overflow:hidden; border-radius:12px; background:var(--surface)}
+.cover img{display:block; width:100%; height:100%; object-fit:cover}
+.cover b{color:var(--muted); font-size:28px; font-weight:500}
+.cbody{display:flex; flex-direction:column; gap:6px}
+.cmeta{color:var(--accent); font-size:13px; font-weight:600}
+.ctext{color:var(--muted); font-size:14px; line-height:1.5}
+.toggle{display:inline-flex; align-items:center; gap:6px; margin-top:4px; font-size:14px; font-weight:500}
+.toggle svg{transition:transform .25s}
+.courseCard[open] .toggle svg{transform:rotate(180deg)}
+.courseCard .parts{padding:0 14px 14px}
 .course{display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:36px; align-items:start}
 .cname{display:block; font-size:20px; font-weight:500; line-height:1.3}
 .course p{margin:10px 0 0; color:var(--muted); font-size:15px; line-height:1.6}
@@ -49,6 +63,7 @@
 .soon .ptext{color:var(--muted)}
 .when{color:var(--muted); font-size:13px; white-space:nowrap; padding-right:8px}
 @media (max-width:860px){ .split,.course{grid-template-columns:1fr} .panel{padding:22px 18px} }
+@media (max-width:560px){ .courseCard summary{grid-template-columns:1fr} }
 @media (max-width:520px){ .videos{grid-template-columns:1fr 1fr; gap:12px} .parts a,.parts li > div{grid-template-columns:84px minmax(0,1fr); }
   .parts .watch,.when{grid-column:2} .who{grid-template-columns:64px minmax(0,1fr)} .avatar{width:64px; height:64px} .who p,.who ul{grid-column:1 / -1} }
 @media (prefers-reduced-motion:reduce){ .thumb img{transition:none} }

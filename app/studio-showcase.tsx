@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { ArrowUpRight, Play, Zap } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Play, Zap } from "lucide-react";
 import styles from "./studio-showcase.module.css";
 
 // The public face of GOLIDE Studio (owner 2026-12-09, after Futurepedia's "Learn from AI experts"): what the engine
@@ -10,8 +10,9 @@ const CHANNEL_URL = "https://www.youtube.com/@esiahexplains";
 
 type Video = { id: string; title: string; published: string; short?: boolean };
 
-// The course in its published order (titles as on YouTube, dates in Lusaka time).
-const COURSE = {
+// The courses, each with its parts in published order (titles as on YouTube, dates in Lusaka time). A new course is
+// one more entry here; the page shows each as a card that opens to its lessons.
+const COURSES = [{
   name: "Claude Code Tutorial for Beginners (Full Course)",
   text: "Six short lessons, from installing Claude Code to publishing your own website. No coding experience needed.",
   parts: [
@@ -22,7 +23,7 @@ const COURSE = {
     { n: 5, title: "Claude Code MCP Tutorial: Connect GitHub, Notion and More", date: "Tue 15 Dec" },
     { n: 6, title: "Build and Publish a Website With Claude Code for Free", date: "Thu 17 Dec" },
   ],
-};
+}];
 
 const unescape = (s: string) => s.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 6).join(" ");
@@ -68,7 +69,7 @@ export default async function StudioShowcase() {
   const videos = await latestVideos();
   const latest = videos.slice(0, 4);
   const byKey = new Map(videos.map((v) => [key(v.title), v]));
-  const parts = COURSE.parts.map((p) => ({ ...p, video: byKey.get(key(p.title)) }));
+  const courses = COURSES.map((c) => ({ ...c, parts: c.parts.map((p) => ({ ...p, video: byKey.get(key(p.title)) })) }));
 
   return <section className={`shell ${styles.wrap}`} id="studio" aria-labelledby="studio-title" data-roadmap="Studio">
     <div className={styles.intro}>
@@ -112,29 +113,40 @@ export default async function StudioShowcase() {
 
     <div className={styles.panel} id="courses">
       <div className={styles.panelHead}>
-        <h3>Free course</h3>
+        <h3>Free courses</h3>
         <a className={styles.go} href={`${CHANNEL_URL}/playlists`} target="_blank" rel="noopener">All courses <ArrowUpRight size={16} aria-hidden="true" /></a>
       </div>
-      <div className={styles.course}>
-        <div>
-          <strong className={styles.cname}>{COURSE.name}</strong>
-          <p>{COURSE.text}</p>
-        </div>
-        <ol className={styles.parts}>
-          {parts.map((p) => <li key={p.n} className={p.video ? styles.out : styles.soon}>
-            {p.video
-              ? <a href={`https://www.youtube.com/watch?v=${p.video.id}`} target="_blank" rel="noopener">
-                  <span className={styles.pthumb}><img src={`https://i.ytimg.com/vi/${p.video.id}/mqdefault.jpg`} alt="" loading="lazy" /></span>
-                  <span className={styles.ptext}><em>Part {p.n}</em>{p.title}</span>
-                  <span className={styles.watch}>Watch <ArrowUpRight size={14} aria-hidden="true" /></span>
-                </a>
-              : <div>
-                  <span className={styles.pthumb} aria-hidden="true"><b>{p.n}</b></span>
-                  <span className={styles.ptext}><em>Part {p.n}</em>{p.title}</span>
-                  <span className={styles.when}>{p.date}</span>
-                </div>}
-          </li>)}
-        </ol>
+      <div className={styles.courses}>
+        {courses.map((c) => {
+          const out = c.parts.filter((p) => p.video);
+          const cover = out[0]?.video?.id;
+          return <details key={c.name} className={styles.courseCard}>
+            <summary>
+              <span className={styles.cover}>{cover ? <img src={`https://i.ytimg.com/vi/${cover}/hqdefault.jpg`} alt="" loading="lazy" /> : <b>{c.parts.length}</b>}</span>
+              <span className={styles.cbody}>
+                <strong className={styles.cname}>{c.name}</strong>
+                <span className={styles.cmeta}>{c.parts.length} lessons · {out.length} out now</span>
+                <span className={styles.ctext}>{c.text}</span>
+                <span className={styles.toggle}>Lessons <ChevronDown size={16} aria-hidden="true" /></span>
+              </span>
+            </summary>
+            <ol className={styles.parts}>
+              {c.parts.map((p) => <li key={p.n} className={p.video ? styles.out : styles.soon}>
+                {p.video
+                  ? <a href={`https://www.youtube.com/watch?v=${p.video.id}`} target="_blank" rel="noopener">
+                      <span className={styles.pthumb}><img src={`https://i.ytimg.com/vi/${p.video.id}/mqdefault.jpg`} alt="" loading="lazy" /></span>
+                      <span className={styles.ptext}><em>Part {p.n}</em>{p.title}</span>
+                      <span className={styles.watch}>Watch <ArrowUpRight size={14} aria-hidden="true" /></span>
+                    </a>
+                  : <div>
+                      <span className={styles.pthumb} aria-hidden="true"><b>{p.n}</b></span>
+                      <span className={styles.ptext}><em>Part {p.n}</em>{p.title}</span>
+                      <span className={styles.when}>{p.date}</span>
+                    </div>}
+              </li>)}
+            </ol>
+          </details>;
+        })}
       </div>
     </div>
   </section>;
