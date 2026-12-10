@@ -66,9 +66,11 @@ export default function MobileNav() {
 
         <div className="mobile-menu-section">
           <span className="mobile-menu-label">Explore</span>
-          <a href="https://golidee.com/">Ventures</a>
+          <a href="https://golidee.com/">Home</a>
+          <a href="https://golidee.com/free">Free 3D</a>
           <a href="https://golidee.com/ai-tools">AI Tools</a>
           <a href="https://golidee.com/workflows">Workflows</a>
+          <a href="https://golidee.com/compare">Compare</a>
           <a href="https://golidee.com/research">Research</a>
           <a href="https://golidee.com/founder">Founder</a>
         </div>

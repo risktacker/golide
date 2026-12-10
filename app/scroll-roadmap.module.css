@@ -1,13 +1,18 @@
 /* The roadmap rail: a thin line with one stop per section, shown only where there is room beside the page. */
 .rail{position:fixed; left:22px; top:50%; transform:translateY(-50%); z-index:20; display:none}
-@media (min-width:1360px){ .rail{display:block} }
+@media (min-width:1440px){ .rail{display:block} }
 .rail ol{position:relative; list-style:none; margin:0; padding:0; display:grid; gap:22px}
 .rail ol::before{content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:var(--line,rgba(255,255,255,.12))}
 .rail a{display:flex; align-items:center; gap:12px; color:var(--muted,#9a9ea8)!important; font-size:13px; text-decoration:none}
 .dot{position:relative; width:11px; height:11px; border-radius:50%; border:1px solid var(--line,rgba(255,255,255,.25)); background:var(--bg,#0b0c10);
   transition:background .3s, border-color .3s, transform .3s}
-.name{opacity:0; transform:translateX(-4px); transition:opacity .25s, transform .25s}
-.rail:hover .name,.on .name{opacity:1; transform:none}
+.rail a{position:relative}
+/* Owner 2026-12-10 ("the text in that section tracker is overriding the cards"): the name is a small pill that shows only
+   while you point at or focus a stop, with its own background, so it never sits on the page's words. */
+.name{position:absolute; left:22px; top:50%; padding:4px 10px; border-radius:999px; white-space:nowrap; pointer-events:none;
+  background:var(--surface,#16181d); border:1px solid var(--line,rgba(255,255,255,.12)); color:var(--text,#ecedef);
+  opacity:0; transform:translate(-4px,-50%); transition:opacity .2s, transform .2s}
+.rail a:hover .name,.rail a:focus-visible .name{opacity:1; transform:translate(0,-50%)}
 .on a{color:var(--text,#ecedef)!important}
 .on .dot{background:var(--accent,#e9c46a); border-color:var(--accent,#e9c46a); transform:scale(1.15)}
 @media (prefers-reduced-motion:reduce){ .dot,.name{transition:none} }

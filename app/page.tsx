@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
+import { TOOLS, WORKFLOWS } from "./ai/data";
 import { Footer, Header } from "./shared";
 import { listPublishedProducts } from "./ventures/market-systems/market-data";
 import { marketplaceProductUrl, MARKETPLACE_ORIGIN } from "./ventures/market-systems/market-links";
@@ -30,6 +31,7 @@ const doors = [
   { name: "Marketplace", text: "Digital products you can buy and use today: toolkits, templates and systems for your career, business and daily work.", status: "Open now", live: true, href: MARKETPLACE_ORIGIN + "/", external: true },
   { name: "Free 3D library", text: "22 animated 3D icons from our videos. Free to watch and download, or get them as video files for your edits.", status: "Open now", live: true, href: "/free", external: false },
   { name: "Studio", text: "Our content engine. It turns what is new in AI into short, clear lessons and a free course on YouTube.", status: "Watch the lessons", live: true, href: "#studio", external: true },
+  { name: "AI tools and workflows", text: `${TOOLS.length} AI tools with real prices, side-by-side comparisons and step-by-step workflows with prompts.`, status: "Open now", live: true, href: "/ai-tools", external: false },
   { name: "Research", text: "Public-health dashboards, bioinformatics and data analysis, written up as case studies with the work behind them.", status: "Active", live: true, href: "/research", external: false },
   { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "/services", external: false },
 ];
@@ -74,11 +76,19 @@ export default async function Home() {
 
     <section className={`shell ${styles.hero}`}>
       <div className={styles.heroCopy}>
-        <h1>Practical tools and AI software, built to move you forward.</h1>
-        <p>GOLIDE brings together products you can use today, software in the making and the research behind it. Start with what you need.</p>
-        <div className={styles.heroActions}>
-          <a className={styles.primary} href={MARKETPLACE_ORIGIN + "/"}>Browse the marketplace <ArrowRight size={18} aria-hidden="true" /></a>
-          <a className={styles.quiet} href="#everything">See everything we do</a>
+        <h1>Find the right AI tool, then use it step by step.</h1>
+        <p>{TOOLS.length} hand-picked AI tools with real prices, {WORKFLOWS.length} workflows with prompts to copy, free 3D icons and a free Claude Code course.</p>
+        <form className={styles.heroSearch} action="/ai-tools" method="get" role="search">
+          <Search size={18} aria-hidden="true" />
+          <input name="q" type="search" placeholder="What do you want to do? e.g. edit video, write, build an app" aria-label="Search AI tools" />
+          <button type="submit">Search</button>
+        </form>
+        <div className={styles.heroLinks}>
+          <Link href="/workflows">Workflows</Link>
+          <Link href="/compare">Compare tools</Link>
+          <Link href="/free">Free 3D icons</Link>
+          <a href="#studio">Free course</a>
+          <a href={MARKETPLACE_ORIGIN + "/"}>Marketplace</a>
         </div>
       </div>
       <HeroMark />

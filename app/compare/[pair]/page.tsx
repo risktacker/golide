@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { GitCompare } from "lucide-react";
+import { Footer, Header } from "../../shared";
+import AiHead from "../../ai/head";
+import CompareView, { PAIRS, pairSlug } from "../../ai/compare-view";
+import { toolById } from "../../ai/data";
+import styles from "../../ai/ai.module.css";
+
+export function generateStaticParams() { return PAIRS.map((p) => ({ pair: pairSlug(p) })); }
+const find = (slug: string) => PAIRS.find((p) => pairSlug(p) === slug);
+
+export async function generateMetadata({ params }: { params: Promise<{ pair: string }> }): Promise<Metadata> {
+  const pr = find((await params).pair);
+  if (!pr) return {};
+  const [a, b] = pr.map(toolById);
+  return { title: `${a?.name} vs ${b?.name} (2026): Pricing, Features, Pros and Cons`,
+    description: `${a?.name} or ${b?.name}? Prices checked on each official page, features, platforms, pros and cons side by side.`,
+    alternates: { canonical: `/compare/${pairSlug(pr)}` }, openGraph: { url: `/compare/${pairSlug(pr)}` } };
+}
+
+export default async function PairPage({ params }: { params: Promise<{ pair: string }> }) {
+  const pr = find((await params).pair);
+  if (!pr) notFound();
+  const [a, b] = pr.map(toolById);
+  return <main className={`neo-site ${styles.page}`}>
+    <Header />
+    <div className="shell">
+      <AiHead on="compare" icon={<GitCompare size={24} aria-hidden="true" />} title={`${a?.name} vs ${b?.name}`}
+        text={`Prices, plans, features, platforms, pros and cons side by side, so you can pick the right one for the job.`}
+        action={<Link className={styles.ghost} href={`/compare?t=${pr.join(",")}`}>Add a third tool</Link>} />
+      <CompareView ids={pr} />
+    </div>
+    <Footer />
+  </main>;
+}

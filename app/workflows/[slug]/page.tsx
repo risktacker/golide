@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { ArrowUpRight, Clock, Gauge, Target } from "lucide-react";
-import { Footer, Header } from "../../shared";
-import { WORKFLOWS, toolById, toolLink } from "../../ai/data";
-import CopyPrompt from "../../ai/copy-prompt";
-import styles from "../../ai/ai.module.css";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Clock, Gauge, Sparkles, Workflow as Flow } from "lucide-react";
+import { Footer, Header } from "../../shared";
+import { WORKFLOWS, minutes, toolById } from "../../ai/data";
+import { PROFILES } from "../../ai/profiles";
+import AiHead from "../../ai/head";
+import ToolLogo from "../../ai/logo";
+import WorkflowRun from "../../ai/workflow-run";
+
+import { SaveButton } from "../../ai/library";
+import styles from "../../ai/ai.module.css";
 
 export function generateStaticParams() { return WORKFLOWS.map((w) => ({ slug: w.slug })); }
 
@@ -29,35 +34,23 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
   return <main className={`neo-site ${styles.page}`}>
     <Header />
     <div className="shell">
-      <section className={styles.head}>
-        <nav className={styles.tabs} aria-label="AI section"><Link href="/ai-tools">AI tools</Link><Link className={styles.on} href="/workflows">Workflows</Link></nav>
-        <h1>{w.title}</h1>
-        <p>{w.summary}</p>
-        <div className={styles.meta} style={{ marginTop: 18 }}>
-          <span>{w.role}</span>
-          <span><Clock size={13} aria-hidden="true" />{w.minutes >= 60 ? `${Math.round(w.minutes / 6) / 10} h` : `${w.minutes} min`}</span>
-          <span><Gauge size={13} aria-hidden="true" />{w.level}</span>
-          <span><Target size={13} aria-hidden="true" />{w.outcome}</span>
-        </div>
-      </section>
-      <ol className={styles.flow} style={{ listStyle: "none", padding: 0, margin: 0 }}>
-        {w.steps.map((s, i) => { const t = toolById(s.tool); return <li key={s.title} className={styles.step}>
-          <span className={styles.num}>{i + 1}</span>
-          <div>
-            <h2>{s.title}</h2>
-            <p>{s.how}</p>
-            {t && <a className={styles.use} href={toolLink(t)} target="_blank" rel={t.ref ? "sponsored noopener" : "noopener"}>Use {t.name} <ArrowUpRight size={14} aria-hidden="true" /></a>}
-            {s.prompt && <><div className={styles.prompt}>{s.prompt}</div><CopyPrompt text={s.prompt} /></>}
-          </div>
-        </li>; })}
-      </ol>
-      <section className={styles.side}>
+      <AiHead on="workflows" icon={<Flow size={24} aria-hidden="true" />} title={w.title} text={w.summary}
+        action={<SaveButton id={w.slug} kind="flow" label />} />
+      <div className={styles.pills} style={{ marginBottom: 18 }}>
+        <span className={`${styles.pill} ${styles.gold}`}>{w.role}</span>
+        <span className={styles.pill}><Clock size={12} aria-hidden="true" />{minutes(w.minutes)}</span>
+        <span className={styles.pill}><Gauge size={12} aria-hidden="true" />{w.level}</span>
+        <span className={`${styles.pill} ${styles.blue}`}><Sparkles size={12} aria-hidden="true" />{w.outcome}</span>
+      </div>
+      <WorkflowRun w={w} />
+      <section className={styles.section}>
         <h2>Tools in this workflow</h2>
         <div className={styles.grid}>
-          {tools.map((t) => <Link key={t.id} className={styles.card} href={`/ai-tools/${t.id}`}>
-            <div className={styles.top}><span className={styles.tag}>{t.category}</span>{t.free && <span className={styles.free}>Free plan</span>}</div>
-            <h3>{t.name}</h3><p>{t.does}</p>
-          </Link>)}
+          {tools.map((t) => <article key={t.id} className={styles.card}>
+            <div className={styles.cardTop}><ToolLogo tool={t} /><div><h2><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h2>
+              <div className={styles.pills}><span className={styles.pill}>{PROFILES[t.id]?.pricing.model}</span></div></div></div>
+            <p className={styles.desc}>{PROFILES[t.id]?.tagline || t.does}</p>
+          </article>)}
         </div>
       </section>
     </div>
