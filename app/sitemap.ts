@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { listPublishedProducts } from "./ventures/market-systems/market-data";
 import { MARKETPLACE_ORIGIN, marketplaceProductUrl } from "./ventures/market-systems/market-links";
 import { loadBlocks } from "./free/blocks";
+import { WORKFLOWS } from "./ai/data";
 
 // Only final, canonical, indexable URLs belong here. Never list a URL that
 // redirects (worker/index.ts sends /content-engine to studio.golidee.com and
@@ -15,6 +16,8 @@ const hubRoutes = [
   "/services",
   "/founder",
   "/research",
+  "/ai-tools",
+  "/workflows",
   "/privacy",
   "/terms",
   "/projects/syla",
@@ -32,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...hubRoutes.map((route) => ({ url: `${base}${route}` })),
+    ...WORKFLOWS.map((w) => ({ url: `${base}/workflows/${w.slug}` })),
     { url: `${MARKETPLACE_ORIGIN}/`, ...(newestProduct ? { lastModified: newestProduct } : {}) },
     ...products.map((product) => ({
       url: marketplaceProductUrl(product.slug),
