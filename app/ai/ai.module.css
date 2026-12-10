@@ -49,3 +49,4 @@
 .side{margin-top:40px}
 .side h2{font-size:22px; font-weight:500}
 @media (prefers-reduced-motion:reduce){ .card{transition:none} .card:hover{transform:none} }
+.card h2 a{color:inherit; text-decoration:none}

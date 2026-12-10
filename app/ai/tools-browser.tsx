@@ -28,11 +28,12 @@ export default function ToolsBrowser() {
             <span className={styles.tag}>{t.category}</span>
             {t.free && <span className={styles.free}>Free plan</span>}
           </div>
-          <h2>{t.name}</h2>
+          <h2><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h2>
           <p>{t.does}</p>
           <div className={styles.meta}><span>Best for: {t.bestFor}</span></div>
           {used.length > 0 && <p>Used in {used.slice(0, 2).map((w, i) => <span key={w.slug}>{i ? ", " : ""}<Link href={`/workflows/${w.slug}`}>{w.title}</Link></span>)}{used.length > 2 ? ` and ${used.length - 2} more` : ""}.</p>}
           <div className={styles.actions}>
+            <Link className={styles.ghost} href={`/ai-tools/${t.id}`}>Details</Link>
             <a className={styles.btn} href={toolLink(t)} target="_blank" rel={t.ref ? "sponsored noopener" : "noopener"}>Visit {t.name} <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
         </article>;

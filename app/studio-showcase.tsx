@@ -12,8 +12,10 @@ type Video = { id: string; title: string; published: string; short?: boolean };
 
 // The courses, each with its parts in published order (titles as on YouTube, dates in Lusaka time). A new course is
 // one more entry here; the page shows each as a card that opens to its lessons.
-const COURSES = [{
+const COURSES: { name: string; text: string; kit?: string; parts: { n: number; title: string; date: string }[] }[] = [{
   name: "Claude Code Tutorial for Beginners (Full Course)",
+  // The paid companion (CLAUDE.md files, skills, lesson prompts): its Whop page once it is listed; empty hides the button.
+  kit: "",
   text: "Six short lessons, from installing Claude Code to publishing your own website. No coding experience needed.",
   parts: [
     { n: 1, title: "Claude Code Tutorial for Beginners: How to Install and Use It", date: "Sat 5 Dec" },
@@ -130,6 +132,7 @@ export default async function StudioShowcase() {
                 <span className={styles.toggle}>Lessons <ChevronDown size={16} aria-hidden="true" /></span>
               </span>
             </summary>
+            {c.kit && <a className={styles.go} style={{ margin: "0 14px 12px" }} href={c.kit} target="_blank" rel="noopener">Get the Starter Kit <ArrowUpRight size={16} aria-hidden="true" /></a>}
             <ol className={styles.parts}>
               {c.parts.map((p) => <li key={p.n} className={p.video ? styles.out : styles.soon}>
                 {p.video
