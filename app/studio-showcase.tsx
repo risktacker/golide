@@ -71,7 +71,13 @@ export default async function StudioShowcase() {
   const videos = await latestVideos();
   const latest = videos.slice(0, 4);
   const byKey = new Map(videos.map((v) => [key(v.title), v]));
-  const courses = COURSES.map((c) => ({ ...c, parts: c.parts.map((p) => ({ ...p, video: byKey.get(key(p.title)) })) }));
+  // a part is found by its title, else by "(Part N)" in a Claude Code video's title (titles get tweaked on upload)
+  const byPart = new Map<number, (typeof videos)[number]>();
+  for (const v of videos) {
+    const m = /\(part (\d+)\)/i.exec(v.title);
+    if (m && /claude/i.test(v.title) && !byPart.has(Number(m[1]))) byPart.set(Number(m[1]), v);
+  }
+  const courses = COURSES.map((c) => ({ ...c, parts: c.parts.map((p, i) => ({ ...p, video: byKey.get(key(p.title)) ?? byPart.get(i + 1) })) }));
 
   return <section className={`shell ${styles.wrap}`} id="studio" aria-labelledby="studio-title" data-roadmap="Studio">
     <div className={styles.intro}>
