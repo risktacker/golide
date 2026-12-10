@@ -33,7 +33,7 @@ const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s
 // The channel's videos as Studio records them every day (YouTube's own feed refuses requests from our servers).
 async function studioVideos(): Promise<Video[]> {
   try {
-    const url = "https://studio.golidee.com/api/public/videos";
+    const url = "https://studio.golidee.com/api/public/videos?v=2";
     const studio = (env as unknown as { STUDIO?: { fetch: (u: string) => Promise<Response> } }).STUDIO;
     const res = studio ? await studio.fetch(url) : await fetch(url);
     if (!res.ok) return [];
@@ -49,7 +49,7 @@ async function latestVideos(): Promise<Video[]> {
   if (fromStudio.length) return fromStudio;
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`,
-      { cf: { cacheTtl: 1800, cacheEverything: true }, headers: { "user-agent": "Mozilla/5.0 (compatible; GOLIDE)" } } as RequestInit);
+      { cf: { cacheTtl: 600, cacheEverything: true }, headers: { "user-agent": "Mozilla/5.0 (compatible; GOLIDE)" } } as RequestInit);
     if (!res.ok) return [];
     const xml = await res.text();
     return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => {
