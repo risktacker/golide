@@ -28,7 +28,21 @@ export default function ScrollRoadmap() {
       for (const e of entries) if (e.isIntersecting) setActive((e.target as HTMLElement).id);
     }, { rootMargin: "-45% 0px -50% 0px" });
     sections.forEach((s) => { arrive.observe(s); where.observe(s); });
-    return () => { cancelAnimationFrame(frame); arrive.disconnect(); where.disconnect(); document.documentElement.classList.remove("roadmap-ready"); };
+    // Owner 2026-12-10 (white below the 3D section on his phone): a busy phone can deliver the observer late, so every
+    // scroll also shows any section that is on screen, and nothing on screen is ever left hidden.
+    let tick = 0;
+    const sweep = () => {
+      tick = 0;
+      const h = window.innerHeight;
+      for (const s of sections) {
+        const r = s.getBoundingClientRect();
+        if (r.top < h && r.bottom > 0) s.classList.add("roadmap-in");
+      }
+    };
+    const onScroll = () => { if (!tick) tick = requestAnimationFrame(sweep); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const first = window.setTimeout(sweep, 300);
+    return () => { clearTimeout(first); cancelAnimationFrame(tick); window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); arrive.disconnect(); where.disconnect(); document.documentElement.classList.remove("roadmap-ready"); };
   }, []);
 
   if (!stops.length) return null;

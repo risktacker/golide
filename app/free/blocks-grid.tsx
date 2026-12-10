@@ -31,11 +31,18 @@ export default function BlocksGrid({ blocks }: { blocks: FreeBlock[] }) {
 
   useEffect(() => {
     if (!matchMedia("(hover: none)").matches || !grid.current) return;
+    // Owner 2026-12-10 (the page lagged on his phone): every tile scrolled past loaded its own live 3D scene. Now a tile
+    // plays only once it has stayed in the middle of the screen for 700 ms.
+    let wait = 0;
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) setPlaying((e.target as HTMLElement).dataset.id || "");
+      for (const e of entries) if (e.isIntersecting) {
+        const id = (e.target as HTMLElement).dataset.id || "";
+        clearTimeout(wait);
+        wait = window.setTimeout(() => setPlaying(id), 700);
+      }
     }, { rootMargin: "-45% 0px -45% 0px" });
     grid.current.querySelectorAll("[data-id]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    return () => { clearTimeout(wait); io.disconnect(); };
   }, [blocks]);
 
   const key = (id: string) => `${id}-${light ? "l" : "d"}`;
