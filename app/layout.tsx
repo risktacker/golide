@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: { default: "Digital Products, Software & Practical Tools | GOLIDE", template: "%s | GOLIDE" },
   description: "Discover digital products, practical tools, templates, software, learning systems and research-driven technology from GOLIDE.",
   applicationName: "GOLIDE",
+  other: { "impact-site-verification": "837fc820-79f1-486c-897e-ac230358f6a4" },
   creator: "Esiah Kapinga",
   authors: [{ name: "Esiah Kapinga", url: "https://golidee.com/founder" }],
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
