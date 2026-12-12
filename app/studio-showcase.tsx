@@ -31,7 +31,7 @@ const unescape = (s: string) => s.replace(/&amp;/g, "&").replace(/&quot;/g, "\""
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 6).join(" ");
 
 // The channel's videos as Studio records them every day (YouTube's own feed refuses requests from our servers).
-async function studioVideos(): Promise<Video[]> {
+export async function studioVideos(): Promise<Video[]> {
   try {
     const url = "https://studio.golidee.com/api/public/videos?v=2";
     const studio = (env as unknown as { STUDIO?: { fetch: (u: string) => Promise<Response> } }).STUDIO;

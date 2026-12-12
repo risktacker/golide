@@ -14,6 +14,7 @@ const base = "https://golidee.com";
 const hubRoutes = [
   "/",
   "/services",
+  "/studio-work",
   "/founder",
   "/research",
   "/ai-tools",
