@@ -15,7 +15,7 @@ type Video = { id: string; title: string; published: string; short?: boolean };
 const COURSES: { name: string; text: string; kit?: string; parts: { n: number; title: string; date: string }[] }[] = [{
   name: "Claude Code Tutorial for Beginners (Full Course)",
   // The paid companion (CLAUDE.md files, skills, lesson prompts): its Whop page once it is listed; empty hides the button.
-  kit: "",
+  kit: "https://whop.com/easy-with-golide/claude-code-starter-kit-9d/",
   text: "Six short lessons, from installing Claude Code to publishing your own website. No coding experience needed.",
   parts: [
     { n: 1, title: "Claude Code Tutorial for Beginners: How to Install and Use It", date: "Sat 5 Dec" },
