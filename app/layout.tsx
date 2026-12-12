@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   creator: "Esiah Kapinga",
   authors: [{ name: "Esiah Kapinga", url: "https://golidee.com/founder" }],
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
-  openGraph: { type: "website", siteName: "GOLIDE", title: "Digital Products, Software & Practical Tools | GOLIDE", description: "Digital products, practical tools, templates, software and research-driven technology built for real problems.", images: [{ url: "/og.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
-  twitter: { card: "summary_large_image", title: "Digital Products, Software & Practical Tools | GOLIDE", description: "Digital products, practical tools, templates, software and research-driven technology built for real problems.", images: ["/og.webp"] },
+  openGraph: { type: "website", siteName: "GOLIDE", title: "Digital Products, Software & Practical Tools | GOLIDE", description: "Digital products, practical tools, templates, software and research-driven technology built for real problems.", images: [{ url: "/share.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
+  twitter: { card: "summary_large_image", title: "Digital Products, Software & Practical Tools | GOLIDE", description: "Digital products, practical tools, templates, software and research-driven technology built for real problems.", images: ["/share.webp"] },
 };
 
 export const viewport: Viewport = {

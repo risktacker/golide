@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   description: "Free animated 3D icons and models, digital products and practical tools, explainer videos, websites and web apps from GOLIDE in Lusaka, Zambia.",
   alternates: { canonical: "/" },
   // A page-level openGraph object replaces the layout's whole openGraph, so the image must be repeated here.
-  openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools", description: "Free animated 3D icons and models for videos, presentations and websites, plus digital products, templates, practical tools and software from GOLIDE.", images: [{ url: "/og.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
+  openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools", description: "Free animated 3D icons and models for videos, presentations and websites, plus digital products, templates, practical tools and software from GOLIDE.", images: [{ url: "/share.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
 };
 
 // Everything GOLIDE runs, with an honest status for each.
