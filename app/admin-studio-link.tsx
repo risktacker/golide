@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-export default function AdminStudioLink({ className, children = "Studio" }: { className?: string; children?: React.ReactNode }) {
+// One Studio link for everyone (owner 2026-12-13): the owner signed in with an admin email goes to the admin Studio,
+// everyone else to the public showcase of what Studio makes. adminOnly keeps the old behaviour where a public link
+// to the showcase already sits beside it (the footer).
+export default function AdminStudioLink({ className, children = "Studio", adminOnly = false }:
+  { className?: string; children?: React.ReactNode; adminOnly?: boolean }) {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
@@ -14,6 +18,6 @@ export default function AdminStudioLink({ className, children = "Studio" }: { cl
     return () => { active = false; };
   }, []);
 
-  if (!isAdmin) return null;
-  return <a className={className} href="https://studio.golidee.com/">{children}</a>;
+  if (!isAdmin && adminOnly) return null;
+  return <a className={className} href={isAdmin ? "https://studio.golidee.com/" : "https://golidee.com/studio-work"}>{children}</a>;
 }

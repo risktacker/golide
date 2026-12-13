@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import AccountControl from "./account-control";
 import AdminStudioLink from "./admin-studio-link";
 
@@ -17,7 +18,9 @@ export default function MobileNav() {
 
     const onPointerDown = (event: PointerEvent) => {
       const root = rootRef.current;
-      if (root && !root.contains(event.target as Node)) setOpen(false);
+      const panel = document.getElementById("mobile-primary-navigation");
+      const t = event.target as Node;
+      if (root && !root.contains(t) && !(panel && panel.contains(t))) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -48,7 +51,9 @@ export default function MobileNav() {
       {open ? <X size={20}/> : <Menu size={20}/>}
     </button>
 
-    {open && <>
+    {/* The panel lives on <body>: once the page scrolls, the glass header gets a backdrop-filter, and a fixed panel
+        inside it would be trapped in the 68 px bar (the "menu stops working after scrolling" bug, owner 2026-12-13). */}
+    {open && typeof document !== "undefined" && createPortal(<>
       <button className="mobile-menu-backdrop" type="button" aria-label="Close navigation" onClick={close}/>
       <nav
         id="mobile-primary-navigation"
@@ -71,6 +76,7 @@ export default function MobileNav() {
           <a href="https://golidee.com/ai-tools">AI Tools</a>
           <a href="https://golidee.com/workflows">Workflows</a>
           <a href="https://golidee.com/compare">Compare</a>
+          <a href="https://golidee.com/services">Services</a>
           <a href="https://golidee.com/research">Research</a>
           <a href="https://golidee.com/founder">Founder</a>
         </div>
@@ -88,6 +94,6 @@ export default function MobileNav() {
           <AccountControl/>
         </div>
       </nav>
-    </>}
+    </>, document.body)}
   </div>;
 }

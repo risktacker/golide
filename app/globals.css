@@ -1002,3 +1002,4 @@ linear-gradient(90deg,#0b0c10 0%,#0b0c10 52%,#0b0c10 100%)!important}
 
 /* Owner 2026-12-10: no italic titles. */
 h1 em,h2 em,h3 em{font-style:normal}
+.mobile-menu-backdrop{z-index:90}.mobile-menu-panel{z-index:91}

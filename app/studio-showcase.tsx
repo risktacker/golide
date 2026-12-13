@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { ArrowUpRight, ChevronDown, Play, Zap } from "lucide-react";
+import AdminStudioLink from "./admin-studio-link";
 import styles from "./studio-showcase.module.css";
 
 // The public face of GOLIDE Studio (owner 2026-12-09, after Futurepedia's "Learn from AI experts"): what the engine
@@ -88,7 +89,10 @@ export default async function StudioShowcase() {
     <div className={styles.panel}>
       <div className={styles.panelHead}>
         <h3>From the Studio <Zap size={20} aria-hidden="true" /></h3>
-        <a className={styles.go} href={CHANNEL_URL} target="_blank" rel="noopener">Go to channel <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <span style={{ display: "inline-flex", gap: 10, flexWrap: "wrap" }}>
+          <AdminStudioLink className={styles.go}>View Studio <ArrowUpRight size={16} aria-hidden="true" /></AdminStudioLink>
+          <a className={styles.go} href={CHANNEL_URL} target="_blank" rel="noopener">Go to channel <ArrowUpRight size={16} aria-hidden="true" /></a>
+        </span>
       </div>
       <div className={styles.split}>
         <div className={styles.who}>
