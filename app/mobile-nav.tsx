@@ -77,7 +77,6 @@ export default function MobileNav() {
           <a href="https://golidee.com/workflows">Workflows</a>
           <a href="https://golidee.com/compare">Compare</a>
           <a href="https://golidee.com/services">Services</a>
-          <a href="https://golidee.com/research">Research</a>
           <a href="https://golidee.com/founder">Founder</a>
         </div>
 

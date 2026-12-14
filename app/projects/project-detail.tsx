@@ -41,6 +41,7 @@ export function projectMetadata(slug: string, title: string, description: string
   return {
     title, description,
     alternates: { canonical: url },
+    robots: { index: false, follow: true },
     authors: [{ name: "Esiah Kapinga", url: `${SITE}/founder` }],
     openGraph: { type: "article", siteName: "GOLIDE", url, title: `${title} | GOLIDE`, description, images: [image] },
     twitter: { card: "summary_large_image", title: `${title} | GOLIDE`, description, images: [image] },

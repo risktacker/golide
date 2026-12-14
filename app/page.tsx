@@ -32,14 +32,7 @@ const doors = [
   { name: "Free 3D library", text: "22 animated 3D icons from our videos. Free to watch and download, or get them as video files for your edits.", status: "Open now", live: true, href: "/free", external: false },
   { name: "Studio", text: "Our content engine. It turns what is new in AI into short, clear lessons and a free course on YouTube.", status: "Watch the lessons", live: true, href: "#studio", external: true },
   { name: "AI tools and workflows", text: `${TOOLS.length} AI tools with real prices, side-by-side comparisons and step-by-step workflows with prompts.`, status: "Open now", live: true, href: "/ai-tools", external: false },
-  { name: "Research", text: "Public-health dashboards, bioinformatics and data analysis, written up as case studies with the work behind them.", status: "Active", live: true, href: "/research", external: false },
   { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "/services", external: false },
-];
-
-const research = [
-  { title: "Malaria facility intelligence", field: "Public health data", image: "/dhis2-card.webp", href: "/projects/malaria" },
-  { title: "Tinospora phylogenetics", field: "Computational biology", image: "/tinospora.webp", href: "/projects/tinospora" },
-  { title: "Child mortality patterns", field: "Global health", image: "/unicef.webp", href: "/projects/child-mortality" },
 ];
 
 // The GOLIDE mark, drawn large: points of light gathered into a G, the last one gold.
@@ -150,19 +143,6 @@ export default async function Home() {
       </div>
     </section>}
 
-    <section className={`shell ${styles.block}`} id="research" aria-labelledby="research-title" data-roadmap="Research">
-      <div className={styles.blockHead}>
-        <h2 id="research-title">From the research lab</h2>
-        <Link className={styles.textLink} href="/research">All research <ArrowRight size={16} aria-hidden="true" /></Link>
-      </div>
-      <div className={styles.researchGrid}>
-        {research.map((item) => <Link className={styles.research} href={item.href} key={item.href}>
-          <div className={styles.researchImage}><img src={item.image + "?v=20260907"} alt="" loading="lazy" /></div>
-          <span>{item.field}</span>
-          <h3>{item.title}</h3>
-        </Link>)}
-      </div>
-    </section>
 
     <section className={`shell ${styles.founder}`} id="founder" aria-labelledby="founder-title" data-roadmap="Founder">
       <img className={styles.founderPhoto} src="/founder/profile-suit-standing.webp?v=20260907-wide" alt="Esiah Kapinga, founder of GOLIDE" loading="lazy" />

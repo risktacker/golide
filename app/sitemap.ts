@@ -16,16 +16,11 @@ const hubRoutes = [
   "/services",
   "/studio-work",
   "/founder",
-  "/research",
   "/ai-tools",
   "/workflows",
   "/compare",
   "/privacy",
   "/terms",
-  "/projects/syla",
-  "/projects/malaria",
-  "/projects/tinospora",
-  "/projects/child-mortality",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
