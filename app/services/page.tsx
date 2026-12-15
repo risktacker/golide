@@ -7,6 +7,8 @@ type Service = { icon: typeof Globe; id: string; title: string; field: string; i
 import { Footer, Header } from "../shared";
 import { OFFERS } from "../offers";
 import { whatsappLink } from "../contact-config";
+import Faq, { SERVICES_FAQ } from "../faq";
+import TestimonialsBlock from "../testimonials-block";
 
 // Services (owner 2026-12-03 redesign: "normal words", cards that make sense; AI playbooks taken off this page, it was
 // never agreed). Three things GOLIDE can be hired for, each with work you can open. Pricing is by request.
@@ -80,6 +82,8 @@ export default function ServicesPage() {
         <li><b>We make it.</b> You see it, ask for changes, and it is yours.</li>
       </ol>
       <a className={styles.primary} href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> hello@golidee.com</a>
+      <TestimonialsBlock />
+      <Faq items={SERVICES_FAQ} />
     </section>
     <Footer/>
   </main>;

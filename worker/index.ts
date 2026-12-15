@@ -31,7 +31,7 @@ const marketplaceReservedSegments = new Set([
   "jobsearch", "partners", "manage", "shared", "studio", "content-engine", "ventures",
   "api", "auth", "login", "admin-only", "founder", "portfolio", "privacy", "projects", "research", "terms",
   "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free", "account", "admin",
-  "go", "packs", "pricing", "checkout", "affiliate-disclosure", "list-your-tool", "best", "guides",
+  "go", "packs", "pricing", "checkout", "affiliate-disclosure", "list-your-tool", "best", "guides", "about",
 ]);
 
 const worker = {

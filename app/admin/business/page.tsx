@@ -52,11 +52,14 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
         <div><h2>Email outbox</h2><Table head={["Status", "Emails"]} rows={b.outbox.map((o) => [o.status, o.n])} /></div>
         <div><h2>Affiliate links</h2><Table head={["Tool", "Network", "Status", "Commission"]} rows={b.affiliates.map((a) => [a.tool_id, a.network || "-", a.status, a.commission || "-"])} /></div>
       </div>
-      <h2>Orders ({b.orders.length})</h2>
+      <h2 id="orders">Orders ({b.orders.length})</h2>
       <p className={styles.muted}>Paid = money received and access unlocked. Pending = checkout opened but not paid (normal; many never pay). Services and listings: reply to the buyer within 24 hours.</p>
       <Table head={["When", "Order", "Item", "Buyer", "Amount", "Status", "Paid"]}
         rows={b.orders.map((o) => [when(o.created_at), o.id, o.offer_id, o.email, `${money(o.amount_cents)}${o.interval === "month" ? "/mo" : ""}`,
-          o.status === "paid" ? <b key="p">PAID</b> : o.note && !o.note.startsWith("ok:") ? "failed to start" : "pending", o.paid_at ? when(o.paid_at) : "-"])} />
+          o.status === "paid" ? <b key="p">PAID</b>
+            : o.status === "momo_submitted" || o.status === "awaiting_momo" ? <form key="m" method="post" action="/api/admin/orders"><input type="hidden" name="order" value={o.id} />
+                <span>{o.status === "momo_submitted" ? "Mobile money sent: " : "Mobile money, not sent yet: "}{o.note.replace(/^momo: /, "")} </span><button type="submit">Confirm paid</button></form>
+            : o.note && !o.note.startsWith("ok:") ? "failed to start" : "pending", o.paid_at ? when(o.paid_at) : "-"])} />
       <h2>Premium requests ({b.requests.length})</h2>
       <Table head={["When", "Member", "Workflow", "What they need", "Status"]}
         rows={b.requests.map((r) => [when(r.created_at), r.email, r.workflow || "custom", r.details, r.status])} />

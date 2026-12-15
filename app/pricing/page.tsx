@@ -6,6 +6,8 @@ import { OFFERS, type Offer } from "../offers";
 import { getAccess } from "../access";
 import styles from "../ai/ai.module.css";
 import p from "./pricing.module.css";
+import Faq, { PRICING_FAQ } from "../faq";
+import TestimonialsBlock from "../testimonials-block";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -71,7 +73,9 @@ export default async function Pricing() {
       <div className={p.small}>{OFFERS.filter((o) => o.lane === "service").map((o) => <Item key={o.id} o={o} />)}</div>
       <h2 style={{ marginTop: 36 }}>For AI tool makers</h2>
       <div className={p.small}>{OFFERS.filter((o) => o.lane === "listing").map((o) => <Item key={o.id} o={o} />)}</div>
-      <p className={p.fine} style={{ marginTop: 32 }}>Paying from Zambia by mobile money? <a href="mailto:hello@golidee.com?subject=Mobile%20money%20payment">Email us</a> and we will send the details.</p>
+      <p className={p.fine} style={{ marginTop: 32 }}>In Zambia? Every checkout also takes Airtel Money and MTN MoMo.</p>
+      <TestimonialsBlock />
+      <Faq items={PRICING_FAQ} />
     </section><Footer /></main>;
 }
 

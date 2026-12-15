@@ -19,20 +19,21 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   // Search wording (2026-12-02): lead with what people type and we can rank for (free 3D icons), then what we sell.
-  title: { absolute: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools" },
-  description: "Free animated 3D icons and models, digital products and practical tools, explainer videos, websites and web apps from GOLIDE in Lusaka, Zambia.",
+  title: { absolute: "GOLIDE: Find the Right AI Tool for the Job | Free, Pro & Premium" },
+  description: "GOLIDE (golidee.com), Lusaka, Zambia: pick the right AI tool for a job with real prices and comparisons, follow step-by-step workflows, get every prompt with Pro, or have it set up with Premium.",
   alternates: { canonical: "/" },
   // A page-level openGraph object replaces the layout's whole openGraph, so the image must be repeated here.
-  openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "GOLIDE: Free 3D Icons, Digital Products and Practical Tools", description: "Free animated 3D icons and models for videos, presentations and websites, plus digital products, templates, practical tools and software from GOLIDE.", images: [{ url: "/share.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
+  openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "GOLIDE: Find the Right AI Tool for the Job", description: "40 AI tools with real prices, step-by-step workflows, Pro prompts and done-for-you setup, from Lusaka, Zambia.", images: [{ url: "/share.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },
 };
 
 // Everything GOLIDE runs, with an honest status for each.
 const doors = [
-  { name: "Marketplace", text: "Digital products you can buy and use today: toolkits, templates and systems for your career, business and daily work.", status: "Open now", live: true, href: MARKETPLACE_ORIGIN + "/", external: true },
-  { name: "Free 3D library", text: "22 animated 3D icons from our videos. Free to watch and download, or get them as video files for your edits.", status: "Open now", live: true, href: "/free", external: false },
-  { name: "Studio", text: "Our content engine. It turns what is new in AI into short, clear lessons and a free course on YouTube.", status: "Watch the lessons", live: true, href: "#studio", external: true },
   { name: "AI tools and workflows", text: `${TOOLS.length} AI tools with real prices, side-by-side comparisons and step-by-step workflows with prompts.`, status: "Open now", live: true, href: "/ai-tools", external: false },
+  { name: "Free, Pro and Premium", text: "Free: the tools and the steps. Pro, $7 a month: every prompt, the printable packs and the 3D video pack. Premium, $19 a month: we set a workflow up for you.", status: "See plans", live: true, href: "/pricing", external: false },
   { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "/services", external: false },
+  { name: "Free 3D library", text: "22 animated 3D icons from our videos. Free to watch and download, or get them as video files for your edits.", status: "Open now", live: true, href: "/free", external: false },
+  { name: "Marketplace", text: "Digital products you can buy and use today: toolkits, templates and systems for your career, business and daily work.", status: "Open now", live: true, href: MARKETPLACE_ORIGIN + "/", external: true },
+  { name: "Studio", text: "Our content engine. It turns what is new in AI into short, clear lessons and a free course on YouTube.", status: "Watch the lessons", live: true, href: "#studio", external: true },
 ];
 
 // The GOLIDE mark, drawn large: points of light gathered into a G, the last one gold.

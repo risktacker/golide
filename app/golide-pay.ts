@@ -122,6 +122,27 @@ export async function verifyWhopWebhook(request: Request, body: string): Promise
 type WhopPayment = { id: string; status?: string; currency?: string; total?: { amount?: string }; amount_charged?: { amount?: string };
   metadata?: Record<string, string> | null; customer_email?: string | null; membership_id?: string | null; checkout_configuration_id?: string | null };
 
+// Marks an order paid and does everything that follows: sale, access, receipt, lead status. Used by the Whop webhook
+// and by the owner's mobile money confirmation.
+export async function fulfilOrder(order: { id: string; offer_id: string; email: string; amount_cents: number }, pay: { ref: string; cents: number; currency: string; source: string; membershipId?: string }) {
+  await ensureTables();
+  const offer = offerById(order.offer_id);
+  const now = Date.now();
+  const email = order.email.toLowerCase();
+  const expires = offer?.interval === "month" ? now + 31 * 86400000 : offer?.accessDays ? now + offer.accessDays * 86400000 : null;
+  await env.DB.batch([
+    env.DB.prepare("UPDATE golide_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?2), whop_payment_id = ?3, whop_membership_id = ?4 WHERE id = ?1")
+      .bind(order.id, now, pay.ref, pay.membershipId || ""),
+    env.DB.prepare("INSERT OR IGNORE INTO golide_sales (lane, item, amount_cents, currency, email, source, external_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")
+      .bind(offer?.lane || "product", order.offer_id, pay.cents, pay.currency.toUpperCase(), email, pay.source, pay.ref, now),
+    env.DB.prepare("INSERT INTO golide_entitlements (email, entitlement, order_id, whop_membership_id, expires_at, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)")
+      .bind(email, offer?.entitlement || order.offer_id, order.id, pay.membershipId || "", expires, now),
+    env.DB.prepare("INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at) VALUES (?1, 'receipt', ?2, ?3, ?3)")
+      .bind(email, JSON.stringify({ order: order.id, offer: order.offer_id, amount_cents: pay.cents }), now),
+    env.DB.prepare("UPDATE golide_leads SET status = 'buyer', score = score + 50, updated_at = ?2 WHERE email = ?1").bind(email, now),
+  ]);
+}
+
 export async function handlePaymentSucceeded(p: WhopPayment) {
   await ensureTables();
   let order = p.metadata?.order_id ? await getOrder(p.metadata.order_id) : null;
@@ -129,23 +150,29 @@ export async function handlePaymentSucceeded(p: WhopPayment) {
     order = await env.DB.prepare("SELECT * FROM golide_orders WHERE whop_checkout_id = ?1").bind(p.checkout_configuration_id).first();
   }
   if (!order) return { ok: false, reason: "no matching order" };
-  const offer = offerById(order.offer_id);
-  const now = Date.now();
+  if (!order.email && p.customer_email) order.email = p.customer_email;
   const cents = Math.round(Number(p.amount_charged?.amount || p.total?.amount || order.amount_cents / 100) * 100);
-  const email = (order.email || p.customer_email || "").toLowerCase();
-  const expires = offer?.interval === "month" ? now + 31 * 86400000 : offer?.accessDays ? now + offer.accessDays * 86400000 : null;
-  await env.DB.batch([
-    env.DB.prepare("UPDATE golide_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?2), whop_payment_id = ?3, whop_membership_id = ?4 WHERE id = ?1")
-      .bind(order.id, now, p.id, p.membership_id || ""),
-    env.DB.prepare("INSERT OR IGNORE INTO golide_sales (lane, item, amount_cents, currency, email, source, external_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, 'whop', ?6, ?7)")
-      .bind(offer?.lane || "product", order.offer_id, cents, (p.currency || "usd").toUpperCase(), email, p.id, now),
-    env.DB.prepare("INSERT INTO golide_entitlements (email, entitlement, order_id, whop_membership_id, expires_at, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)")
-      .bind(email, offer?.entitlement || order.offer_id, order.id, p.membership_id || "", expires, now),
-    env.DB.prepare("INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at) VALUES (?1, 'receipt', ?2, ?3, ?3)")
-      .bind(email, JSON.stringify({ order: order.id, offer: order.offer_id, amount_cents: cents }), now),
-    env.DB.prepare("UPDATE golide_leads SET status = 'buyer', score = score + 50, updated_at = ?2 WHERE email = ?1").bind(email, now),
-  ]);
+  await fulfilOrder(order, { ref: p.id, cents, currency: p.currency || "usd", source: "whop", membershipId: p.membership_id || "" });
   return { ok: true };
+}
+
+// Mobile money: order waits for the buyer's transaction ID, then for the owner's confirmation.
+export async function createMomoOrder(offer: Offer, email: string, leadId: number, amountZmw: number) {
+  const id = await createOrder(offer, email, leadId);
+  await env.DB.prepare("UPDATE golide_orders SET status = 'awaiting_momo', note = ?2 WHERE id = ?1").bind(id, `momo: K${amountZmw}`).run();
+  return id;
+}
+export async function submitMomoRef(orderId: string, email: string, txid: string, phone: string) {
+  await ensureTables();
+  const r = await env.DB.prepare("UPDATE golide_orders SET status = 'momo_submitted', note = note || ?3 WHERE id = ?1 AND email = ?2 AND status IN ('awaiting_momo', 'momo_submitted')")
+    .bind(orderId, email.toLowerCase(), ` | txid ${txid} from ${phone}`).run();
+  return (r.meta?.changes || 0) > 0;
+}
+export async function confirmMomoOrder(orderId: string) {
+  const order = await getOrder(orderId);
+  if (!order || order.status === "paid") return false;
+  await fulfilOrder(order, { ref: `momo-${orderId}`, cents: order.amount_cents, currency: "usd", source: "mobile-money" });
+  return true;
 }
 
 // Renewals and cancellations keep access in step with Whop.
