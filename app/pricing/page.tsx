@@ -73,7 +73,7 @@ export default async function Pricing() {
       <div className={p.small}>{OFFERS.filter((o) => o.lane === "service").map((o) => <Item key={o.id} o={o} />)}</div>
       <h2 style={{ marginTop: 36 }}>For AI tool makers</h2>
       <div className={p.small}>{OFFERS.filter((o) => o.lane === "listing").map((o) => <Item key={o.id} o={o} />)}</div>
-      <p className={p.fine} style={{ marginTop: 32 }}>In Zambia? Every checkout also takes Airtel Money and MTN MoMo.</p>
+      <p className={p.fine} style={{ marginTop: 32 }}>In Zambia? Mobile money payment is coming soon.</p>
       <TestimonialsBlock />
       <Faq items={PRICING_FAQ} />
     </section><Footer /></main>;

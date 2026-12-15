@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import { offerById } from "../../offers";
 import CheckoutForm from "../checkout-form";
-import MomoPay from "../momo-pay";
 import { getGolideUser, loginPath } from "../../golide-auth";
 import styles from "../../ai/ai.module.css";
 
@@ -32,7 +31,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
         <ul>{o.includes.map((i) => <li key={i}>{i}</li>)}</ul>
         {o.interval === "month" && <p style={{ opacity: .7 }}>Renews every 30 days. Cancel any time; access runs to the end of the period you paid for.</p>}
       </div>
-      <div className={styles.panel} style={{ padding: 22 }}>{user ? <div style={{ display: "grid", gap: 16 }}><CheckoutForm offerId={o.id} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /><MomoPay offerId={o.id} /></div> :
+      <div className={styles.panel} style={{ padding: 22 }}>{user ? <div style={{ display: "grid", gap: 16 }}><CheckoutForm offerId={o.id} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /><p style={{ margin: 0, fontSize: 14, opacity: .75 }}>Mobile money (Airtel, MTN, Zamtel): coming soon.</p></div> :
         <div style={{ display: "grid", gap: 10 }}><b>Sign in to buy</b><span style={{ opacity: .8 }}>What you buy unlocks on your GOLIDE account.</span>
           <Link className={styles.btn} href={loginPath(`/checkout/${o.id}`)}>Sign in or create a free account</Link></div>}</div>
     </section><Footer /></main>;

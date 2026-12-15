@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { TOOLS, WORKFLOWS } from "./ai/data";
 import { Footer, Header } from "./shared";
-import { listPublishedProducts } from "./ventures/market-systems/market-data";
-import { marketplaceProductUrl, MARKETPLACE_ORIGIN } from "./ventures/market-systems/market-links";
 import styles from "./home.module.css";
 import BlocksGrid from "./free/blocks-grid";
 import { loadBlocks } from "./free/blocks";
@@ -32,7 +30,6 @@ const doors = [
   { name: "Free, Pro and Premium", text: "Free: the tools and the steps. Pro, $7 a month: every prompt, the printable packs and the 3D video pack. Premium, $19 a month: we set a workflow up for you.", status: "See plans", live: true, href: "/pricing", external: false },
   { name: "Work with us", text: "Need an automation, a dashboard or a custom tool? Tell us what you are trying to get done.", status: "Taking requests", live: true, href: "/services", external: false },
   { name: "Free 3D library", text: "22 animated 3D icons from our videos. Free to watch and download, or get them as video files for your edits.", status: "Open now", live: true, href: "/free", external: false },
-  { name: "Marketplace", text: "Digital products you can buy and use today: toolkits, templates and systems for your career, business and daily work.", status: "Open now", live: true, href: MARKETPLACE_ORIGIN + "/", external: true },
   { name: "Studio", text: "Our content engine. It turns what is new in AI into short, clear lessons and a free course on YouTube.", status: "Watch the lessons", live: true, href: "#studio", external: true },
 ];
 
@@ -58,10 +55,6 @@ function HeroMark() {
 }
 
 export default async function Home() {
-  // Featured products first (set in Manage), then the newest. Up to three.
-  const products = (await listPublishedProducts())
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.createdAt - a.createdAt)
-    .slice(0, 3);
   const allBlocks = await loadBlocks();
 
   return <main className={`neo-site ${styles.home}`}>
@@ -82,7 +75,7 @@ export default async function Home() {
           <Link href="/compare">Compare tools</Link>
           <Link href="/free">Free 3D icons</Link>
           <a href="#studio">Free course</a>
-          <a href={MARKETPLACE_ORIGIN + "/"}>Marketplace</a>
+          <Link href="/pricing">Pro and Premium</Link>
         </div>
       </div>
       <HeroMark />
@@ -124,25 +117,6 @@ export default async function Home() {
       </ul>
     </section>
 
-    {products.length > 0 && <section className={`shell ${styles.block}`} id="marketplace" aria-labelledby="products-title" data-roadmap="Marketplace">
-      <div className={styles.blockHead}>
-        <h2 id="products-title">Available in the marketplace</h2>
-        <a className={styles.textLink} href={MARKETPLACE_ORIGIN + "/"}>All products <ArrowRight size={16} aria-hidden="true" /></a>
-      </div>
-      <div className={products.length === 1 ? styles.productSolo : styles.productGrid}>
-        {products.map((product) => <a className={styles.product} href={marketplaceProductUrl(product.slug)} key={product.id}>
-          <div className={styles.productImage}>
-            {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : null}
-          </div>
-          <div className={styles.productBody}>
-            <span className={styles.productShelf}>{product.shelf}{product.format ? `, ${product.format.toLowerCase()}` : ""}</span>
-            <h3>{product.name}</h3>
-            <p>{product.summary}</p>
-            <span className={styles.productCta}>{product.priceText ? `${product.priceText}. ` : ""}See the product <ArrowRight size={16} aria-hidden="true" /></span>
-          </div>
-        </a>)}
-      </div>
-    </section>}
 
 
     <section className={`shell ${styles.founder}`} id="founder" aria-labelledby="founder-title" data-roadmap="Founder">

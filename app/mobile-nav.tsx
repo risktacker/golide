@@ -82,8 +82,8 @@ export default function MobileNav() {
 
         <div className="mobile-menu-section">
           <span className="mobile-menu-label">Systems</span>
-          <a className="mobile-marketplace-link" href="https://marketplace.golidee.com/">
-            Marketplace <ArrowUpRight size={15}/>
+          <a className="mobile-marketplace-link" href="https://golidee.com/pricing">
+            Get Pro <ArrowUpRight size={15}/>
           </a>
           <AdminStudioLink className="mobile-studio-link">Studio</AdminStudioLink>
         </div>
