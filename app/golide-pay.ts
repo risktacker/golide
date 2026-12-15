@@ -65,27 +65,39 @@ export async function createOrder(offer: Offer, email: string, leadId: number) {
   return id;
 }
 
-// Whop checkout configuration with an inline plan built from our offer.
+// Whop checkout configuration with an inline price built from our offer. Whop's current API calls the inline price a
+// `variant` (with account_id); the older API called it `plan` (with company_id). Try current first, then the older shape.
+// Whop's error text is saved on the order (note) so a failed checkout can be read in D1.
 export async function createWhopCheckout(offer: Offer, order: string, origin: string): Promise<{ id: string; purchaseUrl: string }> {
   const c = cfg();
-  const plan: Record<string, unknown> = {
-    company_id: c.WHOP_COMPANY_ID, currency: "usd",
-    product: { external_identifier: `golide-${offer.id}`, title: offer.name },
-    title: offer.name, description: offer.summary.slice(0, 250),
-  };
-  if (offer.interval === "month") Object.assign(plan, { plan_type: "renewal", initial_price: offer.priceUsd, renewal_price: offer.priceUsd, billing_period: 30 });
-  else Object.assign(plan, { plan_type: "one_time", initial_price: offer.priceUsd, ...(offer.accessDays ? { expiration_days: offer.accessDays } : {}) });
-  const res = await fetch(`${WHOP_API}/checkout_configurations`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${c.WHOP_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ mode: "payment", plan, metadata: { order_id: order, offer_id: offer.id, source: "golidee.com" },
-      redirect_url: `${origin}/checkout/thanks?order=${order}` }),
-  });
-  const data = await res.json().catch(() => null) as { id?: string; purchase_url?: string; message?: string; error?: { message?: string } } | null;
-  if (!res.ok || !data?.id) throw new Error(data?.error?.message || data?.message || `Whop ${res.status}`);
-  await env.DB.prepare("UPDATE golide_orders SET whop_checkout_id = ?2 WHERE id = ?1").bind(order, data.id).run();
-  const purchaseUrl = data.purchase_url?.startsWith("http") ? data.purchase_url : `https://whop.com${data.purchase_url || `/checkout/${data.id}/`}`;
-  return { id: data.id, purchaseUrl };
+  const price = offer.interval === "month"
+    ? { initial_price: offer.priceUsd, renewal_price: offer.priceUsd, billing_period: 30 }
+    : { initial_price: offer.priceUsd, ...(offer.accessDays ? { expiration_days: offer.accessDays } : {}) };
+  const common = { metadata: { order_id: order, offer_id: offer.id, source: "golidee.com" }, redirect_url: `${origin}/checkout/thanks?order=${order}` };
+  const bodies = [
+    { mode: "payment", account_id: c.WHOP_COMPANY_ID, currency: "usd", ...common,
+      variant: { title: offer.name, description: offer.summary.slice(0, 250), currency: "usd", billing_type: offer.interval === "month" ? "renewal" : "one_time", ...price } },
+    { mode: "payment", ...common,
+      plan: { company_id: c.WHOP_COMPANY_ID, currency: "usd", plan_type: offer.interval === "month" ? "renewal" : "one_time", title: offer.name,
+        product: { external_identifier: `golide-${offer.id}`, title: offer.name }, ...price } },
+  ];
+  const errors: string[] = [];
+  for (const body of bodies) {
+    const res = await fetch(`${WHOP_API}/checkout_configurations`, {
+      method: "POST", headers: { authorization: `Bearer ${c.WHOP_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    const text = await res.text();
+    let data: { id?: string; purchase_url?: string } | null = null;
+    try { data = JSON.parse(text); } catch { data = null; }
+    if (res.ok && data?.id) {
+      await env.DB.prepare("UPDATE golide_orders SET whop_checkout_id = ?2, note = '' WHERE id = ?1").bind(order, data.id).run();
+      const purchaseUrl = data.purchase_url?.startsWith("http") ? data.purchase_url : `https://whop.com${data.purchase_url || `/checkout/${data.id}/`}`;
+      return { id: data.id, purchaseUrl };
+    }
+    errors.push(`${"variant" in body ? "variant" : "plan"} ${res.status}: ${text.slice(0, 400)}`);
+  }
+  await env.DB.prepare("UPDATE golide_orders SET note = ?2 WHERE id = ?1").bind(order, errors.join(" | ").slice(0, 900)).run();
+  throw new Error(errors.join(" | "));
 }
 
 export async function getOrder(id: string) {
