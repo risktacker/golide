@@ -1,0 +1,83 @@
+// Drains golide_outbox every 10 minutes (cron in wrangler.jsonc). Uses Cloudflare Email Sending through the EMAIL
+// binding. Until that binding exists (Workers Paid, owner: next month) this returns at once and the queue keeps
+// growing in order, so the first send after switching on catches everyone up, oldest first, within the daily cap.
+//
+// To switch on: Workers Paid -> onboard golidee.com in Email Service -> add to wrangler.jsonc
+//   "send_email": [{ "name": "EMAIL" }]
+// and deploy. Nothing else changes.
+
+type Mail = { to: string; from: string | { email: string; name: string }; subject: string; html: string; text: string; headers?: Record<string, string> };
+type MailEnv = { DB: D1Database; EMAIL?: { send(m: Mail): Promise<unknown> } };
+type Row = { id: number; to_email: string; template: string; payload: string };
+
+const FROM = { email: "hello@golidee.com", name: "Esiah at GOLIDE" };
+const SITE = "https://golidee.com";
+const BATCH = 40; // per run; 6 runs an hour keeps well inside the daily quota
+
+export async function unsubToken(email: string) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${email.toLowerCase()}|golide-unsubscribe-v1`));
+  return Array.from(new Uint8Array(d)).slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const wrap = (body: string, unsub: string) => `<!doctype html><html><body style="margin:0;background:#f6f6f4;font-family:Arial,Helvetica,sans-serif;color:#111">
+<div style="max-width:560px;margin:0 auto;padding:28px 22px;background:#fff">
+<p style="font-weight:700;letter-spacing:.04em;margin:0 0 18px">GOLIDE</p>${body}
+<p style="margin-top:28px;font-size:12px;color:#777">GOLIDE, Lusaka, Zambia · <a href="${unsub}" style="color:#777">Unsubscribe</a></p></div></body></html>`;
+
+const p = (t: string) => `<p style="line-height:1.55;margin:0 0 14px">${t}</p>`;
+const btn = (href: string, label: string) => `<p style="margin:18px 0"><a href="${href}" style="background:#f5c84b;color:#111;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700">${label}</a></p>`;
+
+// Subject + body per template. payload carries offer/tool/role/source from the capture.
+function render(template: string, data: Record<string, unknown>): { subject: string; body: string } | null {
+  const tool = String(data.tool || "");
+  const toolUrl = tool ? `${SITE}/ai-tools/${tool}` : `${SITE}/ai-tools`;
+  switch (template) {
+    case "welcome-pack": return { subject: "Your 12 AI workflow packs are open", body:
+      p("Here they are: every GOLIDE workflow as a printable pack with the steps, the exact prompts and the tools.") + btn(`${SITE}/packs`, "Open the packs") +
+      p("Start with the one closest to what you need this week. Reply to this email and tell me what you are working on; I read every reply.") };
+    case "tool-walkthrough": return { subject: tool ? `How to get the most out of ${tool}` : "The one tool to start with", body:
+      p("Most people try a tool once, get an average result and leave. The difference is the prompt and the order of steps.") +
+      p("The tool page has the features that matter, real prices and the limits nobody mentions.") + btn(toolUrl, "See the tool page") };
+    case "second-tool": return { subject: "The tool that pairs with it", body:
+      p("No single AI tool does the whole job. Every GOLIDE workflow pairs 3 to 5 tools so each does what it is best at.") + btn(`${SITE}/workflows`, "See the workflows") };
+    case "our-product": return { subject: "Want the premium version?", body:
+      p("GOLIDE Pro gives you the 3D icon video pack, every new block and template as it ships, and premium packs, for $7 a month.") + btn(`${SITE}/pricing`, "See GOLIDE Pro") };
+    case "case-study": return { subject: "From topic to published in one afternoon", body:
+      p("The faceless video workflow: research with Perplexity, script with Claude, voice with ElevenLabs, visuals in Canva, edit in CapCut. That is how every GOLIDE explainer is made.") +
+      btn(`${SITE}/workflows/faceless-youtube-video`, "Follow the workflow") };
+    case "done-for-you": return { subject: "Rather have it set up for you?", body:
+      p("If you would rather skip the setup, we do it: one workflow set up in your accounts in 3 days for $49, or three workflows plus an automation for $149.") +
+      btn(`${SITE}/pricing`, "See the packages") };
+    case "whats-new": return { subject: "New on GOLIDE this week", body:
+      p("New tools, price changes and the workflow of the week are all on the site. Comparisons are updated as prices change.") + btn(`${SITE}/compare`, "See the comparisons") };
+    case "receipt": return { subject: "Your GOLIDE receipt", body:
+      p(`Thank you. Order <b>${String(data.order || "")}</b> for <b>${String(data.offer || "")}</b> is paid ($${(Number(data.amount_cents || 0) / 100).toFixed(2)}).`) +
+      p("Your access is active on golidee.com. For services and listings we reply within 24 hours with next steps.") + btn(`${SITE}/account`, "Open your account") };
+    default: return null;
+  }
+}
+
+export async function drainOutbox(env: MailEnv) {
+  if (!env.EMAIL) return { sent: 0, skipped: "no EMAIL binding yet" };
+  const now = Date.now();
+  const due = await env.DB.prepare(`SELECT o.id, o.to_email, o.template, o.payload FROM golide_outbox o
+      LEFT JOIN golide_leads l ON l.email = o.to_email
+      WHERE o.status = 'queued' AND o.send_after <= ?1 AND COALESCE(l.status, '') <> 'unsubscribed'
+      ORDER BY o.send_after LIMIT ?2`).bind(now, BATCH).all<Row>().catch(() => ({ results: [] as Row[] }));
+  let sent = 0;
+  for (const row of due.results || []) {
+    const r = render(row.template, JSON.parse(row.payload || "{}"));
+    if (!r) { await env.DB.prepare("UPDATE golide_outbox SET status = 'skipped', error = 'unknown template' WHERE id = ?1").bind(row.id).run(); continue; }
+    const unsub = `${SITE}/api/unsubscribe?e=${encodeURIComponent(row.to_email)}&t=${await unsubToken(row.to_email)}`;
+    try {
+      await env.EMAIL.send({ to: row.to_email, from: FROM, subject: r.subject, html: wrap(r.body, unsub),
+        text: r.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + `\n\nUnsubscribe: ${unsub}`,
+        headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
+      await env.DB.prepare("UPDATE golide_outbox SET status = 'sent', sent_at = ?2 WHERE id = ?1").bind(row.id, Date.now()).run();
+      sent++;
+    } catch (error) {
+      await env.DB.prepare("UPDATE golide_outbox SET error = ?2, send_after = ?3 WHERE id = ?1").bind(row.id, String(error).slice(0, 300), Date.now() + 3600000).run();
+    }
+  }
+  return { sent };
+}

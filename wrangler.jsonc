@@ -44,5 +44,9 @@
     { "pattern": "marketplace.golidee.com", "custom_domain": true }
   ],
 
+  // Outbox sender (worker/mailer.ts). Email Sending itself needs Workers Paid; then add
+  // "send_email": [{ "name": "EMAIL" }] and the queue starts going out.
+  "triggers": { "crons": ["*/10 * * * *"] },
+
   "workers_dev": true
 }

@@ -1,10 +1,12 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { drainOutbox } from "./mailer";
 
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
+  EMAIL?: { send(message: unknown): Promise<unknown> };
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -27,9 +29,15 @@ const marketplaceReservedSegments = new Set([
   "jobsearch", "partners", "manage", "shared", "studio", "content-engine", "ventures",
   "api", "auth", "login", "admin-only", "founder", "portfolio", "privacy", "projects", "research", "terms",
   "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free", "account", "admin",
+  "go", "packs", "pricing", "checkout", "affiliate-disclosure",
 ]);
 
 const worker = {
+  // Every 10 minutes (wrangler triggers.crons): send what is due in golide_outbox. No-op until EMAIL is bound.
+  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(drainOutbox(env as never).then((r) => console.log("outbox", JSON.stringify(r))));
+  },
+
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const hostname = url.hostname.toLowerCase();
