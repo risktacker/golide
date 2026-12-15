@@ -7,6 +7,7 @@ import { GROUPS, loadBlocks } from "./blocks";
 import { GROUP_SEO } from "./seo";
 import styles from "./free.module.css";
 import BlockStage from "./[id]/block-stage";
+import LeadCapture from "../lead-capture";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -51,10 +52,11 @@ export default async function FreeLibrary() {
           <li><b>Live</b> in your browser</li>
           <li><b>GLB</b> files for {blocks.filter((b) => b.group === "hero").length} icons</li>
         </ul>
-        <p className={styles.hint}>Watching is open to everyone. The free kit needs a free GOLIDE account. Free to use: please credit GOLIDE (golidee.com).</p>
+        <p className={styles.hint}>Watching is open to everyone. The free kit needs only your email. Free to use: please credit GOLIDE (golidee.com).</p>
       </div>
       <BlockStage id="hero-robot" name="Animated 3D robot icon"/>
     </section>
+    <div className="shell" id="get"><LeadCapture source="free" offer="kit"/></div>
     <section className="shell" id="icons" style={{ paddingBottom: 110 }}>
       {GROUPS.map((g) => <div key={g.key} className={styles.group}>
         <h2>{GROUP_SEO[g.key]?.title || g.title}</h2>

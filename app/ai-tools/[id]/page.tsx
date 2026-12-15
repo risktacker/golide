@@ -8,6 +8,7 @@ import { TOOLS, WORKFLOWS, toolById, toolLink } from "../../ai/data";
 import { PRICES_CHECKED, PROFILES, startingPrice } from "../../ai/profiles";
 import ToolLogo from "../../ai/logo";
 import { CompareButton, CompareTray, SaveButton, ShareButton } from "../../ai/library";
+import LeadCapture from "../../lead-capture";
 import styles from "../../ai/ai.module.css";
 
 // One tool in depth (owner 2026-12-10: "depth is value", the Futurepedia tool page as the model; every word is ours).
@@ -61,7 +62,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
     operatingSystem: p.platforms.join(", "), description: p.tagline,
     offers: plans.filter(([, price]) => /\d/.test(price)).slice(0, 4).map(([name, price]) => ({ "@type": "Offer", name, price: (price.match(/[\d.]+/) || ["0"])[0], priceCurrency: price.includes("€") ? "EUR" : "USD" })) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
-  const visit = <a className={`${styles.btn} ${styles.wide}`} href={toolLink(t)} target="_blank" rel={t.ref ? "sponsored noopener" : "noopener"}>Visit website <ArrowUpRight size={16} aria-hidden="true" /></a>;
+  const visit = <a className={`${styles.btn} ${styles.wide}`} href={toolLink(t, `ai-tools/${t.id}`)} target="_blank" rel="sponsored nofollow noopener">Visit website <ArrowUpRight size={16} aria-hidden="true" /></a>;
 
   return <main className={`neo-site ${styles.page}`}>
     <Header />
@@ -196,6 +197,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </div>}
         </aside>
       </div>
+      <LeadCapture source={`ai-tools/${t.id}`} tool={t.id} />
     </div>
     <CompareTray />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />

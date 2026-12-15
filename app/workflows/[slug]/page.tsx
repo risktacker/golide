@@ -10,6 +10,7 @@ import ToolLogo from "../../ai/logo";
 import WorkflowRun from "../../ai/workflow-run";
 
 import { SaveButton } from "../../ai/library";
+import LeadCapture from "../../lead-capture";
 import styles from "../../ai/ai.module.css";
 
 export function generateStaticParams() { return WORKFLOWS.map((w) => ({ slug: w.slug })); }
@@ -53,6 +54,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
           </article>)}
         </div>
       </section>
+      <LeadCapture source={`workflows/${w.slug}`} next={`/packs/${w.slug}`} title={`Get the ${w.title.toLowerCase()} pack, free`} />
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     <Footer />

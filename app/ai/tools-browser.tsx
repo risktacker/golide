@@ -73,7 +73,7 @@ export default function ToolsBrowser() {
           </div>
           <div className={styles.actions}>
             <Link className={styles.ghost} href={`/ai-tools/${t.id}`}>View details</Link>
-            <a className={styles.btn} href={toolLink(t)} target="_blank" rel={t.ref ? "sponsored noopener" : "noopener"}>Visit <ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a className={styles.btn} href={toolLink(t, "ai-tools")} target="_blank" rel="sponsored nofollow noopener">Visit <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
         </article>;
       })}

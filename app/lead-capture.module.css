@@ -1,0 +1,15 @@
+.box { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center; margin: 32px 0; padding: 26px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent); background: color-mix(in srgb, #f5c84b 10%, transparent); }
+.compact { grid-template-columns: 1fr; gap: 12px; padding: 18px; margin: 20px 0; }
+.copy h2 { margin: 0 0 6px; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.2; }
+.copy p { margin: 0; opacity: .8; }
+.form { display: grid; gap: 10px; }
+.form input, .form select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: transparent; color: inherit; font: inherit; }
+.form button { padding: 13px 16px; border: 0; border-radius: 10px; background: #f5c84b; color: #111; font-weight: 700; font: inherit; font-weight: 700; cursor: pointer; }
+.form button:disabled { opacity: .6; cursor: wait; }
+.trap { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; }
+.fine { margin: 0; font-size: .8rem; opacity: .6; }
+.err { margin: 0; color: #e5484d; font-size: .9rem; }
+.ok { margin: 0; font-weight: 700; }
+@media (max-width: 760px) { .box { grid-template-columns: 1fr; padding: 20px; } }

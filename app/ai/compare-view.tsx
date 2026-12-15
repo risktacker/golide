@@ -47,7 +47,7 @@ export default function CompareView({ ids }: { ids: string[] }) {
           <div className={styles.colHead}><ToolLogo tool={t} />{t.name}</div>
           <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
             <Link className={styles.ghost} href={`/ai-tools/${t.id}`}>Details</Link>
-            <a className={styles.btn} href={toolLink(t)} target="_blank" rel={t.ref ? "sponsored noopener" : "noopener"}>Visit <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <a className={styles.btn} href={toolLink(t, "compare")} target="_blank" rel="sponsored nofollow noopener">Visit <ArrowUpRight size={14} aria-hidden="true" /></a>
           </div></td>)}</tr></thead>
         <tbody>{rows.map(([label, cell]) => <tr key={label}><th scope="row">{label}</th>{tools.map((t) => <td key={t.id}>{cell(t)}</td>)}</tr>)}</tbody>
       </table>

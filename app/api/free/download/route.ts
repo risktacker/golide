@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import { getGolideUser, loginPath } from "../../../golide-auth";
+import { cookies } from "next/headers";
 import { countryOf, recordDownload } from "../../../golide-records";
+import { LEAD_COOKIE, leadExists } from "../../../golide-growth";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +21,15 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const block = clean(url.searchParams.get("block"));
   const source = clean(url.searchParams.get("from"), 30);
-  const user = await getGolideUser();
-  if (!user) {
-    const back = `/account?download=${encodeURIComponent(block || "kit")}${source ? `&from=${encodeURIComponent(source)}` : ""}`;
-    return Response.redirect(new URL(loginPath(back), request.url), 302);
+  // Email unlock (15 Dec): a lead cookie is enough; an account still works. Neither: back to /free to give an email.
+  const account = await getGolideUser();
+  const leadId = Number((await cookies()).get(LEAD_COOKIE)?.value || 0);
+  const isLead = !account && leadId > 0 && await leadExists(leadId).catch(() => false);
+  if (!account && !isLead) {
+    void loginPath;
+    return Response.redirect(new URL(`/free?unlock=1${block ? `&block=${encodeURIComponent(block)}` : ""}#get`, request.url), 302);
   }
+  const user = account || { id: `lead:${leadId}`, email: "" };
 
   // ASSETS.fetch reads the static file directly; the worker's gate on KIT_PATH (run_worker_first) is not re-entered.
   const asset = await env.ASSETS.fetch(new Request(new URL(KIT_PATH, request.url)));

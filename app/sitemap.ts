@@ -21,6 +21,7 @@ const hubRoutes = [
   "/compare",
   "/privacy",
   "/terms",
+  "/affiliate-disclosure",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

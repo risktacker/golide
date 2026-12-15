@@ -6,6 +6,7 @@ import { Footer, Header } from "../../shared";
 import AiHead from "../../ai/head";
 import CompareView, { PAIRS, pairSlug } from "../../ai/compare-view";
 import { toolById } from "../../ai/data";
+import LeadCapture from "../../lead-capture";
 import styles from "../../ai/ai.module.css";
 
 export function generateStaticParams() { return PAIRS.map((p) => ({ pair: pairSlug(p) })); }
@@ -31,6 +32,7 @@ export default async function PairPage({ params }: { params: Promise<{ pair: str
         text={`Prices, plans, features, platforms, pros and cons side by side, so you can pick the right one for the job.`}
         action={<Link className={styles.ghost} href={`/compare?t=${pr.join(",")}`}>Add a third tool</Link>} />
       <CompareView ids={pr} />
+      <LeadCapture source={`compare/${pairSlug(pr)}`} />
     </div>
     <Footer />
   </main>;

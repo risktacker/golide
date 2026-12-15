@@ -103,7 +103,7 @@ export async function getAccountRecord(userId: string) {
   return { user, downloads: downloads.results || [] };
 }
 
-export type TrackedEvent = { kind: "view" | "play"; host: string; path: string; blockId: string; referrer: string; visitor: string; userId: string; country: string };
+export type TrackedEvent = { kind: "view" | "play" | "outbound"; host: string; path: string; blockId: string; referrer: string; visitor: string; userId: string; country: string };
 export async function recordEvent(e: TrackedEvent) {
   await ensureTables();
   await env.DB.prepare("INSERT INTO golide_events (kind, host, path, block_id, referrer, visitor, user_id, country, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)")

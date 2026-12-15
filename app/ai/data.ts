@@ -207,7 +207,8 @@ export const WORKFLOWS: Workflow[] = [
 ];
 
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);
-export const toolLink = (t: Tool) => t.ref || t.url;
+// Every outbound tool link goes through /go/<id>: the click is logged and the affiliate link (if approved) is used.
+export const toolLink = (t: Tool, src = "") => `/go/${t.id}${src ? `?src=${encodeURIComponent(src)}` : ""}`;
 export const minutes = (m: number) => (m >= 60 ? `${Math.round(m / 6) / 10} h` : `${m} min`);
 
 // Comparisons people search for, each with its own page.
