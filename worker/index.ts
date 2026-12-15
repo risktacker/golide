@@ -48,6 +48,13 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const hostname = url.hostname.toLowerCase();
+    // One home for Google: www and plain http go to https://golidee.com (301),
+    // so Google stops picking www.golidee.com as the canonical homepage.
+    if (hostname === "www.golidee.com" || (hostname === "golidee.com" && url.protocol === "http:")) {
+      url.hostname = "golidee.com";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
     const marketplaceHost = hostname === "marketplace.golidee.com";
     const legacyMarketPath = "/ventures/market-systems";
     const jobSearchSlug = "job-search-conversion-system-62224";
