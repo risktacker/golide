@@ -15,6 +15,7 @@ const hubRoutes = [
   "/",
   "/services",
   "/pricing",
+  "/list-your-tool",
   "/studio-work",
   "/founder",
   "/ai-tools",
