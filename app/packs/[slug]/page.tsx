@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import { WORKFLOWS, minutes, toolById } from "../../ai/data";
-import LeadCapture from "../../lead-capture";
+import LeadCapture from "../../upsell";
 import { hasPackAccess } from "../access";
 import styles from "../../ai/ai.module.css";
 
@@ -22,7 +22,7 @@ export default async function PackPage({ params }: { params: Promise<{ slug: str
   if (!w) notFound();
   if (!(await hasPackAccess())) {
     return <main className={`neo-site ${styles.page}`}><Header /><div className="shell" style={{ paddingBlock: "40px 90px" }}>
-      <h1>{w.title}: the pack</h1><LeadCapture source={`pack/${w.slug}`} next={`/packs/${w.slug}`} /></div><Footer /></main>;
+      <h1>{w.title}: the pack</h1><LeadCapture source={`pack/${w.slug}`} next={`/packs/${w.slug}`} title="This pack is part of Pro" /></div><Footer /></main>;
   }
   const tools = [...new Set(w.steps.map((s) => s.tool))].map(toolById).filter((t) => t !== undefined);
   return <main className={`neo-site ${styles.page}`}><Header />

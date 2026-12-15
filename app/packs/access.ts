@@ -1,10 +1,6 @@
-import { cookies } from "next/headers";
-import { getGolideUser } from "../golide-auth";
-import { LEAD_COOKIE, leadExists } from "../golide-growth";
+import { atLeast, getAccess } from "../access";
 
-// Open to anyone who gave an email (lead cookie) or has a GOLIDE account.
+// The 12 printable workflow packs are Pro (owner, 15 Dec 2026).
 export async function hasPackAccess() {
-  const id = Number((await cookies()).get(LEAD_COOKIE)?.value || 0);
-  if (id && await leadExists(id).catch(() => false)) return true;
-  return !!(await getGolideUser().catch(() => null));
+  return atLeast((await getAccess()).tier, "pro");
 }

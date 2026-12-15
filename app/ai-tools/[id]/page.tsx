@@ -8,11 +8,13 @@ import { TOOLS, WORKFLOWS, toolById, toolLink } from "../../ai/data";
 import { PRICES_CHECKED, PROFILES, startingPrice } from "../../ai/profiles";
 import ToolLogo from "../../ai/logo";
 import { CompareButton, CompareTray, SaveButton, ShareButton } from "../../ai/library";
-import LeadCapture from "../../lead-capture";
+import LeadCapture from "../../upsell";
 import styles from "../../ai/ai.module.css";
 
 // One tool in depth (owner 2026-12-10: "depth is value", the Futurepedia tool page as the model; every word is ours).
 // No star ratings: we have no reviews to count, so we do not show numbers we cannot stand behind.
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() { return TOOLS.map((t) => ({ id: t.id })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {

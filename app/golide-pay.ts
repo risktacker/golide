@@ -68,7 +68,7 @@ export async function createOrder(offer: Offer, email: string, leadId: number) {
 // Whop checkout configuration with an inline price built from our offer. Whop's current API calls the inline price a
 // `variant` (with account_id); the older API called it `plan` (with company_id). Try current first, then the older shape.
 // Whop's error text is saved on the order (note) so a failed checkout can be read in D1.
-export async function createWhopCheckout(offer: Offer, order: string, origin: string): Promise<{ id: string; purchaseUrl: string }> {
+export async function createWhopCheckout(offer: Offer, order: string, origin: string): Promise<{ id: string; purchaseUrl: string; planId: string }> {
   const c = cfg();
   const price = offer.interval === "month"
     ? { initial_price: offer.priceUsd, renewal_price: offer.priceUsd, billing_period: 30 }
@@ -87,12 +87,13 @@ export async function createWhopCheckout(offer: Offer, order: string, origin: st
       method: "POST", headers: { authorization: `Bearer ${c.WHOP_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify(body),
     });
     const text = await res.text();
-    let data: { id?: string; purchase_url?: string } | null = null;
+    let data: { id?: string; purchase_url?: string; plan?: { id?: string } | null; variant?: { id?: string } | null; plan_id?: string; variant_id?: string } | null = null;
     try { data = JSON.parse(text); } catch { data = null; }
     if (res.ok && data?.id) {
       await env.DB.prepare("UPDATE golide_orders SET whop_checkout_id = ?2, note = '' WHERE id = ?1").bind(order, data.id).run();
       const purchaseUrl = data.purchase_url?.startsWith("http") ? data.purchase_url : `https://whop.com${data.purchase_url || `/checkout/${data.id}/`}`;
-      return { id: data.id, purchaseUrl };
+      const planId = data.plan?.id || data.variant?.id || data.plan_id || data.variant_id || "";
+      return { id: data.id, purchaseUrl, planId };
     }
     errors.push(`${"variant" in body ? "variant" : "plan"} ${res.status}: ${text.slice(0, 400)}`);
   }
@@ -166,5 +167,5 @@ export async function entitlementsFor(email: string) {
 
 export async function hasEntitlement(email: string, entitlement: string) {
   const now = Date.now();
-  return (await entitlementsFor(email)).some((e) => e.status === "active" && (e.entitlement === entitlement || e.entitlement === "pro") && (!e.expires_at || e.expires_at > now));
+  return (await entitlementsFor(email)).some((e) => e.status === "active" && (e.entitlement === entitlement || e.entitlement === "premium" || (e.entitlement === "pro" && entitlement !== "premium")) && (!e.expires_at || e.expires_at > now));
 }

@@ -6,6 +6,8 @@ import { getAccountRecord } from "../golide-records";
 import { BrandLockup } from "../brand-mark";
 import login from "../login/login.module.css";
 import styles from "./account.module.css";
+import { getAccess } from "../access";
+import { entitlementsFor } from "../golide-pay";
 import StartDownload from "./start-download";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +37,8 @@ export default async function AccountPage({ searchParams }: Props) {
   const returnTo = download ? `/account?download=${download}${from ? `&from=${from}` : ""}` : "/account";
   const user = await requireGolideUser(returnTo);
   const [{ user: record, downloads }, names] = await Promise.all([getAccountRecord(user.id), blockNames()]);
+  const [{ tier }, owned] = await Promise.all([getAccess(), entitlementsFor(user.email).catch(() => [])]);
+  const plan = tier === "premium" ? "Premium" : tier === "pro" ? "Pro" : "Free";
   const firstName = user.displayName.split(/\s+/)[0] || user.email;
   const downloadUrl = download ? `/api/free/download?block=${download === "kit" ? "" : download}&from=${from || "account"}` : "";
 
@@ -50,6 +54,13 @@ export default async function AccountPage({ searchParams }: Props) {
         <span>Your 3D blocks download has started.</span>
         <a href={downloadUrl}>Download again</a>
       </div>}
+
+      <h2 className={styles.heading}>Your plan: {plan}</h2>
+      {plan === "Free" ? <p className={styles.empty}>Free includes the 3D kit and every workflow step. <a href="/checkout/pro"><b>Get Pro</b></a> for every prompt, the 12 packs and the video pack.</p> :
+        <ul className={styles.list}>{owned.filter((e) => e.status === "active").map((e) => <li key={e.order_id + e.entitlement}>
+          <span><b>{e.entitlement}</b><small>order {e.order_id}</small></span>
+          <time>{e.expires_at ? `renews/ends ${day(e.expires_at)}` : "lifetime"}</time></li>)}</ul>}
+      {plan !== "Free" && <div className={styles.actions}><a className={login.continueButton} href="/packs">Workflow packs</a><a className={styles.ghost} href="/workflows">Workflows with prompts</a></div>}
 
       <h2 className={styles.heading}>Your downloads</h2>
       {downloads.length ? <ul className={styles.list}>

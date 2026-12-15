@@ -14,7 +14,8 @@ function CopyText({ text }: { text: string }) {
 }
 
 // Run a workflow: tick each step as you finish it (kept in this browser), with its tip and a prompt to copy.
-export default function WorkflowRun({ w }: { w: Workflow }) {
+// locked: prompts were stripped on the server (not Pro); each step shows where its prompt would be, with the way in.
+export default function WorkflowRun({ w, locked = false, signedIn = false }: { w: Workflow; locked?: boolean; signedIn?: boolean }) {
   const key = `golide-run-${w.slug}`;
   const [done, setDone] = useState<number[]>([]);
   useEffect(() => {
@@ -43,6 +44,7 @@ export default function WorkflowRun({ w }: { w: Workflow }) {
           </div>
           {s.tip && <p className={styles.tip}><Lightbulb size={16} aria-hidden="true" />{s.tip}</p>}
           <p className={styles.how}>{s.how}</p>
+          {locked && <p className={styles.tip}><Sparkles size={16} aria-hidden="true" />The AI prompt for this step is in Pro. <a href={signedIn ? "/checkout/pro" : `/login?returnTo=${encodeURIComponent("/checkout/pro")}`}><b>Unlock all prompts</b></a></p>}
           {s.prompt && <details className={styles.prompt} open={i === w.steps.findIndex((x) => x.prompt)}>
             <summary><Sparkles size={16} aria-hidden="true" />AI prompt{t ? `: use with ${t.name}` : ""}</summary>
             <div className={styles.promptBody}>

@@ -10,8 +10,11 @@ import ToolLogo from "../../ai/logo";
 import WorkflowRun from "../../ai/workflow-run";
 
 import { SaveButton } from "../../ai/library";
-import LeadCapture from "../../lead-capture";
+import LeadCapture from "../../upsell";
+import { atLeast, getAccess } from "../../access";
 import styles from "../../ai/ai.module.css";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() { return WORKFLOWS.map((w) => ({ slug: w.slug })); }
 
@@ -28,6 +31,10 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const w = WORKFLOWS.find((x) => x.slug === slug);
   if (!w) notFound();
+  // Prompts are Pro (owner, 15 Dec). Strip them on the server so they never reach a free browser.
+  const access = await getAccess();
+  const pro = atLeast(access.tier, "pro");
+  const shown = pro ? w : { ...w, steps: w.steps.map(({ prompt: _p, ...rest }) => rest) };
   const tools = [...new Set(w.steps.map((s) => s.tool))].map(toolById).filter((t) => t !== undefined);
   const ld = { "@context": "https://schema.org", "@type": "HowTo", name: w.title, description: w.summary, totalTime: `PT${w.minutes}M`,
     tool: tools.map((t) => ({ "@type": "HowToTool", name: t.name })),
@@ -43,7 +50,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
         <span className={styles.pill}><Gauge size={12} aria-hidden="true" />{w.level}</span>
         <span className={`${styles.pill} ${styles.blue}`}><Sparkles size={12} aria-hidden="true" />{w.outcome}</span>
       </div>
-      <WorkflowRun w={w} />
+      <WorkflowRun w={shown} locked={!pro} signedIn={!!access.user} />
       <section className={styles.section}>
         <h2>Tools in this workflow</h2>
         <div className={styles.grid}>

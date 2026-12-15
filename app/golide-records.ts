@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { recordLead } from "./golide-growth";
 
 // Who signs up, who signs in and who downloads (owner 2026-12-01: "sign up or log in to download... just a database,
 // little space"). Three small D1 tables, created on first use like golide_auth_sessions. One row per person in
@@ -86,6 +87,8 @@ export async function recordSignIn(user: { id: string; email: string; displayNam
   }
   await env.DB.prepare("INSERT INTO golide_auth_events (user_id, email, kind, method, country, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
     .bind(user.id, user.email, kind, method, country, now).run();
+  // Every account is a lead too (one CRM in /admin/business); a sign-up starts the 7-day emails.
+  if (kind === "signup") await recordLead({ email: user.email, name: user.displayName, source: `signup/${method}`, country }).catch(() => undefined);
 }
 
 export async function recordDownload(user: { id: string; email: string }, item: string, blockId: string, source: string, country: string) {

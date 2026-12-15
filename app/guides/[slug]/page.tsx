@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import { getArticle, renderBody } from "../articles";
-import LeadCapture from "../../lead-capture";
+import LeadCapture from "../../upsell";
 import styles from "../../ai/ai.module.css";
 
 export const dynamic = "force-dynamic";

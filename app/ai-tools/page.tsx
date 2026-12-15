@@ -6,8 +6,10 @@ import ToolsBrowser from "../ai/tools-browser";
 import AiHead from "../ai/head";
 import { TOOLS } from "../ai/data";
 import { HUBS } from "../best/hubs";
-import LeadCapture from "../lead-capture";
+import LeadCapture from "../upsell";
 import styles from "../ai/ai.module.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Best AI Tools by Task (2026): Pricing, Free Plans and How to Use Them",

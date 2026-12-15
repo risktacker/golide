@@ -13,3 +13,8 @@
 .err { margin: 0; color: #e5484d; font-size: .9rem; }
 .ok { margin: 0; font-weight: 700; }
 @media (max-width: 760px) { .box { grid-template-columns: 1fr; padding: 20px; } }
+.cta, .ctaGhost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+.cta { background: #f5c84b; color: #111; }
+.ctaGhost { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); color: inherit; }
+.locked { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-radius: 10px; border: 1px dashed color-mix(in srgb, currentColor 30%, transparent); margin: 8px 0; }
+.locked a { font-weight: 700; color: inherit; text-decoration: underline; }

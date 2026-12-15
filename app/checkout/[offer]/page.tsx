@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import { offerById } from "../../offers";
 import CheckoutForm from "../checkout-form";
+import { getGolideUser, loginPath } from "../../golide-auth";
 import styles from "../../ai/ai.module.css";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
   const { offer } = await params;
   const o = offerById(offer);
   if (!o) notFound();
+  const user = await getGolideUser().catch(() => null);
   const price = `$${o.priceUsd % 1 ? o.priceUsd.toFixed(2) : o.priceUsd}${o.interval === "month" ? " / month" : ""}`;
   return <main className={`neo-site ${styles.page}`}><Header />
     <section className="shell" style={{ paddingBlock: "40px 100px", display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", alignItems: "start" }}>
@@ -29,6 +31,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
         <ul>{o.includes.map((i) => <li key={i}>{i}</li>)}</ul>
         {o.interval === "month" && <p style={{ opacity: .7 }}>Renews every 30 days. Cancel any time; access runs to the end of the period you paid for.</p>}
       </div>
-      <div className={styles.panel} style={{ padding: 22 }}><CheckoutForm offerId={o.id} askBrief={o.lane === "service" || o.lane === "listing"} /></div>
+      <div className={styles.panel} style={{ padding: 22 }}>{user ? <CheckoutForm offerId={o.id} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /> :
+        <div style={{ display: "grid", gap: 10 }}><b>Sign in to buy</b><span style={{ opacity: .8 }}>What you buy unlocks on your GOLIDE account.</span>
+          <Link className={styles.btn} href={loginPath(`/checkout/${o.id}`)}>Sign in or create a free account</Link></div>}</div>
     </section><Footer /></main>;
 }

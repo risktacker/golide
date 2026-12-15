@@ -6,8 +6,10 @@ import { Footer, Header } from "../../shared";
 import AiHead from "../../ai/head";
 import CompareView, { PAIRS, pairSlug } from "../../ai/compare-view";
 import { toolById } from "../../ai/data";
-import LeadCapture from "../../lead-capture";
+import LeadCapture from "../../upsell";
 import styles from "../../ai/ai.module.css";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() { return PAIRS.map((p) => ({ pair: pairSlug(p) })); }
 const find = (slug: string) => PAIRS.find((p) => pairSlug(p) === slug);

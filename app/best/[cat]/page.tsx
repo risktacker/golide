@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import { PAIRS, TOOLS, WORKFLOWS, pairSlug, toolLink } from "../../ai/data";
 import { PROFILES, PRICES_CHECKED, startingPrice } from "../../ai/profiles";
-import LeadCapture from "../../lead-capture";
+import LeadCapture from "../../upsell";
 import { HUBS, hubBySlug, inHub } from "../hubs";
 import styles from "../../ai/ai.module.css";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() { return HUBS.map((h) => ({ cat: h.slug })); }
 

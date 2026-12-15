@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header } from "../shared";
 import { listArticles } from "./articles";
-import LeadCapture from "../lead-capture";
+import LeadCapture from "../upsell";
 import styles from "../ai/ai.module.css";
 
 export const dynamic = "force-dynamic";
