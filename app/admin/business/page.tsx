@@ -39,6 +39,7 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
         <div><b>{sum.leads}</b><span>new leads ({rate(sum.leads, sum.visitors)})</span></div>
         <div><b>{sum.clicks}</b><span>tool clicks</span></div>
         <div><b>{money(revenue)}</b><span>revenue</span></div>
+        <div><b>{b.orders.filter((o) => o.status === "paid").length}</b><span>paid orders</span></div>
         <div><b>{queued}</b><span>emails queued</span></div>
       </div>
       <h2>By day</h2>
@@ -51,6 +52,14 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
         <div><h2>Email outbox</h2><Table head={["Status", "Emails"]} rows={b.outbox.map((o) => [o.status, o.n])} /></div>
         <div><h2>Affiliate links</h2><Table head={["Tool", "Network", "Status", "Commission"]} rows={b.affiliates.map((a) => [a.tool_id, a.network || "-", a.status, a.commission || "-"])} /></div>
       </div>
+      <h2>Orders ({b.orders.length})</h2>
+      <p className={styles.muted}>Paid = money received and access unlocked. Pending = checkout opened but not paid (normal; many never pay). Services and listings: reply to the buyer within 24 hours.</p>
+      <Table head={["When", "Order", "Item", "Buyer", "Amount", "Status", "Paid"]}
+        rows={b.orders.map((o) => [when(o.created_at), o.id, o.offer_id, o.email, `${money(o.amount_cents)}${o.interval === "month" ? "/mo" : ""}`,
+          o.status === "paid" ? <b key="p">PAID</b> : o.note && !o.note.startsWith("ok:") ? "failed to start" : "pending", o.paid_at ? when(o.paid_at) : "-"])} />
+      <h2>Premium requests ({b.requests.length})</h2>
+      <Table head={["When", "Member", "Workflow", "What they need", "Status"]}
+        rows={b.requests.map((r) => [when(r.created_at), r.email, r.workflow || "custom", r.details, r.status])} />
       <h2>Leads ({b.leads.length})</h2>
       <Table head={["Email", "Name", "Role", "First page", "Last page", "Tool", "Score", "Status", "Country", "Updated"]}
         rows={b.leads.map((l) => [l.email, l.name || "-", l.role || "-", l.first_source || "-", l.last_source || "-", l.tool || "-", l.score, l.status, l.country || "-", when(l.updated_at)])} />

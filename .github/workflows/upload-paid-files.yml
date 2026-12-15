@@ -1,0 +1,21 @@
+# Puts a paid download into the private R2 bucket golide-paid (served only to entitled accounts by /api/paid/<item>).
+# Run once per new file: gh workflow run upload-paid-files.yml -f run_id=<run with the artifact> -f artifact=<name> -f key=<object key>
+name: Upload paid files
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "Workflow run that holds the artifact", required: true }
+      artifact: { description: "Artifact name", required: true, default: "golide-3d-icon-video-pack" }
+      key: { description: "Object key in golide-paid", required: true, default: "golide-3d-icon-video-pack.zip" }
+permissions: { contents: read, actions: read }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ inputs.artifact }}", run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: pack }
+      - run: cd pack && zip -qr ../upload.zip . && ls -la ../upload.zip
+      - run: npx -y wrangler@4 r2 object put "golide-paid/${{ inputs.key }}" --file upload.zip --content-type application/zip --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

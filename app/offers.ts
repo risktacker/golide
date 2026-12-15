@@ -16,7 +16,7 @@ export const OFFERS: Offer[] = [
     includes: ["Every AI prompt in all 12 workflows", "The 12 printable workflow packs (steps, prompts, checklist)", "The 3D icon video pack (transparent WebM, green-screen MP4, 2K PNG)", "Every new 3D block and video template as it ships"] },
   { id: "premium", name: "GOLIDE Premium", lane: "membership", priceUsd: 19, interval: "month", entitlement: "premium",
     summary: "Everything in Pro, plus we set up one workflow for you every month.",
-    includes: ["Everything in Pro", "One workflow set up in your accounts each month", "3D source files (.glb + player) licensed for commercial work", "Priority answers from Esiah within 24 hours"] },
+    includes: ["Everything in Pro", "One workflow set up in your accounts each month", "Commercial licence for every GOLIDE 3D asset", "Priority answers from Esiah within 24 hours"] },
   { id: "video-pack", name: "3D Icon Video Pack", lane: "product", priceUsd: 4.99, interval: "once", entitlement: "video-pack",
     summary: "All 22 GOLIDE 3D icons as editor-ready video files.",
     includes: ["Transparent WebM, green-screen MP4 and 2K PNG for every icon", "6-second loops for CapCut, Premiere and DaVinci", "Free updates to this pack"] },

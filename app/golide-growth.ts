@@ -142,7 +142,14 @@ export async function getBusiness(days = 30) {
     all<{ tool_id: string; network: string; status: string; commission: string }>("SELECT tool_id, network, status, commission FROM golide_affiliates ORDER BY status, tool_id"),
     all<{ path: string; n: number }>(`SELECT path, COUNT(*) AS n FROM golide_events WHERE kind = 'outbound' AND created_at >= ?1 GROUP BY path ORDER BY n DESC LIMIT 15`, since),
   ]);
-  return { visitors, leadsByDay, clicksByDay, clicksByTool, leadsBySource, leads, outbox, sales, affiliates, clickPages };
+  const safe = <T>(sql: string) => env.DB.prepare(sql).all<T>().then((r) => r.results || [], () => [] as T[]);
+  const [orders, requests] = await Promise.all([
+    safe<{ id: string; offer_id: string; email: string; amount_cents: number; interval: string; status: string; note: string; created_at: number; paid_at: number | null }>(
+      "SELECT id, offer_id, email, amount_cents, interval, status, note, created_at, paid_at FROM golide_orders ORDER BY created_at DESC LIMIT 100"),
+    safe<{ id: number; email: string; kind: string; workflow: string; details: string; status: string; created_at: number }>(
+      "SELECT * FROM golide_requests ORDER BY created_at DESC LIMIT 100"),
+  ]);
+  return { visitors, leadsByDay, clicksByDay, clicksByTool, leadsBySource, leads, outbox, sales, affiliates, clickPages, orders, requests };
 }
 
 export const LEAD_COOKIE = "golide_lead";

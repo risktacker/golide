@@ -7,6 +7,9 @@
   "observability": { "enabled": true },
 
   // Cloudflare D1 — created 2026-10-03 (Western Europe)
+  // Paid downloads (private; served by /api/paid/<item> to entitled accounts only).
+  "r2_buckets": [{ "binding": "PAID", "bucket_name": "golide-paid" }],
+
   "d1_databases": [
     {
       "binding": "DB",
