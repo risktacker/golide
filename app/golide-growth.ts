@@ -13,6 +13,8 @@ export type LeadRow = { id: number; email: string; name: string; role: string; n
 
 let ready: Promise<void> | null = null;
 
+export function ensureGrowthTables() { return ensureTables(); }
+
 function ensureTables() {
   ready ??= env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS golide_leads (

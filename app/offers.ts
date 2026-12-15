@@ -1,0 +1,37 @@
+// GOLIDE's own price list (owner, 15 Dec 2026: "Whop can be the pay checkpoint, not packages"). Everything sold on
+// golidee.com is defined here. At checkout the server sends Whop an inline plan built from this entry, so nothing has to
+// be set up by hand in the Whop dashboard. Change a price here and the next checkout uses it.
+//   entitlement: what the buyer unlocks on golidee.com (checked with hasEntitlement in golide-pay.ts)
+//   interval: "once" = one payment; "month" = renews every 30 days until cancelled
+export type Offer = {
+  id: string; name: string; lane: "product" | "membership" | "listing" | "service";
+  priceUsd: number; interval: "once" | "month"; entitlement: string; summary: string; includes: string[];
+  // Days of access for a one-time purchase; omit for lifetime.
+  accessDays?: number;
+};
+
+export const OFFERS: Offer[] = [
+  { id: "pro", name: "GOLIDE Pro", lane: "membership", priceUsd: 7, interval: "month", entitlement: "pro",
+    summary: "Everything premium on GOLIDE while you are a member.",
+    includes: ["The 3D icon video pack (transparent WebM, green-screen MP4, 2K PNG)", "Every new 3D block and video template as it ships", "Premium workflow packs with extended prompts", "Priority answers on hello@golidee.com"] },
+  { id: "video-pack", name: "3D Icon Video Pack", lane: "product", priceUsd: 4.99, interval: "once", entitlement: "video-pack",
+    summary: "All 22 GOLIDE 3D icons as editor-ready video files.",
+    includes: ["Transparent WebM, green-screen MP4 and 2K PNG for every icon", "6-second loops for CapCut, Premiere and DaVinci", "Free updates to this pack"] },
+  { id: "listing", name: "List your AI tool", lane: "listing", priceUsd: 29, interval: "once", entitlement: "listing",
+    summary: "A full tool page in the GOLIDE directory, reviewed and published within 24 hours.",
+    includes: ["Tool page with features, real prices, pros and cons", "Added to matching workflows and comparisons", "Monthly click report"] },
+  { id: "featured", name: "Featured listing", lane: "listing", priceUsd: 79, interval: "month", entitlement: "featured",
+    summary: "Top placement in your category, labelled Featured.",
+    includes: ["Everything in a listing", "Top slot in its category and on the AI Tools page", "Featured in the Monday email", "Monthly click report"] },
+  { id: "setup-starter", name: "Workflow setup: Starter", lane: "service", priceUsd: 49, interval: "once", entitlement: "service",
+    summary: "We set up one GOLIDE workflow for you, end to end, in 3 days.",
+    includes: ["One workflow from the GOLIDE list, set up in your accounts", "Prompts tuned to your business", "A 20-minute handover call or video"] },
+  { id: "setup-growth", name: "Workflow setup: Growth", lane: "service", priceUsd: 149, interval: "once", entitlement: "service",
+    summary: "Three workflows plus one automation, in 7 days.",
+    includes: ["Three workflows set up and tested", "One automation (Zapier, Make or n8n)", "Two weeks of fixes after delivery"] },
+  { id: "custom-build", name: "Custom build deposit", lane: "service", priceUsd: 250, interval: "once", entitlement: "service",
+    summary: "Deposit for a website, web app, dashboard or AI agent. Scope and final price agreed before work starts.",
+    includes: ["Scoping call and written plan", "Deposit counts towards the final price", "Refunded if we cannot agree a scope"] },
+];
+
+export const offerById = (id: string) => OFFERS.find((o) => o.id === id);
