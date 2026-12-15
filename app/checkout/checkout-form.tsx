@@ -15,14 +15,14 @@ export default function CheckoutForm({ offerId, askBrief, email, priceLabel }: {
 
   useEffect(() => {
     if (state !== "pay" || !session || !mountRef.current) return;
-    // Whop Elements (docs.whop.com/developer/guides/embed-checkout): WhopElements().checkout.create("checkout", opts).mount(selector)
+    // Whop Elements (docs.whop.com/developer/guides/embed-checkout): WhopElements().checkout.create(opts).mount(selector)
     type El = { mount: (sel: string) => void };
-    type WE = () => { checkout: { create: (kind: string, o: Record<string, unknown>) => El } };
+    type WE = () => { checkout: { create: (o: Record<string, unknown>) => El } };
     const mount = () => {
       try {
         const we = (window as unknown as { WhopElements?: WE }).WhopElements;
         if (!we) throw new Error("no WhopElements");
-        we().checkout.create("checkout", {
+        we().checkout.create({
           checkoutConfiguration: session.checkoutId,
           returnUrl: `${window.location.origin}/checkout/thanks?order=${session.order}`,
           onComplete: (c: { result?: string }) => { if (!c || c.result === "payment" || c.result === "setup") window.location.href = `/checkout/thanks?order=${session.order}`; },
