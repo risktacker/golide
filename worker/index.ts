@@ -2,6 +2,8 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { drainOutbox } from "./mailer";
+import { drainOutbound, queueSequences } from "./outbound";
+import { weeklyReport } from "./report";
 
 interface Env {
   ASSETS: Fetcher;
@@ -34,8 +36,10 @@ const marketplaceReservedSegments = new Set([
 
 const worker = {
   // Every 10 minutes (wrangler triggers.crons): send what is due in golide_outbox. No-op until EMAIL is bound.
-  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(drainOutbox(env as never).then((r) => console.log("outbox", JSON.stringify(r))));
+  async scheduled(event: { cron?: string }, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (event.cron === "0 4 * * 1") { ctx.waitUntil(weeklyReport(env as never).then((r) => console.log("weekly", JSON.stringify(r)))); return; }
+    ctx.waitUntil(Promise.allSettled([drainOutbox(env as never), queueSequences(env as never).then(() => drainOutbound(env as never))])
+      .then((r) => console.log("cron", JSON.stringify(r))));
   },
 
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

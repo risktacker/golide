@@ -50,6 +50,10 @@ function render(template: string, data: Record<string, unknown>): { subject: str
       btn(`${SITE}/pricing`, "See the packages") };
     case "whats-new": return { subject: "New on GOLIDE this week", body:
       p("New tools, price changes and the workflow of the week are all on the site. Comparisons are updated as prices change.") + btn(`${SITE}/compare`, "See the comparisons") };
+    case "weekly-report": return { subject: `GOLIDE week ending ${String(data.week_ending || "")}`, body:
+      p(`Visitors: <b>${data.visitors}</b> · Leads: <b>${data.leads}</b> · Tool clicks: <b>${data.tool_clicks}</b>`) +
+      p(`Sales: <b>${data.sales}</b> ($${data.revenue_usd}) · Outbound sent: <b>${data.outbound_sent}</b>`) +
+      p(`Top tool clicked: ${data.top_tool} · Top page: ${data.top_page}`) + btn(`${SITE}/admin/business?days=7`, "Open the cockpit") };
     case "receipt": return { subject: "Your GOLIDE receipt", body:
       p(`Thank you. Order <b>${String(data.order || "")}</b> for <b>${String(data.offer || "")}</b> is paid ($${(Number(data.amount_cents || 0) / 100).toFixed(2)}).`) +
       p("Your access is active on golidee.com. For services and listings we reply within 24 hours with next steps.") + btn(`${SITE}/account`, "Open your account") };
