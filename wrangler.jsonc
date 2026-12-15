@@ -46,7 +46,7 @@
 
   // Outbox sender (worker/mailer.ts). Email Sending itself needs Workers Paid; then add
   // "send_email": [{ "name": "EMAIL" }] and the queue starts going out.
-  "triggers": { "crons": ["*/10 * * * *", "0 4 * * 1"] },
+  "triggers": { "crons": ["*/10 * * * *"] }, // one cron only: the account is at the Workers Free limit of 5
 
   "workers_dev": true
 }

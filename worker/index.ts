@@ -37,7 +37,10 @@ const marketplaceReservedSegments = new Set([
 const worker = {
   // Every 10 minutes (wrangler triggers.crons): send what is due in golide_outbox. No-op until EMAIL is bound.
   async scheduled(event: { cron?: string }, env: Env, ctx: ExecutionContext): Promise<void> {
-    if (event.cron === "0 4 * * 1") { ctx.waitUntil(weeklyReport(env as never).then((r) => console.log("weekly", JSON.stringify(r)))); return; }
+    // Monday report rides the 10-minute cron (Workers Free allows 5 crons per account): Monday 04:00-04:09 UTC.
+    const now = new Date();
+    if (now.getUTCDay() === 1 && now.getUTCHours() === 4 && now.getUTCMinutes() < 10) ctx.waitUntil(weeklyReport(env as never).then((r) => console.log("weekly", JSON.stringify(r))));
+    void event;
     ctx.waitUntil(Promise.allSettled([drainOutbox(env as never), queueSequences(env as never).then(() => drainOutbound(env as never))])
       .then((r) => console.log("cron", JSON.stringify(r))));
   },
