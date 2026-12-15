@@ -19,10 +19,10 @@ export function Header({ utility }: { utility?: ReactNode } = {}) {
     <div className={headerStyles.inner}>
       <a className={headerStyles.brand} href="https://golidee.com/" aria-label="GOLIDE home"><BrandLockup/></a>
       <nav className={headerStyles.links} aria-label="Primary navigation">
+        <a href="https://golidee.com/ai-tools">AI Tools</a><a href="https://golidee.com/workflows">Workflows</a><a href="https://golidee.com/guides">Guides</a>
         <a href="https://golidee.com/free">Free 3D</a>
-        <a href="https://golidee.com/ai-tools">AI Tools</a><a href="https://golidee.com/workflows">Workflows</a><a href="https://golidee.com/compare">Compare</a>
+        <a href="https://golidee.com/pricing">Pricing</a>
         <a href="https://golidee.com/services">Services</a>
-        <a href="https://golidee.com/founder">Founder</a>
         <span className={headerStyles.system}>
           <AdminStudioLink className="nav-studio-link"/>
           <AccountControl/>

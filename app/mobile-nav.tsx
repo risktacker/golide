@@ -72,16 +72,18 @@ export default function MobileNav() {
         <div className="mobile-menu-section">
           <span className="mobile-menu-label">Explore</span>
           <a href="https://golidee.com/">Home</a>
-          <a href="https://golidee.com/free">Free 3D</a>
           <a href="https://golidee.com/ai-tools">AI Tools</a>
           <a href="https://golidee.com/workflows">Workflows</a>
           <a href="https://golidee.com/compare">Compare</a>
-          <a href="https://golidee.com/services">Services</a>
-          <a href="https://golidee.com/founder">Founder</a>
+          <a href="https://golidee.com/guides">Guides</a>
+          <a href="https://golidee.com/free">Free 3D</a>
         </div>
 
         <div className="mobile-menu-section">
-          <span className="mobile-menu-label">Systems</span>
+          <span className="mobile-menu-label">Plans and services</span>
+          <a href="https://golidee.com/pricing">Pricing</a>
+          <a href="https://golidee.com/services">Services</a>
+          <a href="https://golidee.com/about">About</a>
           <a className="mobile-marketplace-link" href="https://golidee.com/pricing">
             Get Pro <ArrowUpRight size={15}/>
           </a>
