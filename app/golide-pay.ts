@@ -91,7 +91,7 @@ export async function createWhopCheckout(offer: Offer, order: string, origin: st
     let data: { id?: string; purchase_url?: string; plan?: { id?: string } | null; variant?: { id?: string } | null; plan_id?: string; variant_id?: string } | null = null;
     try { data = JSON.parse(text); } catch { data = null; }
     if (res.ok && data?.id) {
-      await env.DB.prepare("UPDATE golide_orders SET whop_checkout_id = ?2, note = '' WHERE id = ?1").bind(order, data.id).run();
+      await env.DB.prepare("UPDATE golide_orders SET whop_checkout_id = ?2, note = ?3 WHERE id = ?1").bind(order, data.id, `ok: ${text.slice(0, 850)}`).run();
       const purchaseUrl = data.purchase_url?.startsWith("http") ? data.purchase_url : `https://whop.com${data.purchase_url || `/checkout/${data.id}/`}`;
       const planId = data.plan?.id || data.variant?.id || data.plan_id || data.variant_id || "";
       return { id: data.id, purchaseUrl, planId };
