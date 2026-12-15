@@ -5,6 +5,8 @@ import styles from "./services.module.css";
 
 type Service = { icon: typeof Globe; id: string; title: string; field: string; image: string; text: string; proof?: string; proofLabel?: string; status?: string };
 import { Footer, Header } from "../shared";
+import { OFFERS } from "../offers";
+import { whatsappLink } from "../contact-config";
 
 // Services (owner 2026-12-03 redesign: "normal words", cards that make sense; AI playbooks taken off this page, it was
 // never agreed). Three things GOLIDE can be hired for, each with work you can open. Pricing is by request.
@@ -60,6 +62,16 @@ export default function ServicesPage() {
       <p>{s.text}</p>
       {s.proof && <Link className={styles.proof} href={s.proof}>{s.proofLabel} <ArrowRight size={15} aria-hidden="true"/></Link>}
     </article>)}</section>
+    <section className={`shell ${styles.steps}`} id="packages">
+      <h2>Fixed-price packages</h2>
+      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", margin: "12px 0 8px" }}>
+        {OFFERS.filter((o) => o.lane === "service").map((o) => <div key={o.id} className={styles.card} style={{ display: "grid", gap: 8 }}>
+          <h3 style={{ margin: 0 }}>{o.name}</h3><b style={{ fontSize: "1.4rem" }}>${o.priceUsd}</b><p style={{ margin: 0 }}>{o.summary}</p>
+          <Link className={styles.primary} href={`/checkout/${o.id}`}>Start now <ArrowRight size={15} aria-hidden="true"/></Link>
+        </div>)}
+      </div>
+      {whatsappLink("Hi GOLIDE, I need help with a project") && <a className={styles.secondary} href={whatsappLink("Hi GOLIDE, I need help with a project")} target="_blank" rel="noopener">Chat on WhatsApp</a>}
+    </section>
     <section className={`shell ${styles.steps}`}>
       <h2>How it works</h2>
       <ol>
