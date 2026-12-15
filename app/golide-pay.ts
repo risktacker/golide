@@ -76,7 +76,8 @@ export async function createWhopCheckout(offer: Offer, order: string, origin: st
   const common = { metadata: { order_id: order, offer_id: offer.id, source: "golidee.com" }, redirect_url: `${origin}/checkout/thanks?order=${order}` };
   const bodies = [
     { mode: "payment", account_id: c.WHOP_COMPANY_ID, currency: "usd", ...common,
-      variant: { title: offer.name, description: offer.summary.slice(0, 250), currency: "usd", billing_type: offer.interval === "month" ? "renewal" : "one_time", ...price } },
+      variant: { title: offer.name, description: offer.summary.slice(0, 250), currency: "usd", billing_type: offer.interval === "month" ? "renewal" : "one_time",
+        product: { external_identifier: `golide-${offer.id}`, title: offer.name }, ...price } },
     { mode: "payment", ...common,
       plan: { company_id: c.WHOP_COMPANY_ID, currency: "usd", plan_type: offer.interval === "month" ? "renewal" : "one_time", title: offer.name,
         product: { external_identifier: `golide-${offer.id}`, title: offer.name }, ...price } },
