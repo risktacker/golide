@@ -12,7 +12,9 @@ type D1 = D1Database;
 export type GuideRow = { slug: string; title: string; description: string; body: string; tools: string; published_at: number };
 
 const SITE = "https://golidee.com";
-const SKY = "#0ea5e9", INK = "#0b1a2b", INK2 = "#47607a", TINT = "#eef7fe", LINE = "#dbe9f5";
+// GOLIDE's own colours, the site's tokens (owner 2026-12-16: "theme colour for GOLIDE"): ink #0b0c10, paper #f9f9fa,
+// gold #e9c46a on dark, deep gold #9d781f for gold text on white (readable), gold-ink #1a1407 on gold buttons.
+const SKY = "#9d781f", GOLD = "#e9c46a", GOLD_INK = "#1a1407", INK = "#0b0c10", INK2 = "#4a4d57", TINT = "#fbf6e9", LINE = "#ece6d6";
 const FONT = "Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 let ready: Promise<unknown> | null = null;
@@ -110,7 +112,7 @@ export function bodyHtml(md: string, slug: string) {
     }
     if ((m = line.match(/^>\s?(.*)$/))) {
       flush();
-      out.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px"><tr><td style="background:${TINT};border-left:4px solid ${SKY};border-radius:8px;padding:14px 16px;font:15px/1.6 ${FONT};color:${INK}"><b style="color:${SKY}">Tip</b>&nbsp; ${inline(m[1].replace(/^\s*(\*\*)?tip:?(\*\*)?\s*/i, ""), slug)}</td></tr></table>`);
+      out.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px"><tr><td style="background:${TINT};border-left:4px solid ${GOLD};border-radius:8px;padding:14px 16px;font:15px/1.6 ${FONT};color:${INK}"><b style="color:${SKY}">Tip</b>&nbsp; ${inline(m[1].replace(/^\s*(\*\*)?tip:?(\*\*)?\s*/i, ""), slug)}</td></tr></table>`);
       continue;
     }
     if ((m = line.match(/^[-*]\s+(.*)$/)) || (m = line.match(/^\d+\.\s+(.*)$/))) {
@@ -119,8 +121,8 @@ export function bodyHtml(md: string, slug: string) {
       if (list !== kind) { close(); out.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px">`); list = kind; n = 0; }
       n += 1;
       const mark = kind === "ol"
-        ? `<span style="display:inline-block;width:24px;height:24px;border-radius:12px;background:${SKY};color:#fff;font:700 13px/24px ${FONT};text-align:center">${n}</span>`
-        : `<span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${SKY};margin-top:9px"></span>`;
+        ? `<span style="display:inline-block;width:24px;height:24px;border-radius:12px;background:${GOLD};color:${GOLD_INK};font:700 13px/24px ${FONT};text-align:center">${n}</span>`
+        : `<span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${GOLD};margin-top:9px"></span>`;
       out.push(`<tr><td width="34" valign="top" style="padding:2px 0 10px">${mark}</td><td style="padding:0 0 10px;font:16px/1.6 ${FONT};color:${INK2}">${inline(m[1], slug)}</td></tr>`);
       continue;
     }
@@ -150,11 +152,29 @@ export function workflowFor(g: GuideRow): Workflow | undefined {
 }
 
 const button = (href: string, label: string) =>
-  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 4px"><tr><td style="background:${SKY};border-radius:10px"><a href="${esc(href)}" style="display:inline-block;padding:13px 22px;font:700 15px/1 ${FONT};color:#fff;text-decoration:none">${label} &rarr;</a></td></tr></table>`;
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 4px"><tr><td style="background:${GOLD};border-radius:10px"><a href="${esc(href)}" style="display:inline-block;padding:13px 22px;font:700 15px/1 ${FONT};color:${GOLD_INK};text-decoration:none">${label} &rarr;</a></td></tr></table>`;
 
 const section = (eyebrow: string, inner: string) =>
   `<tr><td style="padding:0 32px"><div style="height:1px;background:${LINE};margin:8px 0 26px"></div>
   <p style="margin:0 0 8px;font:700 12px/1 ${FONT};letter-spacing:.12em;text-transform:uppercase;color:${SKY}">${eyebrow}</p>${inner}</td></tr>`;
+
+/** The email carries the guide's opening and its first section (the short answer), about 230 words at most; the rest
+ * is one click away on golidee.com (owner 2026-12-16: "that newsletter is long... giving it all with no reason to
+ * need another thing"). Cut at a whole paragraph or list item, never mid-sentence. */
+export function teaser(md: string, most = 230) {
+  const out: string[] = []; let words = 0; let h2 = 0;
+  for (const block of md.split(/\n\s*\n/)) {
+    if (/^#{1,2}\s/.test(block.trim()) && ++h2 > 1) break;
+    const lines = block.split("\n"); const keep: string[] = [];
+    for (const line of lines) {
+      const n = line.split(/\s+/).filter(Boolean).length;
+      if (words + n > most && out.length + keep.length > 1) return [...out, keep.join("\n")].filter(Boolean).join("\n\n");
+      keep.push(line); words += n;
+    }
+    out.push(keep.join("\n"));
+  }
+  return out.join("\n\n");
+}
 
 export function renderGuideEmail(g: GuideRow, unsub: string) {
   const tools = toolsOf(g);
@@ -163,7 +183,7 @@ export function renderGuideEmail(g: GuideRow, unsub: string) {
   const logos = tools.slice(0, 5).map((t) =>
     `<td style="padding:0 6px"><img src="${esc(logoOf(t))}" width="52" height="52" alt="${esc(t.name)}" style="display:block;width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid ${LINE};padding:6px"></td>`).join("");
   const hero = tools.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px">
-    <tr><td align="center" style="background:linear-gradient(135deg,#f4f9ff,#d9ebf9);background-color:${TINT};border:1px solid ${LINE};border-radius:16px;padding:26px 12px">
+    <tr><td align="center" style="background:linear-gradient(135deg,#fffdf7,#f6ecd2);background-color:${TINT};border:1px solid ${LINE};border-radius:16px;padding:26px 12px">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>${logos}</tr></table>
     <p style="margin:14px 0 0;font:600 13px/1.4 ${FONT};color:${INK2}">${tools.map((t) => esc(t.name)).join(" &middot; ")}</p></td></tr></table>` : "";
 
@@ -192,8 +212,8 @@ export function renderGuideEmail(g: GuideRow, unsub: string) {
   doIt.push(section("Free on GOLIDE", `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:2px 0 26px">
     <tr><td style="background:${INK};border-radius:16px;padding:24px">
     <p style="margin:0 0 6px;font:700 19px/1.3 ${FONT};color:#fff">12 workflow packs with every prompt</p>
-    <p style="margin:0 0 16px;font:15px/1.55 ${FONT};color:#b9cde0">Printable step-by-step packs for videos, research, landing pages, apps and automations. Free with your account.</p>
-    <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#38bdf8;border-radius:10px"><a href="${esc(track("/packs", g.slug, "packs"))}" style="display:inline-block;padding:12px 20px;font:700 15px/1 ${FONT};color:${INK};text-decoration:none">Get the free packs &rarr;</a></td></tr></table>
+    <p style="margin:0 0 16px;font:15px/1.55 ${FONT};color:#c9cbd2">Printable step-by-step packs for videos, research, landing pages, apps and automations. Free with your account.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${GOLD};border-radius:10px"><a href="${esc(track("/packs", g.slug, "packs"))}" style="display:inline-block;padding:12px 20px;font:700 15px/1 ${FONT};color:${GOLD_INK};text-decoration:none">Get the free packs &rarr;</a></td></tr></table>
     </td></tr></table>`));
 
   const subject = g.title;
@@ -201,9 +221,9 @@ export function renderGuideEmail(g: GuideRow, unsub: string) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><title>${esc(subject)}</title>
 <style>@media (max-width:620px){.wrap{width:100%!important;border-radius:0!important}.pad{padding-left:20px!important;padding-right:20px!important}h1{font-size:26px!important}}</style></head>
-<body style="margin:0;padding:0;background:#eef3f8">
+<body style="margin:0;padding:0;background:#f2f1ee">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(pre)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f8"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f1ee"><tr><td align="center" style="padding:24px 10px">
 <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#fff;border-radius:18px;overflow:hidden">
 <tr><td style="padding:0"><a href="${esc(track("/", g.slug, "masthead"))}"><img src="${SITE}/email/masthead.png" width="600" alt="GOLIDE: AI guides that get the job done" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>
 <tr><td class="pad" style="padding:28px 32px 6px">
@@ -215,13 +235,15 @@ export function renderGuideEmail(g: GuideRow, unsub: string) {
 <p style="margin:0 0 8px;font:700 12px/1 ${FONT};letter-spacing:.12em;text-transform:uppercase;color:${SKY}">GOLIDE Guide</p>
 <h1 style="margin:0 0 18px;font:800 30px/1.2 ${FONT};color:${INK};letter-spacing:-.02em">${esc(g.title)}</h1>
 ${hero}
-${bodyHtml(g.body, g.slug)}
+${bodyHtml(teaser(g.body), g.slug)}
+${button(guideUrl.replace("read-online", "read-full"), "Read the full guide")}
+<p style="margin:10px 0 24px;font:13px/1.5 ${FONT};color:${INK2}">${Math.max(2, Math.round(g.body.split(/\s+/).length / 230))} min read &middot; real prices, limits and which one to pick</p>
 </td></tr>
 ${doIt.join("\n")}
-<tr><td class="pad" style="padding:6px 32px 30px;background:#f7fafd;border-top:1px solid ${LINE}">
+<tr><td class="pad" style="padding:6px 32px 30px;background:#f9f9fa;border-top:1px solid ${LINE}">
 <img src="${SITE}/email/wordmark-dark.png" height="22" alt="GOLIDE" style="display:block;height:22px;width:auto;margin:22px 0 12px">
 <p style="margin:0 0 6px;font:13px/1.6 ${FONT};color:${INK2}">You get this because you signed up at golidee.com. Reply to this email with what you are working on; Esiah reads every reply.</p>
-<p style="margin:0;font:12px/1.6 ${FONT};color:#8aa0b5">GOLIDE &middot; Lusaka, Zambia &middot; <a href="${esc(unsub)}" style="color:#8aa0b5">Unsubscribe</a></p>
+<p style="margin:0;font:12px/1.6 ${FONT};color:#8a8d96">GOLIDE &middot; Lusaka, Zambia &middot; <a href="${esc(unsub)}" style="color:#8a8d96">Unsubscribe</a></p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `${g.title}\n\n${g.description}\n\n${g.body.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, t, u) => `${t} (${track(u, g.slug, "text")})`).replace(/\*\*/g, "")}\n\n`
     + (wf ? `Do it now, step by step: ${track(`/workflows/${wf.slug}`, g.slug, "workflow")}\n` : "")
