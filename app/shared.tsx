@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import AccountControl from "./account-control";
+import AdminBusinessLink from "./admin-business-link";
 import AdminStudioLink from "./admin-studio-link";
 import MobileNav from "./mobile-nav";
 import ScrollState from "./scroll-state";
@@ -25,6 +26,7 @@ export function Header({ utility }: { utility?: ReactNode } = {}) {
         <a href="https://golidee.com/services">Services</a>
         <span className={headerStyles.system}>
           <AdminStudioLink className="nav-studio-link"/>
+          <AdminBusinessLink className="nav-studio-link"/>
           <AccountControl/>
         </span>
       </nav>

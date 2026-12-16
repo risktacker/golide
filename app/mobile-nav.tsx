@@ -4,6 +4,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import AccountControl from "./account-control";
+import AdminBusinessLink from "./admin-business-link";
 import AdminStudioLink from "./admin-studio-link";
 
 export default function MobileNav() {
@@ -88,6 +89,7 @@ export default function MobileNav() {
             Get Pro <ArrowUpRight size={15}/>
           </a>
           <AdminStudioLink className="mobile-studio-link">Studio</AdminStudioLink>
+          <AdminBusinessLink className="mobile-studio-link">Business: leads and orders</AdminBusinessLink>
         </div>
 
         <div className="mobile-menu-section mobile-account-section">
