@@ -1,4 +1,5 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
+import { queueIssues } from "./newsletter";
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { drainOutbox } from "./mailer";
@@ -41,7 +42,8 @@ const worker = {
     const now = new Date();
     if (now.getUTCDay() === 1 && now.getUTCHours() === 4 && now.getUTCMinutes() < 10) ctx.waitUntil(weeklyReport(env as never).then((r) => console.log("weekly", JSON.stringify(r))));
     void event;
-    ctx.waitUntil(Promise.allSettled([drainOutbox(env as never), queueSequences(env as never).then(() => drainOutbound(env as never))])
+    // newsletter (owner 2026-12-16): a newly published guide is queued to every subscriber before the mailer runs
+    ctx.waitUntil(Promise.allSettled([queueIssues((env as never as { DB: D1Database }).DB).catch((e) => console.log("newsletter", String(e))).then(() => drainOutbox(env as never)), queueSequences(env as never).then(() => drainOutbound(env as never))])
       .then((r) => console.log("cron", JSON.stringify(r))));
   },
 

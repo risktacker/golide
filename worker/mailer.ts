@@ -6,8 +6,26 @@
 //   "send_email": [{ "name": "EMAIL" }]
 // and deploy. Nothing else changes.
 
+import { renderGuideEmail, type GuideRow } from "./newsletter";
+
 type Mail = { to: string; from: string | { email: string; name: string }; subject: string; html: string; text: string; headers?: Record<string, string> };
-type MailEnv = { DB: D1Database; EMAIL?: { send(m: Mail): Promise<unknown> } };
+type MailEnv = { DB: D1Database; EMAIL?: { send(m: Mail): Promise<unknown> }; RESEND_API_KEY?: string };
+
+// Two ways to send (owner 2026-12-16, newsletter): Cloudflare Email Sending (EMAIL binding, Workers Paid) or Resend
+// (free plan: 3,000 emails a month, 100 a day; RESEND_API_KEY as a Worker secret after golidee.com is verified there).
+// Whichever is set sends; with neither, mail waits in the queue in order.
+function sender(env: MailEnv): ((m: Mail) => Promise<unknown>) | null {
+  if (env.EMAIL) return (m) => env.EMAIL!.send(m);
+  if (env.RESEND_API_KEY) return async (m) => {
+    const from = typeof m.from === "string" ? m.from : `${m.from.name} <${m.from.email}>`;
+    const r = await fetch("https://api.resend.com/emails", { method: "POST",
+      headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text, headers: m.headers }) });
+    if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    return r.json();
+  };
+  return null;
+}
 type Row = { id: number; to_email: string; template: string; payload: string };
 
 const FROM = { email: "hello@golidee.com", name: "Esiah at GOLIDE" };
@@ -62,20 +80,32 @@ function render(template: string, data: Record<string, unknown>): { subject: str
 }
 
 export async function drainOutbox(env: MailEnv) {
-  if (!env.EMAIL) return { sent: 0, skipped: "no EMAIL binding yet" };
+  const send = sender(env);
+  if (!send) return { sent: 0, skipped: "no sender yet (EMAIL binding or RESEND_API_KEY)" };
   const now = Date.now();
   const due = await env.DB.prepare(`SELECT o.id, o.to_email, o.template, o.payload FROM golide_outbox o
       LEFT JOIN golide_leads l ON l.email = o.to_email
+      LEFT JOIN golide_newsletter n ON n.email = o.to_email
       WHERE o.status = 'queued' AND o.send_after <= ?1 AND COALESCE(l.status, '') <> 'unsubscribed'
+        AND COALESCE(n.status, '') <> 'unsubscribed'
       ORDER BY o.send_after LIMIT ?2`).bind(now, BATCH).all<Row>().catch(() => ({ results: [] as Row[] }));
   let sent = 0;
+  const guides = new Map<string, GuideRow | null>();
   for (const row of due.results || []) {
-    const r = render(row.template, JSON.parse(row.payload || "{}"));
-    if (!r) { await env.DB.prepare("UPDATE golide_outbox SET status = 'skipped', error = 'unknown template' WHERE id = ?1").bind(row.id).run(); continue; }
     const unsub = `${SITE}/api/unsubscribe?e=${encodeURIComponent(row.to_email)}&t=${await unsubToken(row.to_email)}`;
+    let mail: { subject: string; html: string; text: string } | null = null;
+    if (row.template === "guide") {   // a newsletter issue: the guide itself, laid out (worker/newsletter.ts)
+      const slug = String(JSON.parse(row.payload || "{}").slug || "");
+      if (!guides.has(slug)) guides.set(slug, await env.DB.prepare("SELECT slug, title, description, body, tools, published_at FROM golide_articles WHERE slug = ?1").bind(slug).first<GuideRow>());
+      const g = guides.get(slug);
+      if (g) mail = renderGuideEmail(g, unsub);
+    } else {
+      const r = render(row.template, JSON.parse(row.payload || "{}"));
+      if (r) mail = { subject: r.subject, html: wrap(r.body, unsub), text: r.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + `\n\nUnsubscribe: ${unsub}` };
+    }
+    if (!mail) { await env.DB.prepare("UPDATE golide_outbox SET status = 'skipped', error = 'unknown template or guide' WHERE id = ?1").bind(row.id).run(); continue; }
     try {
-      await env.EMAIL.send({ to: row.to_email, from: FROM, subject: r.subject, html: wrap(r.body, unsub),
-        text: r.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + `\n\nUnsubscribe: ${unsub}`,
+      await send({ to: row.to_email, from: FROM, subject: mail.subject, html: mail.html, text: mail.text,
         headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
       await env.DB.prepare("UPDATE golide_outbox SET status = 'sent', sent_at = ?2 WHERE id = ?1").bind(row.id, Date.now()).run();
       sent++;
