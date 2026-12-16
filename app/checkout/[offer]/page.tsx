@@ -5,7 +5,7 @@ import { Footer, Header } from "../../shared";
 import { offerById } from "../../offers";
 import CheckoutForm from "../checkout-form";
 import { getGolideUser, loginPath } from "../../golide-auth";
-import styles from "../../ai/ai.module.css";
+import r from "../../read.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -20,19 +20,20 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
   const o = offerById(offer);
   if (!o) notFound();
   const user = await getGolideUser().catch(() => null);
-  const price = `$${o.priceUsd % 1 ? o.priceUsd.toFixed(2) : o.priceUsd}${o.interval === "month" ? " / month" : ""}`;
-  return <main className={`neo-site ${styles.page}`}><Header />
-    <section className="shell" style={{ paddingBlock: "40px 100px", display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", alignItems: "start" }}>
+  const amount = `$${o.priceUsd % 1 ? o.priceUsd.toFixed(2) : o.priceUsd}`;
+  const price = `${amount}${o.interval === "month" ? " / month" : ""}`;
+  return <main className={`neo-site ${r.page}`}><Header />
+    <section className={r.buy}>
       <div>
-        <Link href="/pricing">All plans and services</Link>
-        <h1 style={{ marginBottom: 6 }}>{o.name}</h1>
-        <p style={{ fontSize: "1.6rem", fontWeight: 700, margin: "4px 0 12px" }}>{price}</p>
-        <p style={{ opacity: .8 }}>{o.summary}</p>
-        <ul>{o.includes.map((i) => <li key={i}>{i}</li>)}</ul>
-        {o.interval === "month" && <p style={{ opacity: .7 }}>Renews every 30 days. Cancel any time; access runs to the end of the period you paid for.</p>}
+        <Link className={r.back} href="/pricing">← All plans</Link>
+        <h1 className={r.product}>{o.name}</h1>
+        <p className={r.price}>{amount}{o.interval === "month" && <small> / month</small>}</p>
+        <ul className={r.gets}>{o.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+        {o.interval === "month" && <p className={r.fine}>Cancel any time.</p>}
       </div>
-      <div className={styles.panel} style={{ padding: 22 }}>{user ? <div style={{ display: "grid", gap: 16 }}><CheckoutForm offerId={o.id} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /><p style={{ margin: 0, fontSize: 14, opacity: .75 }}>Mobile money (Airtel, MTN, Zamtel): coming soon.</p></div> :
-        <div style={{ display: "grid", gap: 10 }}><b>Sign in to buy</b><span style={{ opacity: .8 }}>What you buy unlocks on your GOLIDE account.</span>
-          <Link className={styles.btn} href={loginPath(`/checkout/${o.id}`)}>Sign in or create a free account</Link></div>}</div>
+      <div className={r.pay}>{user
+        ? <><CheckoutForm offerId={o.id} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /><p className={r.soon}>Mobile money: coming soon.</p></>
+        : <><h2>Sign in to buy</h2><p>It unlocks on your GOLIDE account.</p><Link className={r.cta} href={loginPath(`/checkout/${o.id}`)}>Sign in or create an account</Link></>}
+      </div>
     </section><Footer /></main>;
 }

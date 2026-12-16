@@ -33,6 +33,7 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   return <main className={`neo-site ${styles.page}`}><Header />
     <section className="shell" style={{ paddingBlock: "48px 100px" }}>
       <h1>Business</h1>
+      <p style={{ display: "flex", gap: 16, flexWrap: "wrap", margin: "0 0 18px" }}><a href="/admin/partners">Partner Engine</a><a href="https://studio.golidee.com/">Studio</a><a href="/admin/stats">Stats</a></p>
       <p className={styles.muted}>Last {days} days, Lusaka time. <Link href="/admin/business?days=7">7 days</Link> · <Link href="/admin/business?days=30">30</Link> · <Link href="/admin/business?days=90">90</Link> · <Link href="/admin/stats">Traffic stats</Link></p>
       <div className={styles.totals}>
         <div><b>{sum.visitors}</b><span>visitor-days</span></div>

@@ -58,11 +58,11 @@ export default function CheckoutForm({ offerId, askBrief, email, priceLabel }: {
     <p className={styles.fine}>Secure card payment by Whop. Not loading? <a href={session?.purchaseUrl}>Pay on Whop's page</a>.</p>
   </div>;
   return <form className={styles.form} onSubmit={submit}>
-    <p style={{ margin: 0 }}>Buying as <b>{email}</b></p>
-    {askBrief && <textarea name="note" rows={4} placeholder="What do you need? One or two lines is enough." aria-label="Brief"
+    <p style={{ margin: 0, fontSize: 14, opacity: .75 }}>{email}</p>
+    {askBrief && <textarea name="note" rows={4} placeholder="What do you need? One line is enough." aria-label="Brief"
       style={{ padding: "12px 14px", borderRadius: 10, border: "1px solid color-mix(in srgb, currentColor 22%, transparent)", background: "transparent", color: "inherit", font: "inherit" }} />}
     <button type="submit" disabled={state === "busy"}>{state === "busy" ? "Opening payment…" : `Pay ${priceLabel}`}</button>
     {state === "error" && <p className={styles.err} role="alert">{error}</p>}
-    <p className={styles.fine}>Card, Apple Pay or Google Pay, paid right here through Whop. Access unlocks on this account.</p>
+    <p className={styles.fine}>Card, Apple Pay or Google Pay. Secured by Whop.</p>
   </form>;
 }

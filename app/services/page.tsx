@@ -21,7 +21,7 @@ const services: Service[] = [
     proof: "/free", proofLabel: "See our 3D animation" },
   { icon: Globe, id: "web", title: "Websites and web apps", field: "Websites, online stores, web apps", image: "",
     text: "A fast website, online store or web app that shows up on Google. We build it, host it and keep it running.",
-    proof: "https://marketplace.golidee.com/", proofLabel: "See a site we built" },
+    proof: "https://golidee.com/", proofLabel: "See a site we built" },
   { icon: Table2, id: "data-analysis", title: "Data and dashboards", field: "Excel, R, Python, dashboards", image: "",
     text: "We clean your spreadsheets or survey data, find what it says, and give you a clear report or a dashboard you can check any time.",
     proof: "/research", proofLabel: "See a dashboard we made" },

@@ -15,8 +15,8 @@ import {
 } from "lucide-react";
 import { FormEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import styles from "./partner-engine.module.css";
-import { BrandLockup } from "../../../brand-mark";
-import ThemeToggle from "../../../theme-toggle";
+import { BrandLockup } from "../../brand-mark";
+import ThemeToggle from "../../theme-toggle";
 
 type Stage = "NEW" | "CONTACTED" | "REPLIED" | "PARTNER" | "SALE" | "NO_REPLY";
 type View = "find" | "pipeline" | "ideas" | "reports";
@@ -181,7 +181,7 @@ export default function PartnersClient() {
   return (
     <div className={styles.app}>
       <aside className={styles.sidebar}>
-        <a className={styles.brand} href="https://marketplace.golidee.com/"><BrandLockup /></a>
+        <a className={styles.brand} href="https://golidee.com/"><BrandLockup /></a>
         <p className={styles.appName}>Partner Engine</p>
         <nav className={styles.nav} aria-label="Partner Engine">
           {nav.map(([value, label, Icon, count]) => (
@@ -196,7 +196,7 @@ export default function PartnersClient() {
             <span>{budget.runsLeftToday} {budget.runsLeftToday === 1 ? "search" : "searches"} left today</span>
             <small>${budget.monthlyUsedUsd.toFixed(2)} of ${budget.monthlyLimitUsd.toFixed(2)} used this month</small>
           </p>}
-          <a className={styles.back} href="https://marketplace.golidee.com/"><ArrowLeft size={14} /> Marketplace</a>
+          <a className={styles.back} href="/admin/business"><ArrowLeft size={14} /> Business</a>
         </div>
       </aside>
 
@@ -210,8 +210,8 @@ export default function PartnersClient() {
           !data.products.length ? (
             <section className={styles.emptyLarge}>
               <h1>Add a product first.</h1>
-              <p>The engine finds partners for products in your marketplace. Add one, then come back.</p>
-              <a className={styles.primary} href="/manage?mode=add">Add a product</a>
+              <p>The engine finds partners for products in the Product Registry. Add one in Studio, then come back.</p>
+              <a className={styles.primary} href="https://studio.golidee.com/">Open Studio</a>
             </section>
           ) : (
           <>
@@ -343,7 +343,7 @@ export default function PartnersClient() {
                               {data.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                             </select>
                           </label>
-                          <a className={styles.textButton} href="/manage?mode=add" target="_blank" rel="noreferrer">Create a product</a>
+                          <a className={styles.textButton} href="https://studio.golidee.com/" target="_blank" rel="noreferrer">Add a product in Studio</a>
                           <button type="button" className={styles.iconQuiet} aria-label="Delete idea" disabled={Boolean(working)}
                             onClick={() => { if (confirm(`Delete "${idea.title}"?`)) void act({ action: "opportunity-delete", id: idea.id }, "Idea deleted."); }}><Trash2 size={14} /></button>
                         </div>

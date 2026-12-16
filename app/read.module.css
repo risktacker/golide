@@ -1,0 +1,84 @@
+/* Reading pages (owner 2026-12-16): guides, about and checkout. One quiet column, text set like a page on a
+   notepad, short heroes, no stacked boxes. Colours follow the site theme. */
+.page{
+  --r-sheet:#15171c; --r-ink:#e9eaed; --r-soft:#a7abb4; --r-line:rgba(255,255,255,.09); --r-rule:rgba(233,196,106,.38);
+  --r-accent:#e9c46a; --r-quote:#1b1e24;
+  min-height:70vh;
+}
+:global([data-theme="light"]) .page{
+  --r-sheet:#fffdf8; --r-ink:#17181b; --r-soft:#5d616b; --r-line:rgba(23,24,27,.09); --r-rule:rgba(196,74,58,.32);
+  --r-accent:#9d781f; --r-quote:#f6f1e6;
+}
+
+/* Short hero: a label, one line, one sentence at most */
+.head{box-sizing:border-box; width:min(760px,calc(100% - 32px)); margin:0 auto; padding:56px 56px 28px 76px}
+.eyebrow{margin:0 0 10px; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--r-accent)}
+.title{margin:0; font-size:clamp(30px,4.2vw,46px); line-height:1.08; letter-spacing:-.03em; font-weight:600; color:var(--r-ink)}
+.lede{margin:14px 0 0; max-width:56ch; font-size:17px; line-height:1.55; color:var(--r-soft)}
+.meta{margin:14px 0 0; font-size:13.5px; color:var(--r-soft)}
+.meta a{color:inherit}
+
+/* The sheet: a page of paper with a margin rule, like a notepad */
+.sheet{box-sizing:border-box; position:relative; width:min(760px,calc(100% - 32px)); margin:0 auto 96px; padding:48px 56px 52px 76px;
+  background:var(--r-sheet); border:1px solid var(--r-line); border-radius:6px;
+  box-shadow:0 1px 0 var(--r-line), 0 18px 40px -24px rgba(0,0,0,.35)}
+.sheet::before{content:""; position:absolute; top:0; bottom:0; left:48px; width:1px; background:var(--r-rule)}
+@media (max-width:640px){
+  .head{padding:36px 20px 20px 36px}
+  .sheet{padding:30px 20px 34px 36px; margin-bottom:64px}
+  .sheet::before{left:20px}
+}
+
+/* Prose inside a sheet */
+.prose{color:var(--r-ink); font-size:17.5px; line-height:1.78}
+.prose > :first-child{margin-top:0}
+.prose p{margin:0 0 1.15em}
+.prose h2{margin:2.1em 0 .55em; font-size:23px; line-height:1.25; letter-spacing:-.02em; font-weight:600}
+.prose h3{margin:1.7em 0 .45em; font-size:19px; line-height:1.3; font-weight:600}
+.prose ul,.prose ol{margin:0 0 1.2em; padding-left:1.25em}
+.prose li{margin:.38em 0; padding-left:.2em}
+.prose li::marker{color:var(--r-accent)}
+.prose strong,.prose b{font-weight:600}
+.prose a{color:var(--r-ink); text-decoration:underline; text-decoration-color:var(--r-accent); text-underline-offset:3px; text-decoration-thickness:1.5px}
+.prose a:hover{color:var(--r-accent)}
+.prose blockquote{margin:1.3em 0; padding:14px 18px; background:var(--r-quote); border-left:3px solid var(--r-accent);
+  border-radius:4px; font-family:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,monospace; font-size:15px; line-height:1.6}
+.prose hr{border:0; border-top:1px solid var(--r-line); margin:2em 0}
+.foot{margin-top:34px; padding-top:18px; border-top:1px solid var(--r-line); font-size:13.5px; color:var(--r-soft)}
+.foot a{color:inherit}
+
+/* Guides index: a table of contents, not a pile of boxes */
+.index{list-style:none; margin:0; padding:0}
+.index li{border-top:1px solid var(--r-line)}
+.index li:first-child{border-top:0}
+.row{display:grid; grid-template-columns:96px 1fr; gap:6px 22px; padding:22px 0; color:var(--r-ink); text-decoration:none}
+.row:hover .rowTitle{color:var(--r-accent)}
+.rowDate{font-size:13px; color:var(--r-soft); padding-top:4px; font-variant-numeric:tabular-nums}
+.rowTitle{display:block; font-size:19px; line-height:1.35; font-weight:600; letter-spacing:-.01em; transition:color .15s}
+.rowDesc{display:block; margin-top:6px; font-size:15px; line-height:1.55; color:var(--r-soft)}
+@media (max-width:640px){.row{grid-template-columns:1fr; gap:4px}.rowDate{padding:0}}
+
+/* Checkout: what you get on the left, pay on the right; nothing else */
+.buy{width:min(980px,calc(100% - 32px)); margin:0 auto; padding:48px 0 96px; display:grid; grid-template-columns:1fr 420px; gap:48px; align-items:start}
+@media (max-width:900px){.buy{grid-template-columns:1fr; gap:28px; padding-top:32px}}
+.back{font-size:13.5px; color:var(--r-soft); text-decoration:none}
+.back:hover{color:var(--r-ink)}
+.product{margin:14px 0 0; font-size:clamp(28px,3.6vw,38px); line-height:1.1; letter-spacing:-.03em; font-weight:600; color:var(--r-ink)}
+.price{margin:10px 0 0; font-size:30px; font-weight:600; color:var(--r-ink); font-variant-numeric:tabular-nums}
+.price small{font-size:15px; font-weight:400; color:var(--r-soft)}
+.gets{list-style:none; margin:22px 0 0; padding:0; display:grid; gap:10px}
+.gets li{position:relative; padding-left:26px; font-size:15.5px; line-height:1.45; color:var(--r-ink)}
+.gets li::before{content:""; position:absolute; left:2px; top:.38em; width:11px; height:6px; border-left:2px solid var(--r-accent); border-bottom:2px solid var(--r-accent); transform:rotate(-45deg)}
+.fine{margin:18px 0 0; font-size:13px; color:var(--r-soft)}
+.pay{padding:26px; background:var(--r-sheet); border:1px solid var(--r-line); border-radius:14px; box-shadow:0 18px 40px -28px rgba(0,0,0,.45)}
+.pay h2{margin:0 0 6px; font-size:17px; font-weight:600; color:var(--r-ink)}
+.pay p{margin:0 0 16px; font-size:14px; color:var(--r-soft)}
+.cta{display:flex; align-items:center; justify-content:center; min-height:48px; padding:0 18px; border-radius:10px;
+  background:var(--r-accent); color:#111; font-weight:600; text-decoration:none}
+.soon{margin:14px 0 0; font-size:12.5px; color:var(--r-soft)}
+
+/* Thank-you */
+.done{width:min(620px,calc(100% - 32px)); margin:0 auto; padding:72px 0 110px; text-align:center}
+.done .title{font-size:clamp(28px,3.6vw,38px)}
+.links{display:flex; justify-content:center; gap:20px; margin-top:26px; font-size:14.5px}
+.links a{color:var(--r-ink)}

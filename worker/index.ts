@@ -59,6 +59,17 @@ const worker = {
     const legacyMarketPath = "/ventures/market-systems";
     const jobSearchSlug = "job-search-conversion-system-62224";
 
+    // The marketplace subdomain is retired (owner 2026-12-16). Partner Engine moved to golidee.com/admin/partners; the
+    // Job Search toolkit that buyers already own keeps working on golidee.com; everything else goes home.
+    if (marketplaceHost) {
+      const p = url.pathname.replace(/\/+$/, "");
+      if (p === "/partners") return Response.redirect("https://golidee.com/admin/partners", 301);
+      if (p === "/jobsearch/jobsearch-toolkit") return Response.redirect("https://golidee.com/marketplace/jobsearch/jobsearch-toolkit/", 301);
+      if (p.startsWith("/free")) return Response.redirect(`https://golidee.com${url.pathname}${url.search}`, 301);
+      if (url.pathname.startsWith("/api/")) { /* APIs still answer on the old host */ }
+      else return Response.redirect("https://golidee.com/", 301);
+    }
+
     // Migration safety: any stale GOLIDE link that still points at the old
     // ChatGPT-hosted auth route is redirected into the first-party login page.
     if (url.pathname === "/signin-with-chatgpt") {
@@ -96,14 +107,14 @@ const worker = {
     }
 
     if (!marketplaceHost && (url.pathname === "/manage/partners" || url.pathname === "/manage/partners/")) {
-      return Response.redirect("https://marketplace.golidee.com/partners", 308);
+      return Response.redirect("https://golidee.com/admin/partners", 308);
     }
 
     if (!marketplaceHost && url.pathname.startsWith(legacyMarketPath) && !url.pathname.startsWith(`${legacyMarketPath}/manage`)) {
       const suffix = url.pathname.slice(legacyMarketPath.length).replace(/^\/+|\/+$/g, "");
       // Redirect straight to the canonical URL (no trailing slash) so crawlers get one hop, not a chain.
-      const destination = suffix === jobSearchSlug ? "/jobsearch" : suffix ? `/${suffix}` : "/";
-      return Response.redirect(`https://marketplace.golidee.com${destination}`, 308);
+      void suffix; void jobSearchSlug;
+      return Response.redirect("https://golidee.com/", 308);
     }
 
     if (marketplaceHost) {
