@@ -75,8 +75,9 @@ export default async function StudioShowcase() {
   // a part is found by its title, else by "(Part N)" in a Claude Code video's title (titles get tweaked on upload)
   const byPart = new Map<number, (typeof videos)[number]>();
   for (const v of videos) {
-    const m = /\(part (\d+)\)/i.exec(v.title);
-    if (m && /claude/i.test(v.title) && !byPart.has(Number(m[1]))) byPart.set(Number(m[1]), v);
+    const m = /\(part (\d+)\)|^part (\d+)\b/i.exec(v.title);
+    const n = Number(m?.[1] || m?.[2]);
+    if (m && /claude/i.test(v.title) && !byPart.has(n)) byPart.set(n, v);
   }
   const courses = COURSES.map((c) => ({ ...c, parts: c.parts.map((p, i) => ({ ...p, video: byKey.get(key(p.title)) ?? byPart.get(i + 1) })) }));
 
