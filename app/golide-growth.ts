@@ -133,14 +133,14 @@ export async function getBusiness(days = 30) {
   const [visitors, leadsByDay, clicksByDay, clicksByTool, leadsBySource, leads, outbox, sales, affiliates, clickPages] = await Promise.all([
     all<{ day: string; u: number }>(`SELECT ${DAY} AS day, COUNT(DISTINCT visitor) AS u FROM golide_events WHERE kind = 'view' AND created_at >= ?1 GROUP BY day`, since),
     all<{ day: string; n: number }>(`SELECT ${DAY} AS day, COUNT(*) AS n FROM golide_leads WHERE created_at >= ?1 GROUP BY day`, since),
-    all<{ day: string; n: number }>(`SELECT ${DAY} AS day, COUNT(*) AS n FROM golide_events WHERE kind = 'outbound' AND created_at >= ?1 GROUP BY day`, since),
-    all<{ tool: string; n: number; u: number }>(`SELECT block_id AS tool, COUNT(*) AS n, COUNT(DISTINCT visitor) AS u FROM golide_events WHERE kind = 'outbound' AND created_at >= ?1 GROUP BY block_id ORDER BY n DESC LIMIT 40`, since),
+    all<{ day: string; n: number }>(`SELECT ${DAY} AS day, COUNT(*) AS n FROM golide_events WHERE kind = 'outbound' AND created_at >= ?1 AND visitor IN (SELECT visitor FROM golide_events WHERE kind = 'view' AND created_at >= ?1) GROUP BY day`, since),
+    all<{ tool: string; n: number; u: number }>(`SELECT block_id AS tool, COUNT(*) AS n, COUNT(DISTINCT visitor) AS u FROM golide_events WHERE kind = 'outbound' AND created_at >= ?1 AND visitor IN (SELECT visitor FROM golide_events WHERE kind = 'view' AND created_at >= ?1) GROUP BY block_id ORDER BY n DESC LIMIT 40`, since),
     all<{ source: string; n: number }>(`SELECT first_source AS source, COUNT(*) AS n FROM golide_leads WHERE created_at >= ?1 GROUP BY first_source ORDER BY n DESC LIMIT 25`, since),
     all<LeadRow>("SELECT * FROM golide_leads ORDER BY updated_at DESC LIMIT 300"),
     all<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM golide_outbox GROUP BY status"),
     all<{ lane: string; n: number; cents: number }>("SELECT lane, COUNT(*) AS n, SUM(amount_cents) AS cents FROM golide_sales WHERE created_at >= ?1 GROUP BY lane", since),
     all<{ tool_id: string; network: string; status: string; commission: string }>("SELECT tool_id, network, status, commission FROM golide_affiliates ORDER BY status, tool_id"),
-    all<{ path: string; n: number }>(`SELECT path, COUNT(*) AS n FROM golide_events WHERE kind = 'outbound' AND created_at >= ?1 GROUP BY path ORDER BY n DESC LIMIT 15`, since),
+    all<{ path: string; n: number }>(`SELECT path, COUNT(*) AS n FROM golide_events WHERE kind = 'outbound' AND created_at >= ?1 AND visitor IN (SELECT visitor FROM golide_events WHERE kind = 'view' AND created_at >= ?1) GROUP BY path ORDER BY n DESC LIMIT 15`, since),
   ]);
   const safe = <T>(sql: string) => env.DB.prepare(sql).all<T>().then((r) => r.results || [], () => [] as T[]);
   const [orders, requests] = await Promise.all([

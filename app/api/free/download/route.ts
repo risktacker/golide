@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const user = await getGolideUser();
   if (!user) {
     const back = `/account?download=${encodeURIComponent(block || "kit")}${source ? `&from=${encodeURIComponent(source)}` : ""}`;
-    return Response.redirect(new URL(loginPath(back), request.url), 302);
+    return Response.redirect(new URL(`${loginPath(back)}&new=1`, request.url), 302);
   }
 
   // ASSETS.fetch reads the static file directly; the worker's gate on KIT_PATH (run_worker_first) is not re-entered.

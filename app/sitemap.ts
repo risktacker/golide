@@ -3,6 +3,8 @@ import { loadBlocks } from "./free/blocks";
 import { PAIRS, TOOLS, WORKFLOWS, pairSlug } from "./ai/data";
 import { HUBS } from "./best/hubs";
 import { listArticles } from "./guides/articles";
+import { listPublishedProducts } from "./ventures/market-systems/market-data";
+import { marketplaceProductUrl } from "./ventures/market-systems/market-links";
 
 // Only final, canonical, indexable URLs belong here. Never list a URL that
 // redirects (worker/index.ts sends /content-engine to studio.golidee.com and
@@ -14,6 +16,7 @@ const hubRoutes = [
   "/",
   "/services",
   "/pricing",
+  "/digital-products",
   "/about",
   "/list-your-tool",
   "/studio-work",
@@ -27,12 +30,13 @@ const hubRoutes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [blocks, articles] = await Promise.all([loadBlocks(), listArticles().catch(() => [])]);
+  const [blocks, articles, products] = await Promise.all([loadBlocks(), listArticles().catch(() => []), listPublishedProducts()]);
 
   return [
     ...hubRoutes.map((route) => ({ url: `${base}${route}` })),
     { url: `${base}/guides` },
     ...articles.map((a) => ({ url: `${base}/guides/${a.slug}`, lastModified: new Date(a.updated_at) })),
+    ...products.map((p) => ({ url: marketplaceProductUrl(p.slug) })),
     ...HUBS.map((h) => ({ url: `${base}/best/${h.slug}` })),
     ...WORKFLOWS.map((w) => ({ url: `${base}/workflows/${w.slug}` })),
     ...TOOLS.map((t) => ({ url: `${base}/ai-tools/${t.id}` })),

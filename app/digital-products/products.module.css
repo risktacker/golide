@@ -1,0 +1,44 @@
+/* Digital products (owner 2026-12-17): the books' own page. Simple: the real cover, floating, and its buy buttons. */
+.page{--ink:#ecedef; --soft:#9a9ea8; --line:rgba(255,255,255,.1); --gold:#e9c46a; --gold-ink:#17130a; --glow:rgba(233,196,106,.16); --shade:rgba(0,0,0,.55); min-height:70vh}
+:global([data-theme="light"]) .page{--ink:#101113; --soft:#5b5f69; --line:rgba(16,17,19,.12); --gold:#9d781f; --gold-ink:#fff; --glow:rgba(157,120,31,.13); --shade:rgba(16,17,19,.22)}
+.head{padding-block:56px 8px}
+.head h1{margin:0; font-size:clamp(34px,4.6vw,58px); line-height:1.06; letter-spacing:-.03em; font-weight:650; color:var(--ink)}
+.head p{margin:14px 0 0; color:var(--soft); font-size:18px}
+.item{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:clamp(28px,6vw,88px); align-items:center; padding-block:clamp(44px,6vw,84px); border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.item:nth-of-type(odd) .stage{order:2}
+.stage{position:relative; display:grid; place-items:center; grid-template-rows:100%; height:clamp(300px,36vw,460px); perspective:1100px; text-decoration:none}
+.stage::before{content:""; position:absolute; inset:4% 8%; background:radial-gradient(closest-side,var(--glow),transparent)}
+.stage::after{content:""; position:absolute; bottom:0; width:46%; height:22px; border-radius:50%; background:radial-gradient(closest-side,var(--shade),transparent); animation:shadow 6s ease-in-out infinite}
+.cover{position:relative; z-index:1; width:84%; height:calc(100% - 26px); min-height:0; object-fit:contain; animation:float 6s ease-in-out infinite; will-change:transform}
+.item:nth-of-type(even) .cover{animation-delay:-3s}
+.item:nth-of-type(even) .stage::after{animation-delay:-3s}
+@keyframes float{0%,100%{transform:translateY(4px) rotateY(-9deg)} 50%{transform:translateY(-12px) rotateY(9deg)}}
+@keyframes shadow{0%,100%{transform:scaleX(1); opacity:1} 50%{transform:scaleX(.8); opacity:.6}}
+/* Each product rises in as it is scrolled to, where the browser can do it. */
+@supports (animation-timeline:view()){
+  .copy{animation:rise linear both; animation-timeline:view(); animation-range:entry 0% cover 28%}
+  @keyframes rise{from{opacity:0; transform:translateY(46px)} to{opacity:1; transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.cover,.copy,.stage::after{animation:none}}
+.kind{margin:0 0 10px; color:var(--gold); font-size:14px; font-weight:600}
+.copy h1,.copy h2{margin:0; font-size:clamp(28px,3.2vw,44px); line-height:1.1; letter-spacing:-.025em; font-weight:600; color:var(--ink)}
+.copy h2 a{color:inherit; text-decoration:none}
+.copy h2 a:hover{text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:2px}
+.copy > p:not(.kind){margin:16px 0 0; color:var(--soft); font-size:17px; line-height:1.6; max-width:54ch}
+.buy{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:26px}
+.price{margin-right:6px; color:var(--ink); font-size:26px; font-weight:600}
+.primary,.second{display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 20px; border-radius:12px; font-size:16px; font-weight:600; text-decoration:none}
+.primary{background:var(--gold); color:var(--gold-ink)!important}
+.primary:hover{filter:brightness(1.07)}
+.second{border:1.5px solid var(--gold); color:var(--gold)!important}
+.second:hover{background:var(--glow)}
+.primary:focus-visible,.second:focus-visible,.stage:focus-visible{outline:2px solid var(--gold); outline-offset:4px}
+.back{display:inline-block; margin-top:36px; color:var(--soft); font-size:15px}
+@media (max-width:820px){
+  .head{padding-block:34px 0}
+  .item{grid-template-columns:minmax(0,1fr); gap:22px; padding-block:36px 44px}
+  .item:nth-of-type(odd) .stage{order:0}
+  .stage{height:290px}
+  .buy .primary,.buy .second{flex:1 1 100%; justify-content:center}
+}

@@ -16,7 +16,7 @@ export default async function Upsell({ source, next, title }: Props) {
     <div className={styles.copy}><h2>{title || "Create your free GOLIDE account"}</h2>
       <p>Free: the 3D kit download, saved tools and every workflow step. Pro adds every prompt, the 12 printable workflow packs and the video pack.</p></div>
     <div className={styles.form}>
-      <Link className={styles.cta} href={loginPath(back)}><UserPlus size={17} aria-hidden="true" /> Create free account</Link>
+      <Link className={styles.cta} href={`${loginPath(back)}&new=1`}><UserPlus size={17} aria-hidden="true" /> Create free account</Link>
       <Link className={styles.ctaGhost} href="/pricing">See Free, Pro and Premium</Link>
     </div>
   </section>;

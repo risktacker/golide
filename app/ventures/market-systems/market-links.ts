@@ -1,8 +1,8 @@
-export const MARKETPLACE_ORIGIN = "https://marketplace.golidee.com";
-export const JOB_SEARCH_PRODUCT_SLUG = "job-search-conversion-system-62224";
+// Products live at golidee.com/digital-products/<slug> (owner 2026-12-17); the old marketplace links redirect there.
+export const MARKETPLACE_ORIGIN = "https://golidee.com";
 
 export function marketplaceProductPath(slug: string): string {
-  return slug === JOB_SEARCH_PRODUCT_SLUG ? "/jobsearch" : `/${slug}`;
+  return `/digital-products/${slug}`;
 }
 
 export function marketplaceProductUrl(slug: string): string {

@@ -5,7 +5,7 @@ import styles from "./login.module.css";
 import GolideLoader from "../golide-loader";
 import { BrandLockup } from "../brand-mark";
 
-type Props = { returnTo: string; alreadySignedIn: boolean };
+type Props = { returnTo: string; alreadySignedIn: boolean; startNew?: boolean };
 type Mode = "signin" | "signup" | "forgot";
 
 const HEADINGS: Record<Mode, string> = {
@@ -14,8 +14,8 @@ const HEADINGS: Record<Mode, string> = {
   forgot: "Reset your password.",
 };
 
-export default function LoginClient({ returnTo, alreadySignedIn }: Props) {
-  const [mode, setMode] = useState<Mode>("signin");
+export default function LoginClient({ returnTo, alreadySignedIn, startNew = false }: Props) {
+  const [mode, setMode] = useState<Mode>(startNew ? "signup" : "signin");
   const [message, setMessage] = useState(alreadySignedIn ? "You are already signed in." : "");
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -67,7 +67,7 @@ export default function LoginClient({ returnTo, alreadySignedIn }: Props) {
         ? "Enter the email you use for GOLIDE and we will send you a link to set a new password."
         : forDownload
           ? "The 3D blocks are free. Sign in or create a free account and your download starts straight away."
-          : "Sign in once, then keep your toolkit progress and account state when you return."}</p>
+          : mode === "signup" ? "Free. Get the 3D kit, saved tools and every workflow step." : "Sign in to open your kit, saved tools and packs."}</p>
 
       {alreadySignedIn ? <a className={styles.continueButton} href={returnTo}>Continue to GOLIDE</a> : <>
         {mode !== "forgot" && <>
@@ -85,7 +85,7 @@ export default function LoginClient({ returnTo, alreadySignedIn }: Props) {
           : <button className={styles.switch} type="button" onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}>{mode === "signin" ? "New to GOLIDE? Create an account" : "Already have an account? Sign in"}</button>}
       </>}
       {message && <p className={styles.message}>{message}</p>}
-      <p className={styles.fine}>Your sign-in is handled by the GOLIDE Supabase authentication project. You return to the page you came from after login.</p>
+      <p className={styles.fine}>Free account, no card. You go straight back to the page you came from.</p>
     </section>
   </main>;
 }

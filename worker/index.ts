@@ -69,7 +69,12 @@ const worker = {
       if (p === "/jobsearch/jobsearch-toolkit") return Response.redirect("https://golidee.com/marketplace/jobsearch/jobsearch-toolkit/", 301);
       if (p.startsWith("/free")) return Response.redirect(`https://golidee.com${url.pathname}${url.search}`, 301);
       if (url.pathname.startsWith("/api/")) { /* APIs still answer on the old host */ }
-      else return Response.redirect("https://golidee.com/", 301);
+      else {
+        // Each old product address goes to its own page (owner 2026-12-17: books keep a home at /digital-products).
+        const old = p.replace(legacyMarketPath, "").split("/")[1] || "";
+        const slug = old === "jobsearch" ? jobSearchSlug : /-\d{4,}$/.test(old) ? old : "";
+        return Response.redirect(`https://golidee.com/digital-products${slug ? `/${slug}` : ""}`, 301);
+      }
     }
 
     // Migration safety: any stale GOLIDE link that still points at the old
@@ -115,8 +120,7 @@ const worker = {
     if (!marketplaceHost && url.pathname.startsWith(legacyMarketPath) && !url.pathname.startsWith(`${legacyMarketPath}/manage`)) {
       const suffix = url.pathname.slice(legacyMarketPath.length).replace(/^\/+|\/+$/g, "");
       // Redirect straight to the canonical URL (no trailing slash) so crawlers get one hop, not a chain.
-      void suffix; void jobSearchSlug;
-      return Response.redirect("https://golidee.com/", 308);
+      return Response.redirect(`https://golidee.com/digital-products${/^[a-z0-9-]+$/.test(suffix) ? `/${suffix}` : ""}`, 308);
     }
 
     if (marketplaceHost) {
