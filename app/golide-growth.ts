@@ -117,6 +117,16 @@ export async function affiliateUrl(toolId: string): Promise<string | null> {
   return row?.url || null;
 }
 
+// Tools GOLIDE has an approved affiliate link for (owner 2026-12-22: "put those we are in on top"). Listed first, with a
+// "Partner" label, wherever tools are listed; a newly approved tool moves up by itself. No table, no partners.
+export async function partnerIds(): Promise<string[]> {
+  try {
+    await ensureTables();
+    const { results } = await env.DB.prepare("SELECT tool_id FROM golide_affiliates WHERE status = 'live' AND url <> '' ORDER BY tool_id").all<{ tool_id: string }>();
+    return (results || []).map((r) => r.tool_id);
+  } catch { return []; }
+}
+
 export async function bumpLeadForClick(leadId: number, toolId: string) {
   if (!leadId) return;
   await ensureTables();

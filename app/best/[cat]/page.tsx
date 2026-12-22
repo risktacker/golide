@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
-import { PAIRS, TOOLS, WORKFLOWS, pairSlug, toolLink } from "../../ai/data";
+import { PAIRS, TOOLS, WORKFLOWS, pairSlug, partnersFirst, toolLink } from "../../ai/data";
+import { partnerIds } from "../../golide-growth";
 import { PROFILES, PRICES_CHECKED, startingPrice } from "../../ai/profiles";
 import LeadCapture from "../../upsell";
 import { HUBS, hubBySlug, inHub } from "../hubs";
@@ -25,7 +26,8 @@ export default async function Hub({ params }: { params: Promise<{ cat: string }>
   const { cat } = await params;
   const h = hubBySlug(cat);
   if (!h) notFound();
-  const tools = TOOLS.filter((t) => inHub(t.category, h));
+  const partners = await partnerIds();
+  const tools = partnersFirst(TOOLS.filter((t) => inHub(t.category, h)), partners);
   const ids = new Set(tools.map((t) => t.id));
   const pairs = PAIRS.filter((p) => ids.has(p[0]) || ids.has(p[1]));
   const flows = WORKFLOWS.filter((w) => w.steps.some((s) => ids.has(s.tool)));
@@ -37,7 +39,7 @@ export default async function Hub({ params }: { params: Promise<{ cat: string }>
       <p style={{ opacity: .8 }}>The {tools.length} AI tools we would actually use for {h.job}. Prices come from each official pricing page, checked {PRICES_CHECKED}. Every pick lists the limits, not just the features.</p>
       <ol style={{ display: "grid", gap: 22, paddingLeft: 20 }}>
         {tools.map((t) => { const p = PROFILES[t.id]; const from = startingPrice(p); return <li key={t.id}>
-          <h2 style={{ margin: "0 0 4px" }}><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h2>
+          <h2 style={{ margin: "0 0 4px" }}><Link href={`/ai-tools/${t.id}`}>{t.name}</Link>{partners.includes(t.id) && <span className={`${styles.pill} ${styles.gold}`} style={{ marginLeft: 10, verticalAlign: "middle" }}>Partner</span>}</h2>
           <p style={{ margin: "0 0 6px", opacity: .8 }}>{p?.tagline || t.does}{from ? ` · ${p?.pricing.model}, from ${from}` : ""}</p>
           {p && <p style={{ margin: "0 0 6px" }}><b>Best for:</b> {p.pros.slice(0, 2).join("; ")}. <b>Watch out:</b> {p.cons[0]}</p>}
           <a className={styles.btn} href={toolLink(t, `best/${h.slug}`)} target="_blank" rel="sponsored nofollow noopener">Try {t.name}</a>
@@ -46,7 +48,7 @@ export default async function Hub({ params }: { params: Promise<{ cat: string }>
       {pairs.length > 0 && <><h2>Head to head</h2><ul>{pairs.map((p) => <li key={pairSlug(p)}><Link href={`/compare/${pairSlug(p)}`}>{p.map((id) => TOOLS.find((t) => t.id === id)?.name).join(" vs ")}</Link></li>)}</ul></>}
       {flows.length > 0 && <><h2>Workflows that use these tools</h2><ul>{flows.map((w) => <li key={w.slug}><Link href={`/workflows/${w.slug}`}>{w.title}</Link></li>)}</ul></>}
       <LeadCapture source={`best/${h.slug}`} />
-      <p style={{ opacity: .6, fontSize: ".9rem" }}>Some links are affiliate links. <Link href="/affiliate-disclosure">How we earn money</Link>.</p>
+      <p style={{ opacity: .6, fontSize: ".9rem" }}>Some links are affiliate links, and tools marked Partner are listed first. <Link href="/affiliate-disclosure">How we earn money</Link>.</p>
     </article>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     <Footer /></main>;

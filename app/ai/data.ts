@@ -209,6 +209,9 @@ export const WORKFLOWS: Workflow[] = [
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id);
 // Every outbound tool link goes through /go/<id>: the click is logged and the affiliate link (if approved) is used.
 export const toolLink = (t: Tool, src = "") => `/go/${t.id}${src ? `?src=${encodeURIComponent(src)}` : ""}`;
+// Partners first, everything else in the order it already had.
+export const partnersFirst = <T extends { id: string }>(list: T[], partners: string[]) =>
+  [...list.filter((t) => partners.includes(t.id)), ...list.filter((t) => !partners.includes(t.id))];
 export const minutes = (m: number) => (m >= 60 ? `${Math.round(m / 6) / 10} h` : `${m} min`);
 
 // Comparisons people search for, each with its own page.

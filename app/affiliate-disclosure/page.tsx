@@ -15,7 +15,7 @@ export default function AffiliateDisclosure() {
       <ul>
         <li>Prices on our pages come from each tool&apos;s official pricing page, with the date we checked them.</li>
         <li>Pros, cons and limitations stay on every page, whether or not a tool pays us.</li>
-        <li>Tools without an affiliate programme are listed and compared exactly the same way.</li>
+        <li>Tools that pay us are marked Partner and listed first. Being a partner does not change what we write about a tool, and every other tool stays in the directory with the same full page.</li>
         <li>Paid or featured listings are always labelled as such.</li>
       </ul>
       <h2>Links</h2>

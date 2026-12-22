@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowUpRight, BadgeDollarSign, Blocks, CheckCircle2, CircleHelp, Compass, Layers, ListChecks,
   Rocket, Sparkles, Target, ThumbsUp, Users, Workflow as Flow } from "lucide-react";
 import { Footer, Header } from "../../shared";
-import { TOOLS, WORKFLOWS, toolById, toolLink } from "../../ai/data";
+import { TOOLS, WORKFLOWS, partnersFirst, toolById, toolLink } from "../../ai/data";
+import { partnerIds } from "../../golide-growth";
 import { PRICES_CHECKED, PROFILES, startingPrice } from "../../ai/profiles";
 import ToolLogo from "../../ai/logo";
 import { CompareButton, CompareTray, SaveButton, ShareButton } from "../../ai/library";
@@ -33,7 +34,8 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
   const p = t ? PROFILES[t.id] : undefined;
   if (!t || !p) notFound();
   const flows = WORKFLOWS.filter((w) => w.steps.some((s) => s.tool === t.id));
-  const alts = TOOLS.filter((x) => x.category === t.category && x.id !== t.id);
+  const live = await partnerIds();      // approved affiliate tools: first among the alternatives, labelled
+  const alts = partnersFirst(TOOLS.filter((x) => x.category === t.category && x.id !== t.id), live);
   const partners = [...new Set(flows.flatMap((w) => w.steps.map((s) => s.tool)))].filter((x) => x !== t.id).map(toolById).filter((x) => x !== undefined).slice(0, 6);
   const from = startingPrice(p);
   const plans = p.pricing.plans;
@@ -79,6 +81,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
                 <h1>{t.name}</h1>
                 <p className={styles.tagline}>{p.tagline}</p>
                 <div className={styles.pills}>
+                  {live.includes(t.id) && <Link href="/affiliate-disclosure" className={`${styles.pill} ${styles.gold}`}>Partner</Link>}
                   <span className={styles.pill}>{t.category}</span>
                   <span className={styles.pill}>{p.pricing.model}</span>
                   {flows.length > 0 && <span className={`${styles.pill} ${styles.blue}`}><Flow size={12} aria-hidden="true" />In {flows.length} workflow{flows.length > 1 ? "s" : ""}</span>}
@@ -194,7 +197,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </div>
           {alts.length > 0 && <div className={styles.sideCard}>
             <h3>Alternatives</h3>
-            {alts.slice(0, 5).map((a) => <Link key={a.id} className={styles.alt} href={`/ai-tools/${a.id}`}><ToolLogo tool={a} /><span>{a.name}<small>{startingPrice(PROFILES[a.id]) === "$0" ? "Free" : `from ${startingPrice(PROFILES[a.id])}`}</small></span></Link>)}
+            {alts.slice(0, 5).map((a) => <Link key={a.id} className={styles.alt} href={`/ai-tools/${a.id}`}><ToolLogo tool={a} /><span>{a.name}<small>{live.includes(a.id) ? "Partner · " : ""}{startingPrice(PROFILES[a.id]) === "$0" ? "Free" : `from ${startingPrice(PROFILES[a.id])}`}</small></span></Link>)}
             <Link className={styles.ghost} href={`/compare?t=${[t.id, ...alts.slice(0, 2).map((a) => a.id)].join(",")}`}>Compare {t.name} with these</Link>
           </div>}
         </aside>

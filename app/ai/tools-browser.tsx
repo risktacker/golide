@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, Flame, Gift, Search, SortAsc, Workflow as Flow } from "lucide-react";
-import { CATEGORIES, TOOLS, WORKFLOWS, toolLink, type Category } from "./data";
+import { CATEGORIES, TOOLS, WORKFLOWS, partnersFirst, toolLink, type Category } from "./data";
 import { PROFILES, startingPrice } from "./profiles";
 import ToolLogo from "./logo";
 import { CompareButton, CompareTray, SaveButton, useList } from "./library";
@@ -17,7 +17,7 @@ const SORTS: { key: Sort; label: string; icon: typeof Flame }[] = [
   { key: "az", label: "A to Z", icon: SortAsc }, { key: "saved", label: "Saved", icon: Bookmark }];
 const usedIn = (id: string) => WORKFLOWS.filter((w) => w.steps.some((s) => s.tool === id)).length;
 
-export default function ToolsBrowser() {
+export default function ToolsBrowser({ partners = [] }: { partners?: string[] }) {
   const [cat, setCat] = useState<Category | "All">("All");
   const [sort, setSort] = useState<Sort>("workflows");
   const [q, setQ] = useState("");
@@ -32,8 +32,11 @@ export default function ToolsBrowser() {
     const list = TOOLS.filter((t) => (cat === "All" || t.category === cat)
       && (sort !== "free" || t.free) && (sort !== "saved" || saved.includes(t.id))
       && (!q || `${t.name} ${t.does} ${t.bestFor} ${t.category} ${PROFILES[t.id]?.tagline || ""}`.toLowerCase().includes(q.toLowerCase())));
-    return sort === "az" ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : [...list].sort((a, b) => usedIn(b.id) - usedIn(a.id));
-  }, [cat, sort, q, saved]);
+    // partners lead "Most used" and "Free plan" (labelled); A to Z and Saved keep their plain order
+    if (sort === "az") return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    const used = [...list].sort((a, b) => usedIn(b.id) - usedIn(a.id));
+    return sort === "saved" ? used : partnersFirst(used, partners);
+  }, [cat, sort, q, saved, partners]);
   return <>
     <div className={styles.bar}>
       <label className={styles.search}><Search size={18} aria-hidden="true" />
@@ -61,6 +64,7 @@ export default function ToolsBrowser() {
             <div>
               <h2><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h2>
               <div className={styles.pills}>
+                {partners.includes(t.id) && <span className={`${styles.pill} ${styles.gold}`}>Partner</span>}
                 <span className={styles.pill}>{p?.pricing.model || (t.free ? "Freemium" : "Paid")}</span>
                 {from && from !== "$0" && <span className={`${styles.pill} ${styles.gold}`}>{/^\$|€/.test(from) ? `from ${from}` : from}</span>}
               </div>
