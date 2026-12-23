@@ -98,6 +98,7 @@ export async function recordLead(input: LeadInput): Promise<{ id: number; isNew:
   const row = await env.DB.prepare(`INSERT INTO golide_leads (email, name, role, need, first_source, last_source, tool, offer, utm, country, score, created_at, updated_at)
       VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11) RETURNING id`)
     .bind(email, v.name, v.role, v.need, v.source, v.tool, v.offer, v.utm, v.country, v.need ? 20 : 10, now).first<{ id: number }>();
+  if (v.offer === "goclip") return { id: row!.id, isNew: true };   // the GoClip waiting list asked for one email, not the 7 about the packs
   const day = 86400000;
   await env.DB.batch(NURTURE.map((template, i) => env.DB.prepare(
     "INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")

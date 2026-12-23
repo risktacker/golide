@@ -25,7 +25,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
   return <main className={`neo-site ${r.page}`}><Header />
     <section className={r.buy}>
       <div>
-        <Link className={r.back} href="/pricing">← All plans</Link>
+        <Link className={r.back} href={o.lane === "goclip" ? "/goclip#plans" : "/pricing"}>← All plans</Link>
         <h1 className={r.product}>{o.name}</h1>
         <p className={r.price}>{amount}{o.interval === "month" && <small> / month</small>}</p>
         <ul className={r.gets}>{o.includes.map((i) => <li key={i}>{i}</li>)}</ul>

@@ -4,7 +4,7 @@
 //   entitlement: what the buyer unlocks on golidee.com (checked with hasEntitlement in golide-pay.ts)
 //   interval: "once" = one payment; "month" = renews every 30 days until cancelled
 export type Offer = {
-  id: string; name: string; lane: "product" | "membership" | "listing" | "service";
+  id: string; name: string; lane: "product" | "membership" | "listing" | "service" | "goclip";
   priceUsd: number; interval: "once" | "month"; entitlement: string; summary: string; includes: string[];
   // Days of access for a one-time purchase; omit for lifetime.
   accessDays?: number;
@@ -35,6 +35,20 @@ export const OFFERS: Offer[] = [
   { id: "custom-build", name: "Custom build deposit", lane: "service", priceUsd: 250, interval: "once", entitlement: "service",
     summary: "Deposit for a website, web app, dashboard or AI agent. Scope and final price agreed before work starts.",
     includes: ["Scoping call and written plan", "Deposit counts towards the final price", "Refunded if we cannot agree a scope"] },
+  // GoClip (owner 2026-12-23). What each plan gives is counted in Studio (golide-content-engine worker/goclip-saas.js PLANS
+  // and PACKS): keep the ids, prices, minutes and edits equal there. Sold only while GoClip is open (golide-goclip.ts).
+  { id: "goclip-starter", name: "GoClip Starter", lane: "goclip", priceUsd: 15, interval: "month", entitlement: "goclip-starter",
+    summary: "150 minutes of video and 5 pro edits a month.",
+    includes: ["150 minutes of long video a month", "5 clips edited like a pro, 2 changes each", "No GoClip tag on your clips", "Unused credits stay one more month"] },
+  { id: "goclip-pro", name: "GoClip Pro", lane: "goclip", priceUsd: 29, interval: "month", entitlement: "goclip-pro",
+    summary: "300 minutes of video and 12 pro edits a month.",
+    includes: ["300 minutes of long video a month", "12 clips edited like a pro, 2 changes each", "3 videos at the same time", "Unused credits stay one more month"] },
+  { id: "goclip-studio", name: "GoClip Studio", lane: "goclip", priceUsd: 79, interval: "month", entitlement: "goclip-studio",
+    summary: "900 minutes of video and 35 pro edits a month.",
+    includes: ["900 minutes of long video a month", "35 clips edited like a pro, 2 changes each", "5 videos at the same time", "Unused credits stay one more month"] },
+  { id: "goclip-edits-5", name: "GoClip: 5 more edits", lane: "goclip", priceUsd: 12, interval: "once", entitlement: "goclip-edits",
+    summary: "5 extra pro edits that never expire.",
+    includes: ["5 clips edited like a pro, 2 changes each", "They never expire", "Work with any plan"] },
 ];
 
 export const offerById = (id: string) => OFFERS.find((o) => o.id === id);

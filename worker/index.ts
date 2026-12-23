@@ -9,6 +9,7 @@ import { weeklyReport } from "./report";
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
+  STUDIO?: Fetcher;
   EMAIL?: { send(message: unknown): Promise<unknown> };
   IMAGES: {
     input(stream: ReadableStream): {
@@ -186,6 +187,13 @@ const worker = {
           return result.response();
         },
       }, allowedWidths);
+    }
+
+    // GoClip (owner 2026-12-23): the app lives at golidee.com/goclip/app and is answered by the Studio Worker, which checks
+    // the same golidee.com sign-in again. /goclip itself (the sales page) and /goclip/terms are pages of this site.
+    if (!marketplaceHost && env.STUDIO && (url.pathname === "/goclip/app" || url.pathname === "/goclip/app/" || url.pathname.startsWith("/goclip/api/"))) {
+      const target = new URL(`https://studio.golidee.com${url.pathname.startsWith("/goclip/api/") ? `/saas${url.pathname.slice("/goclip".length)}` : "/saas/goclip"}${url.search}`);
+      return env.STUDIO.fetch(new Request(target, request), { redirect: "manual" });
     }
 
     return handler.fetch(request, env, ctx);

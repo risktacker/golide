@@ -1,0 +1,16 @@
+.hero { max-width: 760px; padding-block: 56px 28px; }
+.word { font-size: 1.05rem; font-weight: 700; margin: 0 0 14px; }
+.word span { color: #c8952a; }
+.hero h1 { margin: 0 0 14px; }
+.hero p { font-size: 1.12rem; line-height: 1.5; opacity: .85; margin: 0 0 22px; max-width: 600px; }
+.go { display: inline-flex; padding: 13px 20px; border-radius: 10px; background: #f5c84b; color: #111; font-weight: 700; text-decoration: none; }
+.soon { max-width: 520px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 0; margin: 20px 0 56px; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; border-top: 2px solid #f5c84b; padding-top: 14px; }
+.steps b { display: block; margin-bottom: 4px; }
+.steps b::before { content: counter(s) ". "; }
+.steps span { opacity: .8; line-height: 1.5; }
+.plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+.plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: .95rem; opacity: .85; }
+@media (max-width: 980px) { .plans { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 720px) { .steps, .plans { grid-template-columns: 1fr; } .hero { padding-block: 32px 20px; } }

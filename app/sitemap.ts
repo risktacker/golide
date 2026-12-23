@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { loadBlocks } from "./free/blocks";
 import { PAIRS, TOOLS, WORKFLOWS, pairSlug } from "./ai/data";
+import { goclipMode } from "./golide-goclip";
 import { HUBS } from "./best/hubs";
 import { listArticles } from "./guides/articles";
 import { listPublishedProducts } from "./ventures/market-systems/market-data";
@@ -30,11 +31,12 @@ const hubRoutes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [blocks, articles, products] = await Promise.all([loadBlocks(), listArticles().catch(() => []), listPublishedProducts()]);
+  const [blocks, articles, products, goclip] = await Promise.all([loadBlocks(), listArticles().catch(() => []), listPublishedProducts(), goclipMode()]);
 
   return [
     ...hubRoutes.map((route) => ({ url: `${base}${route}` })),
     { url: `${base}/guides` },
+    ...(goclip.mode === "open" ? [{ url: `${base}/goclip` }] : []),
     ...articles.map((a) => ({ url: `${base}/guides/${a.slug}`, lastModified: new Date(a.updated_at) })),
     ...products.map((p) => ({ url: marketplaceProductUrl(p.slug) })),
     ...HUBS.map((h) => ({ url: `${base}/best/${h.slug}` })),

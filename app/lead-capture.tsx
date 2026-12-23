@@ -5,7 +5,7 @@ import styles from "./lead-capture.module.css";
 
 // The one email form used across the site (operating plan, step 3). One offer everywhere: all 12 AI workflow packs,
 // free. On success the browser holds the lead cookie and is sent to `next` (the packs, or the 3D kit download).
-type Props = { source: string; tool?: string; offer?: "packs" | "kit"; title?: string; text?: string; next?: string; compact?: boolean };
+type Props = { source: string; tool?: string; offer?: "packs" | "kit" | "goclip"; title?: string; text?: string; next?: string; compact?: boolean };
 
 export default function LeadCapture({ source, tool = "", offer = "packs", title, text, next, compact = false }: Props) {
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
@@ -42,7 +42,7 @@ export default function LeadCapture({ source, tool = "", offer = "packs", title,
           <option>Student</option><option>Freelancer</option><option>Operations</option><option>Other</option>
         </select>}
         <input name="website" type="text" tabIndex={-1} autoComplete="off" className={styles.trap} aria-hidden="true" />
-        <button type="submit" disabled={state === "busy"}>{state === "busy" ? "Sending…" : offer === "kit" ? "Download free" : "Get the packs"}</button>
+        <button type="submit" disabled={state === "busy"}>{state === "busy" ? "Sending…" : offer === "goclip" ? "Tell me first" : offer === "kit" ? "Download free" : "Get the packs"}</button>
         {state === "error" && <p className={styles.err} role="alert">{error}</p>}
         <p className={styles.fine}>Free. Unsubscribe any time. We never sell your email.</p>
       </form>}
