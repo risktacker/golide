@@ -36,19 +36,19 @@ export const OFFERS: Offer[] = [
     summary: "Deposit for a website, web app, dashboard or AI agent. Scope and final price agreed before work starts.",
     includes: ["Scoping call and written plan", "Deposit counts towards the final price", "Refunded if we cannot agree a scope"] },
   // GoClip (owner 2026-12-23). What each plan gives is counted in Studio (golide-content-engine worker/goclip-saas.js PLANS
-  // and PACKS): keep the ids, prices, minutes and edits equal there. Sold only while GoClip is open (golide-goclip.ts).
+  // and PACKS): keep the ids, prices and minutes equal there. Sold only while GoClip is open (golide-goclip.ts).
   { id: "goclip-starter", name: "GoClip Starter", lane: "goclip", priceUsd: 15, interval: "month", entitlement: "goclip-starter",
-    summary: "150 minutes of video and 5 pro edits a month.",
-    includes: ["150 minutes of long video a month", "5 clips edited like a pro, 2 changes each", "No GoClip tag on your clips", "Unused credits stay one more month"] },
+    summary: "150 minutes of video a month, every clip edited.",
+    includes: ["150 minutes of long video a month", "As many clips as the video holds, every one edited", "No GoClip tag on your clips", "2 videos at the same time", "Unused minutes stay one more month"] },
   { id: "goclip-pro", name: "GoClip Pro", lane: "goclip", priceUsd: 29, interval: "month", entitlement: "goclip-pro",
-    summary: "300 minutes of video and 12 pro edits a month.",
-    includes: ["300 minutes of long video a month", "12 clips edited like a pro, 2 changes each", "3 videos at the same time", "Unused credits stay one more month"] },
+    summary: "300 minutes of video a month, every clip edited.",
+    includes: ["300 minutes of long video a month", "As many clips as the video holds, every one edited", "No GoClip tag on your clips", "3 videos at the same time", "Unused minutes stay one more month"] },
   { id: "goclip-studio", name: "GoClip Studio", lane: "goclip", priceUsd: 79, interval: "month", entitlement: "goclip-studio",
-    summary: "900 minutes of video and 35 pro edits a month.",
-    includes: ["900 minutes of long video a month", "35 clips edited like a pro, 2 changes each", "5 videos at the same time", "Unused credits stay one more month"] },
-  { id: "goclip-edits-5", name: "GoClip: 5 more edits", lane: "goclip", priceUsd: 12, interval: "once", entitlement: "goclip-edits",
-    summary: "5 extra pro edits that never expire.",
-    includes: ["5 clips edited like a pro, 2 changes each", "They never expire", "Work with any plan"] },
+    summary: "900 minutes of video a month, every clip edited.",
+    includes: ["900 minutes of long video a month", "As many clips as the video holds, every one edited", "No GoClip tag on your clips", "5 videos at the same time", "Unused minutes stay one more month"] },
+  { id: "goclip-minutes-100", name: "GoClip: 100 more minutes", lane: "goclip", priceUsd: 10, interval: "once", entitlement: "goclip-minutes",
+    summary: "100 more minutes of video that never expire.",
+    includes: ["100 minutes of long video", "Every clip edited", "They never expire", "Work with any plan"] },
 ];
 
 export const offerById = (id: string) => OFFERS.find((o) => o.id === id);
