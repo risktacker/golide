@@ -36,7 +36,7 @@ export default async function FilmPage({ params }: Props) {
     <Header />
     <section className={`shell ${styles.film}`}>
       <h1 className={styles.title}>{f.product}, in one short film</h1>
-      <video className={styles.video} style={{ aspectRatio: `${f.width || 16} / ${f.height || 9}` }} src={`/films/${name}.mp4`} poster={`/films/${name}.jpg`} controls playsInline preload="metadata" />
+      <video className={styles.video} style={{ aspectRatio: `${f.width || 16} / ${f.height || 9}`, width: `min(100%, calc(78vh * ${(f.width || 16) / (f.height || 9)}))` }} src={`/films/${name}.mp4`} poster={`/films/${name}.jpg`} controls playsInline preload="metadata" />
       <p className={styles.note}>We made this on our own to show what we do. GOLIDE is not affiliated with {site ? <a href={site} target="_blank" rel="noopener">{f.product}</a> : f.product}.</p>
       <div className={styles.ask}>
         <h2>Want one for your product?</h2>
