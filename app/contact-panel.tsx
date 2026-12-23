@@ -6,8 +6,9 @@ import styles from "./contact-panel.module.css";
 
 // 2026-10-24: "Email hello@golidee.com" links did nothing on computers without a mail
 // app. Every such link on the site now opens this panel instead; the plain mailto link
-// stays underneath for visitors without JavaScript. Messages land in the Studio Inbox.
-const ADDRESS = "hello@golidee.com";
+// stays underneath for visitors without JavaScript. Messages land in the Studio Inbox, at the address of the link
+// (2026-12-23: studio@, support@, billing@, partners@, legal@ each have their own job).
+const HELLO = "hello@golidee.com";
 const ENDPOINT = "https://studio.golidee.com/api/public/contact";
 
 type State = "idle" | "sending" | "sent" | "error";
@@ -15,6 +16,7 @@ type State = "idle" | "sending" | "sent" | "error";
 export default function ContactPanel() {
   const [open, setOpen] = useState(false);
   const [topic, setTopic] = useState("Hello GOLIDE");
+  const [address, setAddress] = useState(HELLO);
   const [state, setState] = useState<State>("idle");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -22,9 +24,10 @@ export default function ContactPanel() {
   const firstField = useRef<HTMLInputElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
-  const show = useCallback((subject: string) => {
+  const show = useCallback((subject: string, to: string) => {
     lastFocus.current = document.activeElement as HTMLElement | null;
     setTopic(subject || "Hello GOLIDE");
+    setAddress(to);
     setState("idle");
     setError("");
     openedAt.current = Date.now();
@@ -40,10 +43,11 @@ export default function ContactPanel() {
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
       const link = (event.target as HTMLElement | null)?.closest?.("a[href^='mailto:']") as HTMLAnchorElement | null;
-      if (!link || link.dataset.direct || !link.href.toLowerCase().startsWith("mailto:" + ADDRESS)) return;
+      const to = link && !link.dataset.direct ? /^mailto:([a-z]+@golidee\.com)(\?|$)/i.exec(link.href)?.[1].toLowerCase() : "";
+      if (!link || !to) return;
       event.preventDefault();
       const subject = new URL(link.href.replace(/^mailto:[^?]*/i, "https://x/")).searchParams.get("subject") || "";
-      show(subject);
+      show(subject, to);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -73,7 +77,7 @@ export default function ContactPanel() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           name: form.get("name"), email: form.get("email"), topic: form.get("topic"),
-          message: form.get("message"), website: form.get("website"),
+          message: form.get("message"), website: form.get("website"), to: address,
           elapsed_ms: Date.now() - openedAt.current,
         }),
       });
@@ -87,7 +91,7 @@ export default function ContactPanel() {
   }
 
   async function copy() {
-    try { await navigator.clipboard.writeText(ADDRESS); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch {}
+    try { await navigator.clipboard.writeText(address); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch {}
   }
 
   return <div className={styles.root} data-open={open ? "1" : "0"} aria-hidden={!open}>
@@ -96,7 +100,7 @@ export default function ContactPanel() {
       <header className={styles.head}>
         <div>
           <h2 id="contact-title">Write to GOLIDE</h2>
-          <p>We read every message and reply from {ADDRESS}.</p>
+          <p>We read every message and reply from {address}.</p>
         </div>
         <button type="button" className={styles.close} onClick={close} aria-label="Close"><X size={18}/></button>
       </header>
@@ -121,7 +125,7 @@ export default function ContactPanel() {
 
       <footer className={styles.foot}>
         <span>Prefer your own email?</span>
-        <a href={"mailto:" + ADDRESS} data-direct="1">{ADDRESS}</a>
+        <a href={"mailto:" + address} data-direct="1">{address}</a>
         <button type="button" onClick={copy} className={styles.copy} aria-label="Copy the email address">
           {copied ? <><Check size={14}/> Copied</> : <><Copy size={14}/> Copy</>}
         </button>

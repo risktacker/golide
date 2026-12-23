@@ -20,6 +20,6 @@ export default function AffiliateDisclosure() {
       </ul>
       <h2>Links</h2>
       <p>Outbound tool links go through golidee.com/go/&lt;tool&gt; so we can count which tools readers choose. We do not sell your data.</p>
-      <p>Questions: <a href="mailto:hello@golidee.com">hello@golidee.com</a></p>
+      <p>Questions: <a href="mailto:partners@golidee.com">partners@golidee.com</a></p>
     </article><Footer /></main>;
 }

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   const data = {
     "@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://golidee.com/services#service",
-    name: "GOLIDE", url: "https://golidee.com/services", description: DESCRIPTION, email: "hello@golidee.com", image: "https://golidee.com/dhis2-card.webp",
+    name: "GOLIDE", url: "https://golidee.com/services", description: DESCRIPTION, email: "studio@golidee.com", image: "https://golidee.com/dhis2-card.webp",
     address: { "@type": "PostalAddress", addressLocality: "Lusaka", addressCountry: "ZM" },
     areaServed: [{ "@type": "Country", name: "Zambia" }, { "@type": "Place", name: "Africa" }, { "@type": "Place", name: "Worldwide (remote)" }],
     founder: { "@id": "https://golidee.com/founder#person" }, parentOrganization: { "@id": "https://golidee.com/#organization" },
@@ -53,7 +53,7 @@ export default function ServicesPage() {
       <h1 className={styles.title}>We make videos, websites and dashboards for your business.</h1>
       <p className={styles.lead}>Based in Lusaka, Zambia. We work with clients here and anywhere online.</p>
       <div className={styles.actions}>
-        <a className={styles.primary} href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> Email us</a>
+        <a className={styles.primary} href="mailto:studio@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> Email us</a>
         <a className={styles.secondary} href="#services">See what we do</a>
       </div>
     </section>
@@ -81,7 +81,7 @@ export default function ServicesPage() {
         <li><b>Get a clear price.</b> You get the scope, timeline and price before any work starts.</li>
         <li><b>We make it.</b> You see it, ask for changes, and it is yours.</li>
       </ol>
-      <a className={styles.primary} href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> hello@golidee.com</a>
+      <a className={styles.primary} href="mailto:studio@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> studio@golidee.com</a>
       <TestimonialsBlock />
       <Faq items={SERVICES_FAQ} />
     </section>

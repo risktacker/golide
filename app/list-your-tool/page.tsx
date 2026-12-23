@@ -33,6 +33,6 @@ export default function ListYourTool() {
           <Link className={styles.btn} href={`/checkout/${o.id}`}>Get listed</Link>
         </div>)}
       </div>
-      <p style={{ marginTop: 28 }}>Questions first? <a href="mailto:hello@golidee.com?subject=Listing%20my%20AI%20tool">hello@golidee.com</a></p>
+      <p style={{ marginTop: 28 }}>Questions first? <a href="mailto:partners@golidee.com?subject=Listing%20my%20AI%20tool">partners@golidee.com</a></p>
     </section><Footer /></main>;
 }

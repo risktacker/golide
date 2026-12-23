@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ item
   if (!(tier === "premium" || def.opens.some((e) => owns.has(e)))) return Response.redirect(new URL(`/checkout/${item}`, request.url), 302);
   const bucket = (env as unknown as { PAID?: R2Bucket }).PAID;
   const obj = bucket ? await bucket.get(def.key) : null;
-  if (!obj) return new Response("This file is being prepared. Try again in a few minutes or email hello@golidee.com.", { status: 503 });
+  if (!obj) return new Response("This file is being prepared. Try again in a few minutes or email support@golidee.com.", { status: 503 });
   await recordDownload(user, item, "", "paid", countryOf(request)).catch(() => undefined);
   return new Response(obj.body, { headers: { "content-type": "application/zip", "content-disposition": `attachment; filename="${def.file}"`, "cache-control": "private, no-store" } });
 }
