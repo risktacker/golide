@@ -12,7 +12,7 @@ import s from "./work.module.css";
 // ending in "have this done for you". Not the admin Studio; work only, live from the channel feed where it can be.
 const FIVERR = "https://www.fiverr.com/esiahkapinga";
 const CHANNEL = "https://www.youtube.com/@esiahexplains";
-const MAIL = (s: string) => `mailto:hello@golidee.com?subject=${encodeURIComponent(s)}`;
+const MAIL = (s: string) => `mailto:studio@golidee.com?subject=${encodeURIComponent(s)}`;
 const TITLE = "GOLIDE Studio Work: Explainer Videos, Shorts and Thumbnails";
 const DESCRIPTION = "Explainer videos, YouTube Shorts, clips cut from long videos and 3D thumbnails, all made in GOLIDE Studio. See the work and have it done for your product or channel.";
 

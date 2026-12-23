@@ -16,9 +16,9 @@ export const PRICING_FAQ: QA[] = [
   { q: "What is free on GOLIDE?", a: "The AI tool directory with real prices, every comparison and guide, the steps of all 12 workflows and the 3D icon kit. You only need a free account to download the kit." },
   { q: "What do I get with Pro?", a: "The exact AI prompt for every workflow step, the 12 printable workflow packs, the 3D icon video pack and every new block and template as it ships. $7 a month." },
   { q: "What do I get with Premium?", a: "Everything in Pro, plus we set up one workflow in your own accounts every month, a commercial licence for every GOLIDE 3D asset and answers from Esiah within 24 hours. $19 a month." },
-  { q: "How do I cancel?", a: "Cancel any time from the Whop receipt email or by emailing hello@golidee.com. You keep access until the end of the 30 days you paid for." },
+  { q: "How do I cancel?", a: "Cancel any time from the Whop receipt email or by emailing billing@golidee.com. You keep access until the end of the 30 days you paid for." },
   { q: "How do I pay?", a: "By card, Apple Pay or Google Pay on Whop's secure payment page. Mobile money (Airtel, MTN, Zamtel) is coming soon." },
-  { q: "Can I get a refund?", a: "Yes. If something does not work as described, email hello@golidee.com within 7 days of paying and we refund you." },
+  { q: "Can I get a refund?", a: "Yes. If something does not work as described, email billing@golidee.com within 7 days of paying and we refund you." },
 ];
 
 export const SERVICES_FAQ: QA[] = [

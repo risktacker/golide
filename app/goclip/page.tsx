@@ -33,7 +33,7 @@ const FAQ: QA[] = [
   { q: "Do unused minutes expire?", a: "Minutes of a paid month stay for one more month. Extra minutes you buy never expire. The free minutes start again each month." },
   { q: "Which videos can I use?", a: "Your own, or videos you have permission to clip, for example from a clipping campaign. GoClip can check each clip against the campaign's rules before you post." },
   { q: "How long are my files kept?", a: "3 days, then they are deleted. You can delete everything yourself at any time." },
-  { q: "How do I cancel?", a: "From the Whop receipt email or by writing to hello@golidee.com. You keep the plan to the end of the 30 days you paid for. If something does not work as described, write within 7 days of paying and we refund you." },
+  { q: "How do I cancel?", a: "From the Whop receipt email or by writing to billing@golidee.com. You keep the plan to the end of the 30 days you paid for. If something does not work as described, write within 7 days of paying and we refund you." },
 ];
 
 // One video's longest length, by plan: the same numbers as PLANS in golide-content-engine worker/goclip-saas.js

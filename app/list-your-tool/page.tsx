@@ -57,6 +57,6 @@ export default function ListYourTool() {
           <Link className={o.id === "listing" ? b.ghost : b.btn} style={{ marginTop: 18 }} href={`/checkout/${o.id}`}>{o.id === "listing" ? "Get listed" : "Get featured"} <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>)}
       </div>
-      <p className={`${b.fine} ${b.text}`}>Money buys the page and the place, never the verdict, and a featured place is labelled. Questions: <a href="mailto:hello@golidee.com?subject=Listing%20my%20AI%20tool">hello@golidee.com</a></p>
+      <p className={`${b.fine} ${b.text}`}>Money buys the page and the place, never the verdict, and a featured place is labelled. Questions: <a href="mailto:partners@golidee.com?subject=Listing%20my%20AI%20tool">partners@golidee.com</a></p>
     </section><Footer /></main>;
 }

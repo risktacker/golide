@@ -45,7 +45,7 @@ export default async function AffiliateDisclosure() {
     { id: "links", name: "What a click records", body: <div className={b.leaf}>
       <h2>We count the click. We don&apos;t sell your data.</h2>
       <p>Tool links go through <b>golidee.com/go/{tool.id}</b>, so we can see which tools readers choose. More in our <Link href="/privacy" style={{ color: "inherit" }}>privacy page</Link>.</p>
-      <a className={b.btn} href="mailto:hello@golidee.com?subject=How%20GOLIDE%20earns"><Mail size={17} aria-hidden="true" />Ask us anything</a>
+      <a className={b.btn} href="mailto:partners@golidee.com?subject=How%20GOLIDE%20earns"><Mail size={17} aria-hidden="true" />Ask us anything</a>
     </div> },
   ];
   return <main className={`neo-site ${b.page}`}><Header />

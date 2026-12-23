@@ -31,7 +31,7 @@ export default async function FilmPage({ params }: Props) {
   const f = await film(name);
   if (!f) notFound();
   const site = f.site && /^https:\/\//.test(f.site) ? f.site : null;
-  const mail = `mailto:hello@golidee.com?subject=${encodeURIComponent("A film for my product")}`;
+  const mail = `mailto:studio@golidee.com?subject=${encodeURIComponent("A film for my product")}`;
   return <main className="neo-site">
     <Header />
     <section className={`shell ${styles.film}`}>

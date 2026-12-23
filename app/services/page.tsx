@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   const data = {
     "@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://golidee.com/services#service",
-    name: "GOLIDE", url: "https://golidee.com/services", description: DESCRIPTION, email: "hello@golidee.com", image: "https://golidee.com/dhis2-card.webp",
+    name: "GOLIDE", url: "https://golidee.com/services", description: DESCRIPTION, email: "studio@golidee.com", image: "https://golidee.com/dhis2-card.webp",
     address: { "@type": "PostalAddress", addressLocality: "Lusaka", addressCountry: "ZM" },
     areaServed: [{ "@type": "Country", name: "Zambia" }, { "@type": "Place", name: "Africa" }, { "@type": "Place", name: "Worldwide (remote)" }],
     founder: { "@id": "https://golidee.com/founder#person" }, parentOrganization: { "@id": "https://golidee.com/#organization" },
@@ -53,7 +53,7 @@ export default function ServicesPage() {
       <h1>We make it for you</h1>
       <p>Videos, websites and dashboards for businesses in Zambia and anywhere online. You know the price before we start.</p>
       <div className={b.row}>
-        <a className={b.btn} href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> Tell us what you need</a>
+        <a className={b.btn} href="mailto:studio@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> Tell us what you need</a>
         {whatsappLink("Hi GOLIDE, I need help with a project") && <a className={b.ghost} href={whatsappLink("Hi GOLIDE, I need help with a project")} target="_blank" rel="noopener">Chat on WhatsApp</a>}
       </div>
     </header>
