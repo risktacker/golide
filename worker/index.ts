@@ -9,6 +9,7 @@ import { weeklyReport } from "./report";
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
+  PAID?: R2Bucket;
   STUDIO?: Fetcher;
   EMAIL?: { send(message: unknown): Promise<unknown> };
   IMAGES: {
@@ -33,7 +34,7 @@ const marketplaceReservedSegments = new Set([
   "jobsearch", "partners", "manage", "shared", "studio", "content-engine", "ventures",
   "api", "auth", "login", "admin-only", "founder", "portfolio", "privacy", "projects", "research", "terms",
   "audio", "brand", "experience", "fonts", "marketplace", "marketplace-assets", "videos", "free", "account", "admin",
-  "go", "packs", "pricing", "checkout", "affiliate-disclosure", "list-your-tool", "best", "guides", "about",
+  "go", "packs", "pricing", "checkout", "affiliate-disclosure", "list-your-tool", "best", "guides", "about", "films",
 ]);
 
 const worker = {
@@ -196,8 +197,35 @@ const worker = {
       return env.STUDIO.fetch(new Request(target, request), { redirect: "manual" });
     }
 
+    const film = url.pathname.match(/^\/films\/([a-z0-9-]{1,60})\.(mp4|jpg)$/);
+    if (film) return filmFile(request, env, film[1], film[2]);
+
     return handler.fetch(request, env, ctx);
   },
 };
+
+// Product films (owner 2026-12-23: never on YouTube, their home is golidee.com/films/<name>). The engine puts the film, its
+// poster and its facts in golide-paid under films/; only that folder is ever served here, with ranges so phones can play it.
+async function filmFile(request: Request, env: Env, name: string, kind: string): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
+  const key = `films/${name}.${kind}`;
+  const head = await env.PAID?.head(key);
+  if (!env.PAID || !head) return new Response("Not found", { status: 404 });
+  const size = head.size;
+  const headers = new Headers({ "content-type": kind === "mp4" ? "video/mp4" : "image/jpeg", "accept-ranges": "bytes", etag: head.httpEtag,
+    "cache-control": "public, max-age=3600", "x-robots-tag": "noindex" });
+  const asked = request.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
+  if (asked && (asked[1] || asked[2])) {
+    const start = asked[1] ? Number(asked[1]) : Math.max(0, size - Number(asked[2]));
+    const end = asked[1] && asked[2] ? Math.min(Number(asked[2]), size - 1) : size - 1;
+    if (start > end) return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+    headers.set("content-range", `bytes ${start}-${end}/${size}`);
+    headers.set("content-length", String(end - start + 1));
+    const part = request.method === "HEAD" ? null : await env.PAID.get(key, { range: { offset: start, length: end - start + 1 } });
+    return new Response(part?.body ?? null, { status: 206, headers });
+  }
+  headers.set("content-length", String(size));
+  return new Response(request.method === "HEAD" ? null : (await env.PAID.get(key))?.body ?? null, { headers });
+}
 
 export default worker;
