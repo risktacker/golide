@@ -35,7 +35,7 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
   const { mode, links, enter } = await goclipMode((await headers()).get("cookie") || "");
   const plans = OFFERS.filter((o) => o.lane === "goclip" && o.interval === "month"), extra = OFFERS.find((o) => o.id === "goclip-edits-5")!;
   return <main className="neo-site"><Header />
-    <section className="shell" style={{ paddingBottom: 110 }}>
+    <section className={`shell ${styles.body}`} style={{ paddingBottom: 110 }}>
       <div className={styles.hero}>
         <p className={styles.word}>Go<span>Clip</span></p>
         <h1>One long video in. Edited clips out.</h1>
@@ -45,7 +45,7 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
           : <div className={styles.soon}><LeadCapture source="goclip" offer="goclip" title="GoClip opens soon" text="Leave your email and you get in first." next="/goclip?listed=1" compact /></div>}
       </div>
       <ol className={styles.steps}>
-        <li><b>{links ? "Paste a link or upload" : "Upload your video"}</b><span>Up to 4 hours long. Add the campaign&apos;s rules if you clip for one.</span></li>
+        <li><b>{links ? "Paste a link or upload" : "Upload your video"}</b><span>Up to 4 hours or 2 GB. Add the campaign&apos;s rules if you clip for one.</span></li>
         <li><b>Get scored clips</b><span>Each one with captions, a title, a description and hashtags ready to copy.</span></li>
         <li><b>The best are edited</b><span>Motion graphics on what is said, in your colours, with your logo if you want it.</span></li>
       </ol>

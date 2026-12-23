@@ -1,7 +1,8 @@
 .hero { max-width: 760px; padding-block: 56px 28px; }
 .word { font-size: 1.05rem; font-weight: 700; margin: 0 0 14px; }
 .word span { color: #c8952a; }
-.hero h1 { margin: 0 0 14px; }
+.hero h1 { margin: 0 0 14px; font-size: clamp(2.1rem, 5.4vw, 3.5rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 500; }
+.body > h2, .body > section > h2 { font-size: 1.7rem; letter-spacing: -.02em; font-weight: 500; margin: 0 0 14px; }
 .hero p { font-size: 1.12rem; line-height: 1.5; opacity: .85; margin: 0 0 22px; max-width: 600px; }
 .go { display: inline-flex; padding: 13px 20px; border-radius: 10px; background: #f5c84b; color: #111; font-weight: 700; text-decoration: none; }
 .soon { max-width: 520px; }
