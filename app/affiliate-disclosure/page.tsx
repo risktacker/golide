@@ -54,6 +54,6 @@ export default async function AffiliateDisclosure() {
       <p>Some links to AI tools and other products are affiliate links: if you buy, the company may pay GOLIDE a commission.</p>
     </header>
     <Flipbook leaves={leaves} label="Pages" />
-    <div style={{ height: 90 }} />
-    <Footer /></main>;
+    <div data-book-after><div style={{ height: 90 }} />
+    <Footer /></div></main>;
 }

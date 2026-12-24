@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getGolideUser, safeRelativePath } from "../golide-auth";
 import LoginClient from "./login-client";
 
@@ -10,12 +11,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Props = { searchParams: Promise<{ returnTo?: string | string[]; new?: string }> };
+type Props = { searchParams: Promise<{ returnTo?: string | string[]; new?: string; signin?: string }> };
 
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
   const rawReturn = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo;
   const returnTo = safeRelativePath(rawReturn || "/");
   const user = await getGolideUser();
-  return <LoginClient returnTo={returnTo} alreadySignedIn={Boolean(user)} startNew={params.new === "1"}/>;
+  return <LoginClient returnTo={returnTo} alreadySignedIn={Boolean(user)} startNew={params.new === "1"} pressedSignIn={params.signin === "1"} known={(await cookies()).has("golide-known")}/>;
 }

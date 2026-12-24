@@ -38,9 +38,10 @@ export default async function Guides() {
       <p>Each guide ends in a pick, with real prices and limits. Scroll to turn the page.</p>
     </header>
     {leaves.length === 0 ? <p className="shell">The first guides are on the way.</p> : <Flipbook leaves={leaves} label="Newest guides" />}
+    <div data-book-after>
     {rest.length > 0 && <section className={`shell ${b.sec}`} style={{ maxWidth: 1040 }}><h2>Earlier guides</h2>
       <ul className={r.index}>{rest.map((a) => <li key={a.slug}><Link className={r.row} href={`/guides/${a.slug}`}>
         <span className={r.rowDate}>{date(a.published_at)}</span><span className={r.rowTitle}>{a.title}</span></Link></li>)}</ul></section>}
     <div style={{ height: 90 }} />
-    <Footer /></main>;
+    <Footer /></div></main>;
 }

@@ -18,6 +18,8 @@ import { listArticles } from "./guides/articles";
 import { goclipMode } from "./golide-goclip";
 import b from "./biz.module.css";
 import { newTab } from "./new-tab";
+import ClipPlayer from "./clips/clip-player";
+import { SOURCE, ready } from "./clips/clips";
 
 // The free 3D blocks shown on the front page (the rest are one click away on /free).
 const HOME_BLOCKS = ["glass-laptop", "hero-robot", "metaphor-scales", "hero-padlock"];
@@ -95,10 +97,10 @@ export default async function Home() {
           <h2 id="goclip-title">One long video in. Edited clips out.</h2>
           <p>It finds the best moments, cuts them for Shorts, Reels and TikTok, and edits every one with captions and motion graphics.</p>
           <div className={b.row}><Link className={b.btn} href="/goclip" {...newTab("/goclip")}>Start with 60 free minutes <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+          <p className={b.fine}>Clips cut from videos by {SOURCE.name}, who has no part in GOLIDE.</p>
         </div>
         <div className={b.phones}>
-          <video src="/studio-work/goclip-tjr.mp4" poster="/studio-work/goclip-tjr.jpg" muted loop playsInline autoPlay preload="none" aria-label="A clip made with GoClip" />
-          <img src="/studio-work/clip-c10-still_22.webp" alt="A clip with moving words behind the speaker" loading="lazy" />
+          {ready().slice(0, 2).map((c) => <ClipPlayer key={c.id} id={c.id} title={c.title} />)}
         </div>
       </div>
     </section>}

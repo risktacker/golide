@@ -1,38 +1,43 @@
 .book{--sheet:#17191f; --back:#22252d; --edge:rgba(255,255,255,.1); --shade:rgba(0,0,0,.55); --rule:rgba(233,196,106,.34); --ink:#ecedef; --soft:#a7abb4; --gold:#e9c46a;
-  --h:min(600px,calc(100svh - 150px)); height:calc(var(--h) + 90px + (var(--n) - 1)*68svh); margin:0 auto; width:min(1040px,calc(100% - 32px)); color:var(--ink)}
+  --h:min(600px,calc(100svh - 150px)); --tail:40px; --top:96px; position:relative; height:calc(var(--h) + var(--tail) + (var(--n) - 1)*56svh); margin:0 auto; width:min(1040px,calc(100% - 32px)); color:var(--ink)}
 :global([data-theme="light"]) .book{--sheet:#fffdf8; --back:#efe8d8; --edge:rgba(23,24,27,.12); --shade:rgba(60,44,12,.28); --rule:rgba(196,74,58,.32); --ink:#17181b; --soft:#5d616b; --gold:#8a6716}
-.stage{position:sticky; top:96px; display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:28px; align-items:start; padding-bottom:40px}
+.stage{position:sticky; top:var(--top); display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:28px; align-items:start; height:calc(var(--h) + var(--tail)); box-sizing:border-box}
 .pad{position:relative; height:var(--h); isolation:isolate}
 /* the thickness of the pad: the pages still under the top one */
 .pad::before,.pad::after{content:""; position:absolute; inset:0; border:1px solid var(--edge); border-radius:4px 4px 10px 10px; background:var(--sheet)}
 .pad::before{transform:translate(5px,8px)} .pad::after{transform:translate(2.5px,4px); box-shadow:0 26px 50px -30px var(--shade)}
 .binding{position:absolute; left:-5px; right:-5px; top:-9px; height:26px; z-index:40; border-radius:6px; background:linear-gradient(#b48a2c,#8d6a1c); box-shadow:0 3px 8px -3px var(--shade)}
 .binding::after{content:""; position:absolute; left:14px; right:14px; bottom:6px; border-top:1.5px dashed rgba(255,255,255,.45)}
-.leaf{position:absolute; inset:0; --x:calc(var(--fold,0)*100%)}
-.sheet{position:absolute; inset:0; box-sizing:border-box; overflow:hidden; padding:54px 48px 46px 84px; background:var(--sheet); border:1px solid var(--edge); border-radius:4px 4px 10px 10px;
-  clip-path:inset(0 0 var(--x) 0)}
+.leaf{position:absolute; inset:0; overflow:hidden; border-radius:4px 4px 10px 10px; contain:layout paint}
+/* the flat part of the sheet: its frame moves up while the sheet inside moves down, so the words stay still and the bottom goes */
+.clip,.box{position:absolute; inset:0; overflow:hidden}
+.clip,.sheet,.under,.box,.flap{will-change:transform; backface-visibility:hidden}
+.sheet{position:absolute; inset:0; box-sizing:border-box; overflow:hidden; padding:54px 48px 46px 84px; background:var(--sheet); border:1px solid var(--edge); border-radius:4px 4px 10px 10px}
 .sheet::before{content:""; position:absolute; top:0; bottom:0; left:52px; width:1px; background:var(--rule)}
 .folio{position:absolute; right:22px; bottom:16px; font-size:12.5px; color:var(--soft); font-variant-numeric:tabular-nums}
-/* the folded part: as tall as what has been lifted, lying above the fold line, never past the binding */
-.flap{position:absolute; left:-3px; right:-3px; bottom:var(--x); height:min(var(--x),calc(100% - var(--x))); border-radius:10px 10px 0 0; visibility:hidden;
-  background:linear-gradient(to top,color-mix(in srgb,var(--back) 62%,#000) 0,var(--back) 9%,color-mix(in srgb,var(--back) 80%,#fff) 20%,var(--back) 46%,var(--back)); box-shadow:0 -14px 30px -10px var(--shade)}
-.under{position:absolute; left:0; right:0; top:calc(100% - var(--x)); height:min(70px,var(--x)); background:linear-gradient(var(--shade),transparent); opacity:.6; visibility:hidden; pointer-events:none}
-.leaf[data-state="folding"] .flap,.leaf[data-state="folding"] .under{visibility:visible}
+/* the folded part: as tall as what has been lifted, lying above the fold line, going under the binding */
+.flap{position:absolute; inset:0; background:linear-gradient(to top,color-mix(in srgb,var(--back) 62%,#000) 0,var(--back) 34px,color-mix(in srgb,var(--back) 80%,#fff) 84px,var(--back) 190px,var(--back)); border-radius:10px 10px 0 0}
+.box::before{content:""; position:absolute; z-index:1; left:0; right:0; top:0; height:1px; background:var(--edge)}
+.under{position:absolute; left:0; right:0; top:0; height:60px; background:linear-gradient(var(--shade),transparent); opacity:.55; pointer-events:none}
+.box,.under{visibility:hidden}
+.leaf[data-state="folding"] .box,.leaf[data-state="folding"] .under{visibility:visible}
 .leaf[data-state="turned"]{visibility:hidden}
+/* where a touch scroll may rest: one stop per page, never passed over */
+.stop{position:absolute; left:0; width:1px; height:1px; top:calc((100% - var(--h) - var(--tail))*var(--i)/max(1,var(--n) - 1)); scroll-snap-align:start; scroll-snap-stop:always; scroll-margin-top:var(--top); pointer-events:none}
 .tabs{display:grid; gap:2px; padding-top:10px}
 .tabs button{position:relative; padding:9px 0 9px 18px; border:0; background:none; color:var(--soft); font:inherit; font-size:14px; line-height:1.35; text-align:left; cursor:pointer}
 .tabs button::before{content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:3px; background:var(--edge); transition:background .2s}
 .tabs button:hover,.tabs .on{color:var(--ink)} .tabs .on{font-weight:600} .tabs .on::before{background:var(--gold)}
 .tabs button:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius:6px}
 @media (max-width:860px){
-  .book{--h:min(560px,calc(100svh - 150px)); height:calc(var(--h) + 80px + (var(--n) - 1)*60svh)}
-  .stage{grid-template-columns:1fr; gap:14px; top:84px; padding-bottom:16px}
+  .book{--h:min(560px,calc(100svh - 150px)); --tail:46px; --top:84px; height:calc(var(--h) + var(--tail) + (var(--n) - 1)*62svh)}
+  .stage{grid-template-columns:1fr; gap:14px; align-content:start}
   .sheet{padding:44px 20px 40px 40px} .sheet::before{left:22px}
   .tabs{display:flex; justify-content:center; gap:4px; padding:0}
   .tabs button{width:30px; height:24px; padding:0} .tabs button span{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
   .tabs button::before{left:3px; right:3px; top:10px; bottom:auto; width:auto; height:4px}
 }
 @media (prefers-reduced-motion:reduce),(max-height:560px){
-  .book{height:auto} .stage{position:static; grid-template-columns:1fr} .tabs,.pad::before,.pad::after,.flap,.under{display:none}
-  .pad{height:auto; display:grid; gap:18px} .leaf{position:relative; visibility:visible!important; scroll-margin-top:100px} .sheet{position:relative; clip-path:none}
+  .book{height:auto} .stage{position:static; height:auto; grid-template-columns:1fr} .tabs,.pad::before,.pad::after,.box,.under,.stop{display:none}
+  .pad{height:auto; display:grid; gap:18px} .leaf{position:relative; visibility:visible!important; scroll-margin-top:100px} .clip,.sheet{position:relative; transform:none!important}
 }

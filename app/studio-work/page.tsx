@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Mail, Play } from "lucide-react";
 import { Footer, Header } from "../shared";
 import { studioVideos } from "../studio-showcase";
-import styles from "./work.module.css";
+import ClipPlayer from "../clips/clip-player";
+import { SOURCE, ready, studio } from "../clips/clips";
+import { newTab } from "../new-tab";
+import b from "../biz.module.css";
+import s from "./work.module.css";
 
 // Public showcase of what GOLIDE Studio makes (owner 2026-12-12): channel videos, Shorts, GoClip and thumbnails, each
 // ending in "have this done for you". Not the admin Studio; work only, live from the channel feed where it can be.
@@ -18,96 +22,62 @@ export const metadata: Metadata = {
 };
 
 const SERVICES = [
-  { id: "explainers", title: "Explainer video", price: "Price on request", text: "A 60-second video that explains your AI tool or SaaS: your real screens, 3D motion and a presenter." },
-  { id: "shorts", title: "Shorts from your long video", price: "From $15", text: "Your podcast or long video cut into vertical Shorts with a hook, word-by-word captions and clean framing." },
-  { id: "thumbnails", title: "YouTube thumbnails", price: "From $10", text: "Thumbnails with a 3D character, the real logos of the tools in your video and one clear headline." },
+  { id: "explainers", title: "Explainer video", price: "Price on request", image: "/studio-work/gig1-2-real-screens.webp", text: "60 seconds on your product: your real screens, 3D motion and a presenter." },
+  { id: "shorts", title: "Shorts from your long video", price: "From $15", image: "", text: "The best moments, cut vertical, with word-by-word captions and motion graphics." },
+  { id: "thumbnails", title: "YouTube thumbnails", price: "From $10", image: "/studio-work/gig3-1-start-here.webp", text: "A 3D character, the real logos and one clear headline." },
 ];
-
-function Cta({ subject }: { subject: string }) {
-  return <div className={styles.cta}>
-    <a className={styles.primary} href={MAIL(subject)}><Mail size={17} aria-hidden="true" /> Have this done for you</a>
-    <a className={styles.secondary} href={FIVERR} target="_blank" rel="noopener">Order on Fiverr <ArrowUpRight size={15} aria-hidden="true" /></a>
-  </div>;
-}
 
 export default async function StudioWorkPage() {
   const videos = await studioVideos();
-  const long = videos.filter((v) => !v.short).slice(0, 6);
-  const shorts = videos.filter((v) => v.short).slice(0, 4);
-  const thumbs = long.slice(0, 6);
+  const long = videos.filter((v) => !v.short), shorts = videos.filter((v) => v.short).slice(0, 5), clips = studio().slice(0, 3);
+  const [first, ...more] = long.slice(0, 5);
+  const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`, still = (id: string, q = "hqdefault") => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
 
-  return <main className="neo-site">
+  return <main className={`neo-site ${b.page}`}>
     <Header />
-    <section className={`shell ${styles.hero}`}>
-      <p className={styles.kicker}>GOLIDE Studio</p>
-      <h1 className={styles.title}>Videos, Shorts and thumbnails, made for you.</h1>
-      <p className={styles.lead}>Everything on this page was made in our Studio for our own channel. Send us your product or your long video and we make the same for you.</p>
-      <div className={styles.cta}>
-        <a className={styles.primary} href="#order"><Mail size={17} aria-hidden="true" /> See what you can order</a>
-        <a className={styles.secondary} href={CHANNEL} target="_blank" rel="noopener">Watch the channel <ArrowUpRight size={15} aria-hidden="true" /></a>
-      </div>
-      <div className={styles.strip}>
-        <img src="/studio-work/gig1-1-cover.webp" alt="Explainer video for an AI tool" />
-        <img src="/studio-work/gig2-1-cover.webp" alt="Shorts cut from a long video" />
-        <img src="/studio-work/gig3-1-start-here.webp" alt="YouTube thumbnail with a 3D character" />
-      </div>
-    </section>
+    <header className={`shell ${b.head}`}>
+      <h1>What the Studio makes</h1>
+      <p>Everything here was made in GOLIDE Studio. Send us your product or your long video and we make the same for you.</p>
+      <div className={b.row}><a className={b.btn} href="#order">See what you can order</a><a className={b.ghost} href={CHANNEL} target="_blank" rel="noopener">Our channel <ArrowUpRight size={16} aria-hidden="true" /></a></div>
+    </header>
 
-    <section className={`shell ${styles.block}`} id="explainers">
+    <section className={`shell ${s.block}`} id="explainers">
       <h2>Explainer videos</h2>
-      <p className={styles.sub}>Goli, our presenter, explains one thing well: the real product on screen, the hard ideas in 3D, captions and music.</p>
-      {long.length ? <ul className={styles.videos}>{long.map((v) => <li key={v.id}>
-        <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">
-          <span className={styles.thumb}><img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" /><Play size={22} aria-hidden="true" /></span>
-          <span className={styles.vtitle}>{v.title}</span>
-        </a></li>)}</ul>
-        : <div className={styles.gallery}>
-          <img src="/studio-work/gig1-2-real-screens.webp" alt="Your real product on screen" loading="lazy" />
-          <img src="/studio-work/gig1-3-3d-motion.webp" alt="Hard ideas shown in 3D" loading="lazy" />
-        </div>}
-      <Cta subject="Explainer video for my product" />
+      {first ? <div className={s.reel}>
+        <a data-glow className={s.big} href={watch(first.id)} target="_blank" rel="noopener"><img src={still(first.id, "maxresdefault")} alt="" /><span className={s.play}><Play size={26} aria-hidden="true" /></span><b>{first.title}</b></a>
+        <div className={s.side}>{more.map((v) => <a data-glow key={v.id} href={watch(v.id)} target="_blank" rel="noopener"><img src={still(v.id)} alt="" loading="lazy" /><b>{v.title}</b></a>)}</div>
+      </div> : <div className={s.reel}><div className={s.big}><img src="/studio-work/gig1-1-cover.webp" alt="Goli beside two real product scenes" /></div></div>}
     </section>
 
-    <section className={`shell ${styles.block}`} id="shorts">
+    {shorts.length > 0 && <section className={`shell ${s.block}`} id="shorts">
       <h2>Shorts</h2>
-      <p className={styles.sub}>Vertical videos with the same presenter and the same care, 45 to 75 seconds each.</p>
-      {shorts.length ? <ul className={styles.phones}>{shorts.map((v) => <li key={v.id}>
-        <a href={`https://www.youtube.com/shorts/${v.id}`} target="_blank" rel="noopener">
-          <img src={`https://i.ytimg.com/vi/${v.id}/oar2.jpg`} alt={v.title} loading="lazy" />
-        </a></li>)}</ul>
-        : <a className={styles.secondary} href={`${CHANNEL}/shorts`} target="_blank" rel="noopener">See our Shorts on YouTube <ArrowUpRight size={15} aria-hidden="true" /></a>}
-      <Cta subject="Shorts for my channel" />
-    </section>
+      <div className={s.phones}>{shorts.map((v) => <a data-glow key={v.id} href={`https://www.youtube.com/shorts/${v.id}`} target="_blank" rel="noopener"><img src={still(v.id, "oar2")} alt={v.title} loading="lazy" /></a>)}</div>
+    </section>}
 
-    <section className={`shell ${styles.block}`} id="goclip">
-      <h2>GoClip: your long video, cut into Shorts</h2>
-      <p className={styles.sub}>Give us one long video. GoClip finds the strongest moments, frames the speaker, adds a short hook and word-by-word captions, and keeps every word inside the frame.</p>
-      <div className={styles.clipRow}>
-        <video className={styles.clip} src="/studio-work/goclip-tjr.mp4" poster="/studio-work/goclip-tjr.jpg" controls playsInline preload="none" />
-        <img className={styles.clip} src="/studio-work/clip-c10-still_1.2.webp" alt="Hook at the start of a clip" loading="lazy" />
-        <img className={styles.clip} src="/studio-work/clip-c13-still_1.2.webp" alt="Another clip from the same video" loading="lazy" />
-        <img className={styles.clip} src="/studio-work/clip-c10-still_22.webp" alt="Word-by-word captions" loading="lazy" />
+    <section className={`shell ${s.block}`} id="goclip">
+      <div className={s.goclip}>
+        <div className={s.about}>
+          <p className={s.word}>Go<span>Clip</span></p>
+          <h2>One long video in, edited clips out</h2>
+          <p>Our own clipping tool. It found these moments in two long tech reviews, then the Studio gave them its full edit. Tap one for sound.</p>
+          <a className={b.btn} href="/goclip" {...newTab("/goclip")}>See GoClip <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </div>
+        <div className={b.window}>
+          <div className={b.bar} aria-hidden="true"><i /><i /><i /><span>golidee.com/goclip</span></div>
+          <div className={s.trio}>{clips.map((c) => <ClipPlayer key={c.id} id={c.id} title={c.title} />)}</div>
+        </div>
       </div>
-      <Cta subject="Shorts cut from my long video" />
+      <p className={s.credit}>Clips cut from videos by <a href={SOURCE.url} target="_blank" rel="noopener">{SOURCE.name}</a>, who has no part in GOLIDE.</p>
     </section>
 
-    <section className={`shell ${styles.block}`} id="thumbnails">
-      <h2>Thumbnails</h2>
-      <p className={styles.sub}>A 3D character, the real logos of the tools in the video and one clear line. These are on our own videos right now.</p>
-      <div className={styles.gallery}>
-        {thumbs.length ? thumbs.map((v) => <img key={v.id} src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={v.title} loading="lazy" />)
-          : ["gig3-1-start-here", "gig3-2-rules", "gig3-3-builds-apps"].map((n) => <img key={n} src={`/studio-work/${n}.webp`} alt="" loading="lazy" />)}
-      </div>
-      <Cta subject="Thumbnails for my channel" />
-    </section>
-
-    <section className={`shell ${styles.block}`} id="order">
+    <section className={`shell ${s.block}`} id="order" style={{ paddingBottom: 110 }}>
       <h2>Have it done for you</h2>
-      <div className={styles.grid}>{SERVICES.map((s) => <article data-glow className={styles.card} key={s.id}>
-        <h3>{s.title}</h3><p className={styles.price}>{s.price}</p><p>{s.text}</p>
-        <a className={styles.primary} href={MAIL(s.title)}><Mail size={16} aria-hidden="true" /> Ask for this</a>
-        <a className={styles.link} href={FIVERR} target="_blank" rel="noopener">Or order on Fiverr <ArrowUpRight size={14} aria-hidden="true" /></a>
+      <div className={s.order}>{SERVICES.map((x) => <article data-glow className={s.card} key={x.id}>
+        {x.image ? <img src={x.image} alt="" loading="lazy" /> : <img className={s.tall} src={`/clips/${(studio()[2] ?? ready()[0])?.id}.webp`} alt="" loading="lazy" />}
+        <div><h3>{x.title}</h3><p className={s.price}>{x.price}</p><p>{x.text}</p>
+          <a className={b.btn} href={MAIL(x.title)}><Mail size={16} aria-hidden="true" /> Ask for this</a></div>
       </article>)}</div>
+      <p className={`${b.fine} ${b.text}`}>Prefer Fiverr? <a href={FIVERR} target="_blank" rel="noopener">Order there</a>, it is the same Studio.</p>
     </section>
     <Footer />
   </main>;

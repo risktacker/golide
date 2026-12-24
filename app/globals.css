@@ -1026,3 +1026,8 @@ h1 em,h2 em,h3 em{font-style:normal}
 .footer-badges::-webkit-scrollbar{display:none}
 .footer-badges a{flex:none; display:block; border-radius:8px} .footer-badges img{display:block; height:34px; width:auto}
 .footer-badges a:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+
+/* While a notepad (flipbook.tsx) is on the page, a touch scroll rests on its pages, at the page's top and at what follows. */
+html.book-snap{scroll-snap-type:y mandatory}
+html.book-snap main>header.shell{scroll-snap-align:start; scroll-margin-top:220px}
+html.book-snap [data-book-after]{scroll-snap-align:start; scroll-margin-top:84px}

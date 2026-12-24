@@ -1,25 +1,33 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import styles from "./login.module.css";
 import GolideLoader from "../golide-loader";
 import { BrandLockup } from "../brand-mark";
 
-type Props = { returnTo: string; alreadySignedIn: boolean; startNew?: boolean };
+type Props = { returnTo: string; alreadySignedIn: boolean; startNew?: boolean; known?: boolean; pressedSignIn?: boolean };
 type Mode = "signin" | "signup" | "forgot";
 
-const HEADINGS: Record<Mode, string> = {
-  signin: "Welcome back.",
-  signup: "Create your account.",
-  forgot: "Reset your password.",
-};
+// "Welcome back" is only for a browser that has signed in before (cookie golide-known, owner 2026-12-24: "welcome back to new
+// users? No"). A new visitor who was on the way to something starts with creating the account; one who pressed Sign in signs in.
+export function remember() { document.cookie = "golide-known=1;path=/;max-age=63072000;SameSite=Lax"; }
 
-export default function LoginClient({ returnTo, alreadySignedIn, startNew = false }: Props) {
-  const [mode, setMode] = useState<Mode>(startNew ? "signup" : "signin");
-  const [message, setMessage] = useState(alreadySignedIn ? "You are already signed in." : "");
+// Where they are going, in words: the page says what the account is for
+function goal(returnTo: string) {
+  if (returnTo.startsWith("/goclip")) return { name: "GoClip", up: "One free account opens GoClip.", in: "Sign in to open GoClip.", go: "Open GoClip" };
+  if (returnTo.startsWith("/account?download=")) return { name: "", up: "The 3D blocks are free. Your download starts straight away.", in: "Your download starts straight away.", go: "Get the download" };
+  if (returnTo.startsWith("/checkout")) return { name: "", up: "What you buy is kept on your account.", in: "What you buy is kept on your account.", go: "Back to checkout" };
+  return { name: "", up: "Free. Get the 3D kit, saved tools and every workflow step.", in: "Open your kit, saved tools and packs.", go: "Continue" };
+}
+
+export default function LoginClient({ returnTo, alreadySignedIn, startNew = false, known = false, pressedSignIn = false }: Props) {
+  const to = goal(returnTo), sent = returnTo !== "/" && returnTo !== "/account";
+  const [mode, setMode] = useState<Mode>(startNew || (!known && sent && !pressedSignIn) ? "signup" : "signin");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
+  useEffect(() => { if (alreadySignedIn) remember(); }, [alreadySignedIn]);
   function switchMode(next: Mode) { setMode(next); setMessage(""); }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -46,14 +54,14 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not sign in.");
       if (data.confirmationRequired) { setMessage(data.message || "Check your email to confirm your account."); return; }
-      setLeaving(true);
+      remember(); setLeaving(true);
       window.location.replace(data.returnTo || returnTo || "/");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not sign in.");
     } finally { setLoading(false); }
   }
 
-  const forDownload = returnTo.startsWith("/account?download=");
+  const heading = alreadySignedIn ? "You are signed in" : mode === "forgot" ? "Reset your password" : mode === "signup" ? "Create your account" : known ? "Welcome back" : `Sign in to ${to.name || "GOLIDE"}`;
   const googleUrl = `/api/auth/oauth/google?returnTo=${encodeURIComponent(returnTo)}`;
   const submitLabel = loading ? "Working…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link";
 
@@ -61,15 +69,10 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
     {(leaving || (loading && mode !== "forgot")) && <GolideLoader label={mode === "signup" ? "Creating your account" : "Signing you in"}/>}
     <section className={styles.card}>
       <a className={styles.brand} href="https://golidee.com/" aria-label="GOLIDE home"><BrandLockup/></a>
-      <p className={styles.eyebrow}>GOLIDE ACCOUNT</p>
-      <h1>{HEADINGS[mode]}</h1>
-      <p className={styles.lead}>{mode === "forgot"
-        ? "Enter the email you use for GOLIDE and we will send you a link to set a new password."
-        : forDownload
-          ? "The 3D blocks are free. Sign in or create a free account and your download starts straight away."
-          : mode === "signup" ? "Free. Get the 3D kit, saved tools and every workflow step." : "Sign in to open your kit, saved tools and packs."}</p>
+      <h1>{heading}</h1>
+      {!alreadySignedIn && <p className={styles.lead}>{mode === "forgot" ? "Enter your GOLIDE email and we send you a link to set a new one." : mode === "signup" ? to.up : to.in}</p>}
 
-      {alreadySignedIn ? <a className={styles.continueButton} href={returnTo}>Continue to GOLIDE</a> : <>
+      {alreadySignedIn ? <a className={styles.continueButton} href={returnTo} style={{ marginTop: 22 }}>{to.go}</a> : <>
         {mode !== "forgot" && <>
           <a className={styles.googleButton} href={googleUrl} onClick={() => setLeaving(true)}><img className={styles.googleLogo} src="/brand/google-g.svg" alt="" aria-hidden="true"/> Continue with Google</a>
           <div className={styles.divider}><span/>or<span/></div>
@@ -85,7 +88,7 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
           : <button className={styles.switch} type="button" onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}>{mode === "signin" ? "New to GOLIDE? Create an account" : "Already have an account? Sign in"}</button>}
       </>}
       {message && <p className={styles.message}>{message}</p>}
-      <p className={styles.fine}>Free account, no card. You go straight back to the page you came from.</p>
+      {!alreadySignedIn && mode === "signup" && <p className={styles.fine}>No card needed.</p>}
     </section>
   </main>;
 }

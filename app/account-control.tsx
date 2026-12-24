@@ -13,13 +13,13 @@ export default function AccountControl() {
     let active = true;
     fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" })
       .then((response) => response.ok ? response.json() : null)
-      .then((payload) => { if (active) setUser(payload?.user ?? null); })
+      .then((payload) => { if (!active) return; setUser(payload?.user ?? null); if (payload?.user) document.cookie = "golide-known=1;path=/;max-age=63072000;SameSite=Lax"; })
       .catch(() => { if (active) setUser(null); });
     return () => { active = false; };
   }, []);
 
   if (user === undefined) return <span className="account-pending">Account</span>;
-  if (!user) return <a href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>Sign in</a>;
+  if (!user) return <a href={`/login?signin=1&returnTo=${encodeURIComponent(returnTo)}`}>Sign in</a>;
 
   const firstName = user.displayName.split(/\s+/)[0] || user.email;
   return <div className="account-control">
