@@ -6,6 +6,7 @@
 //   "send_email": [{ "name": "EMAIL" }]
 // and deploy. Nothing else changes.
 
+import { btn, p, shell } from "./mail-look";
 import { renderGuideEmail, type GuideRow } from "./newsletter";
 
 type Mail = { to: string; from: string | { email: string; name: string }; subject: string; html: string; text: string; headers?: Record<string, string> };
@@ -28,7 +29,13 @@ function sender(env: MailEnv): ((m: Mail) => Promise<unknown>) | null {
 }
 type Row = { id: number; to_email: string; template: string; payload: string };
 
-const FROM = { email: "hello@golidee.com", name: "Esiah at GOLIDE" };
+// Each email leaves from the address whose job it is (owner 2026-12-24); all of them are read in Studio's Inbox.
+const NEWS = { email: "news@golidee.com", name: "Esiah at GOLIDE", role: "Founder, GOLIDE", why: "You get this because you signed up at golidee.com." };
+const DESKS: Record<string, typeof NEWS> = {
+  receipt: { email: "billing@golidee.com", name: "GOLIDE Billing", role: "Payments and refunds", why: "This is the receipt for a payment you made at golidee.com." },
+  "weekly-report": { email: "admin@golidee.com", name: "GOLIDE", role: "Weekly report", why: "Your own report." },
+};
+const deskOf = (template: string) => DESKS[template] || NEWS;
 const SITE = "https://golidee.com";
 const BATCH = 40; // per run; 6 runs an hour keeps well inside the daily quota
 
@@ -36,14 +43,6 @@ export async function unsubToken(email: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${email.toLowerCase()}|golide-unsubscribe-v1`));
   return Array.from(new Uint8Array(d)).slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-
-const wrap = (body: string, unsub: string) => `<!doctype html><html><body style="margin:0;background:#f6f6f4;font-family:Arial,Helvetica,sans-serif;color:#111">
-<div style="max-width:560px;margin:0 auto;padding:28px 22px;background:#fff">
-<p style="font-weight:700;letter-spacing:.04em;margin:0 0 18px">GOLIDE</p>${body}
-<p style="margin-top:28px;font-size:12px;color:#777">GOLIDE, Lusaka, Zambia · <a href="${unsub}" style="color:#777">Unsubscribe</a></p></div></body></html>`;
-
-const p = (t: string) => `<p style="line-height:1.55;margin:0 0 14px">${t}</p>`;
-const btn = (href: string, label: string) => `<p style="margin:18px 0"><a href="${href}" style="background:#f5c84b;color:#111;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700">${label}</a></p>`;
 
 // Subject + body per template. payload carries offer/tool/role/source from the capture.
 function render(template: string, data: Record<string, unknown>): { subject: string; body: string } | null {
@@ -101,11 +100,12 @@ export async function drainOutbox(env: MailEnv) {
       if (g) mail = renderGuideEmail(g, unsub);
     } else {
       const r = render(row.template, JSON.parse(row.payload || "{}"));
-      if (r) mail = { subject: r.subject, html: wrap(r.body, unsub), text: r.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + `\n\nUnsubscribe: ${unsub}` };
+      if (r) mail = { subject: r.subject, html: shell(r.body, { name: deskOf(row.template).name, role: deskOf(row.template).role, address: deskOf(row.template).email }, deskOf(row.template).why, DESKS[row.template] ? "" : unsub), text: r.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() + `\n\nUnsubscribe: ${unsub}` };
     }
     if (!mail) { await env.DB.prepare("UPDATE golide_outbox SET status = 'skipped', error = 'unknown template or guide' WHERE id = ?1").bind(row.id).run(); continue; }
     try {
-      await send({ to: row.to_email, from: FROM, subject: mail.subject, html: mail.html, text: mail.text,
+      const desk = deskOf(row.template);
+      await send({ to: row.to_email, from: { email: desk.email, name: desk.name }, subject: mail.subject, html: mail.html, text: mail.text,
         headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
       await env.DB.prepare("UPDATE golide_outbox SET status = 'sent', sent_at = ?2 WHERE id = ?1").bind(row.id, Date.now()).run();
       sent++;

@@ -6,6 +6,7 @@
 //
 // Runs on the site's 10-minute cron: subscribers are synced from golide_leads and golide_users, the newest guide not
 // yet sent becomes an issue and one outbox row per subscriber is queued; the mailer sends them within its daily cap.
+import { footerRow } from "./mail-look";
 import { TOOLS, WORKFLOWS, type Tool, type Workflow } from "../app/ai/data";
 
 type D1 = D1Database;
@@ -220,7 +221,7 @@ export function renderGuideEmail(g: GuideRow, unsub: string) {
   const pre = g.description;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><title>${esc(subject)}</title>
-<style>@media (max-width:620px){.wrap{width:100%!important;border-radius:0!important}.pad{padding-left:20px!important;padding-right:20px!important}h1{font-size:26px!important}}</style></head>
+<style>@media (max-width:620px){.wrap{width:100%!important;border-radius:0!important}.pad,.gp{padding-left:20px!important;padding-right:20px!important}h1{font-size:26px!important}}</style></head>
 <body style="margin:0;padding:0;background:#f2f1ee">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(pre)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f1ee"><tr><td align="center" style="padding:24px 10px">
@@ -240,11 +241,7 @@ ${button(guideUrl.replace("read-online", "read-full"), "Read the full guide")}
 <p style="margin:10px 0 24px;font:13px/1.5 ${FONT};color:${INK2}">${Math.max(2, Math.round(g.body.split(/\s+/).length / 230))} min read &middot; real prices, limits and which one to pick</p>
 </td></tr>
 ${doIt.join("\n")}
-<tr><td class="pad" style="padding:6px 32px 30px;background:#f9f9fa;border-top:1px solid ${LINE}">
-<img src="${SITE}/email/wordmark-dark.png" height="22" alt="GOLIDE" style="display:block;height:22px;width:auto;margin:22px 0 12px">
-<p style="margin:0 0 6px;font:13px/1.6 ${FONT};color:${INK2}">You get this because you signed up at golidee.com. Reply to this email with what you are working on; Esiah reads every reply.</p>
-<p style="margin:0;font:12px/1.6 ${FONT};color:#8a8d96">GOLIDE &middot; Lusaka, Zambia &middot; <a href="${esc(unsub)}" style="color:#8a8d96">Unsubscribe</a></p>
-</td></tr></table></td></tr></table></body></html>`;
+${footerRow("You get this because you signed up at golidee.com. Reply with what you are working on; Esiah reads every reply.", esc(unsub))}</table></td></tr></table></body></html>`;
   const text = `${g.title}\n\n${g.description}\n\n${g.body.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, t, u) => `${t} (${track(u, g.slug, "text")})`).replace(/\*\*/g, "")}\n\n`
     + (wf ? `Do it now, step by step: ${track(`/workflows/${wf.slug}`, g.slug, "workflow")}\n` : "")
     + `Read online: ${guideUrl}\n\nUnsubscribe: ${unsub}`;
