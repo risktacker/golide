@@ -96,7 +96,7 @@ export default async function Home() {
           <p className={b.flagName}>Go<span>Clip</span></p>
           <h2 id="goclip-title">One long video in. Edited clips out.</h2>
           <p>It finds the best moments, cuts them for Shorts, Reels and TikTok, and edits every one with captions and motion graphics.</p>
-          <div className={b.row}><Link className={b.btn} href="/goclip" {...newTab("/goclip")}>Start with 60 free minutes <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+          <div className={b.row}><Link className={b.btn} href="/goclip" {...newTab("/goclip")}>Start with 20 free minutes <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
           <p className={b.fine}>Clips cut from videos by {SOURCE.name}, who has no part in GOLIDE.</p>
         </div>
         <div className={b.phones}>
