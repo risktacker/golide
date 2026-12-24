@@ -20,9 +20,16 @@ import b from "./biz.module.css";
 import { newTab } from "./new-tab";
 import ClipPlayer from "./clips/clip-player";
 import { SOURCE, ready } from "./clips/clips";
+import FilmLoop from "./films/film-loop";
+import { profileOf, startingPrice } from "./ai/profiles";
 
 // The free 3D blocks shown on the front page (the rest are one click away on /free).
 const HOME_BLOCKS = ["glass-laptop", "hero-robot", "metaphor-scales", "hero-padlock"];
+
+// The section "Everything GOLIDE does" (owner 2026-12-25: one wide row each, never a block of boxes; what pays comes first).
+const FILM = { name: "tonen", label: "A 20-second product film made by GOLIDE", note: "A 20-second film we made of Tonen, on our own. GOLIDE is not affiliated with Tonen." };
+const HOME_TOOLS = ["claude", "chatgpt", "gemini", "perplexity", "canva", "elevenlabs"];
+const priceLine = (id: string, free: boolean) => { const p = startingPrice(profileOf(id)); return /[$€]/.test(p) ? `${free ? "Free, then " : "From "}${p}` : free ? "Free plan" : p; };
 
 export const dynamic = "force-dynamic";
 
@@ -107,17 +114,37 @@ export default async function Home() {
 
     <section className={`shell ${styles.block}`} id="everything" aria-labelledby="everything-title" data-roadmap="What we do">
       <div className={styles.blockHead}><h2 id="everything-title">Everything GOLIDE does, in one place.</h2></div>
-      <div className={b.bento}>
-        <Link data-glow className={`${b.tile} ${b.t4}`} href="/ai-tools"><h3>AI tools</h3><p>{TOOLS.length} of them, each with its real price and its limits.</p>
-          <div className={b.wall}>{TOOLS.slice(0, 24).map((t) => <ToolLogo key={t.id} tool={t} size="small" />)}</div></Link>
-        <Link data-glow className={`${b.tile} ${b.t2}`} href="/compare"><h3>Compare</h3><p>Two tools side by side, and which to pick.</p>
-          <div className={b.versus}><ToolLogo tool={toolOf("chatgpt")} /><em>or</em><ToolLogo tool={toolOf("claude")} /></div></Link>
-        <Link data-glow className={`${b.tile} ${b.t3}`} href={`/workflows/${job.slug}`}><h3>Workflows</h3><p>{WORKFLOWS.length} jobs from start to finish. This one: {job.title.toLowerCase().replace("youtube", "YouTube")}.</p>
-          <ol className={b.mini}>{job.steps.slice(0, 4).map((x) => <li key={x.title}><ToolLogo tool={toolOf(x.tool)} size="small" />{x.title}<small>{toolOf(x.tool).name}</small></li>)}</ol></Link>
-        <Link data-glow className={`${b.tile} ${b.t3}`} href="/services"><h3>Work with us</h3><p>We make the video, the website or the dashboard for you.</p>
-          <div className={b.pic}><img src="/studio-work/gig1-1-cover.webp" alt="" loading="lazy" /></div></Link>
-        {guides.length > 0 && <Link data-glow className={`${b.tile} ${styles.wide}`} href="/guides"><h3>Guides</h3><p>The newest picks, written down.</p>
-          <div className={b.paper}>{guides.map((g) => <span key={g.slug}>{g.title.replace(/ \(\d{4}\)/, "")}</span>)}</div></Link>}
+      <div className={b.rows}>
+        <article className={b.lane}>
+          <div><h3>Work with us</h3><p>We make the video, the website or the dashboard for you. You know the price before we start.</p>
+            <Link className={b.btn} href="/services">See what we make <ArrowRight size={17} aria-hidden="true" /></Link></div>
+          <figure><FilmLoop name={FILM.name} label={FILM.label} /><figcaption>{FILM.note}</figcaption></figure>
+        </article>
+        {!flagship && <article className={b.lane}>
+          <div><h3>GoClip</h3><p>One long video in, edited clips out, ready for Shorts, Reels and TikTok.</p>
+            <Link className={b.btn} href="/goclip" {...newTab("/goclip")}>{goclip.enter ? "Open GoClip" : "Opens soon, get in first"} <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+          <figure><div className={b.reel}>{ready().slice(0, 3).map((c) => <ClipPlayer key={c.id} id={c.id} title={c.title} />)}</div>
+            <figcaption>Clips cut from videos by {SOURCE.name}, who has no part in GOLIDE.</figcaption></figure>
+        </article>}
+        <article className={b.lane}>
+          <div><h3>AI tools</h3><p>{TOOLS.length} of them, each with its real price and its limits.</p>
+            <Link className={b.ghost} href="/ai-tools">See all {TOOLS.length} <ArrowRight size={17} aria-hidden="true" /></Link></div>
+          <div className={b.shelfOf}>
+            <ul>{HOME_TOOLS.map(toolOf).map((t) => <li key={t.id}><Link href={`/ai-tools/${t.id}`}><ToolLogo tool={t} /><span><b>{t.name}</b><small>{priceLine(t.id, t.free)}</small></span></Link></li>)}</ul>
+            <Link className={b.duel} href="/compare"><ToolLogo tool={toolOf("chatgpt")} size="small" /><ToolLogo tool={toolOf("claude")} size="small" /><span>Not sure which one? Compare two side by side</span><ArrowRight size={17} aria-hidden="true" /></Link>
+          </div>
+        </article>
+        <article className={b.lane}>
+          <div><h3>Workflows</h3><p>{WORKFLOWS.length} jobs from start to finish, each step with its tool and its prompt.</p>
+            <Link className={b.ghost} href="/workflows">See all {WORKFLOWS.length} <ArrowRight size={17} aria-hidden="true" /></Link></div>
+          <Link className={b.sheet} href={`/workflows/${job.slug}`}><b>{job.title}</b>
+            <ol>{job.steps.map((x) => <li key={x.title}><ToolLogo tool={toolOf(x.tool)} size="small" /><span>{x.title}</span><small>{toolOf(x.tool).name}</small></li>)}</ol></Link>
+        </article>
+        {guides.length > 0 && <article className={b.lane}>
+          <div><h3>Guides</h3><p>Which tool to pick and how to use it, written down.</p>
+            <Link className={b.ghost} href="/guides">Read the guides <ArrowRight size={17} aria-hidden="true" /></Link></div>
+          <ul className={b.reads}>{guides.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}><span>{g.title.replace(/ \(\d{4}\)/, "")}</span><ArrowRight size={18} aria-hidden="true" /></Link></li>)}</ul>
+        </article>}
       </div>
     </section>
 

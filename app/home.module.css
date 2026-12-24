@@ -71,9 +71,6 @@
 
 .sectionTitle,.blockHead h2,.founder h2,.contact h2{margin:0; font-size:clamp(28px,3vw,40px); line-height:1.15; font-weight:450; letter-spacing:-.025em}
 .listed{grid-column:1/-1}
-.wide{grid-column:1/-1; display:grid!important; grid-template-columns:1fr 1.6fr; align-items:center; min-height:0!important}
-.wide h3{align-self:end}.wide p{grid-column:1; align-self:start}.wide>div{grid-column:2; grid-row:1/3; margin:0!important; padding:0!important}
-@media (max-width:760px){.wide{display:flex!important}.wide h3,.wide p{align-self:start}.wide>div{padding-top:18px!important}}
 
 /* Shared block heading */
 .block{padding:0 0 96px}
