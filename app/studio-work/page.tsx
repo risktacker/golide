@@ -28,7 +28,7 @@ const SERVICES = [
 ];
 
 export default async function StudioWorkPage() {
-  const videos = await studioVideos();
+  const videos = (await studioVideos()).map((v) => ({ ...v, title: v.title.replace(/\s*#[^\s#]+/g, "").trim() || v.title }));   // the hashtags are for YouTube
   const long = videos.filter((v) => !v.short), shorts = videos.filter((v) => v.short).slice(0, 5), clips = studio().slice(0, 3);
   const [first, ...more] = long.slice(0, 5);
   const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`, still = (id: string, q = "hqdefault") => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
