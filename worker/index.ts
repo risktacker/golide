@@ -197,7 +197,7 @@ const worker = {
       return env.STUDIO.fetch(new Request(target, request), { redirect: "manual" });
     }
 
-    const film = url.pathname.match(/^\/films\/([a-z0-9-]{1,60})\.(mp4|jpg)$/);
+    const film = url.pathname.match(/^\/films\/([a-z0-9-]{1,60})\.(mp4|jpg|srt)$/);
     if (film) return filmFile(request, env, film[1], film[2]);
 
     return handler.fetch(request, env, ctx);
@@ -212,8 +212,9 @@ async function filmFile(request: Request, env: Env, name: string, kind: string):
   const head = await env.PAID?.head(key);
   if (!env.PAID || !head) return new Response("Not found", { status: 404 });
   const size = head.size;
-  const headers = new Headers({ "content-type": kind === "mp4" ? "video/mp4" : "image/jpeg", "accept-ranges": "bytes", etag: head.httpEtag,
+  const headers = new Headers({ "content-type": ({ mp4: "video/mp4", srt: "application/x-subrip" } as Record<string, string>)[kind] || "image/jpeg", "accept-ranges": "bytes", etag: head.httpEtag,
     "cache-control": "public, max-age=3600", "x-robots-tag": "noindex" });
+  if (new URL(request.url).searchParams.has("download")) headers.set("content-disposition", `attachment; filename="${name}.${kind}"`);
   const asked = request.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
   if (asked && (asked[1] || asked[2])) {
     const start = asked[1] ? Number(asked[1]) : Math.max(0, size - Number(asked[2]));

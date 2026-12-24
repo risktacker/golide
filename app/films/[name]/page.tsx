@@ -4,17 +4,26 @@ import { Mail } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import styles from "../films.module.css";
+import Share from "./share";
 
 // A film's own page (owner 2026-12-23): what a founder opens from our email. Unlisted: reached only by its link, never indexed.
 // The engine writes films/<name>.json, .mp4 and .jpg to golide-paid, so a new film needs no deploy here.
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ name: string }> };
-type Film = { product: string; site?: string; width?: number; height?: number; credit?: string };
+type Film = { product: string; site?: string; width?: number; height?: number; credit?: string; about?: string; kind?: string; format?: string; seconds?: number };
 
-async function film(name: string): Promise<Film | null> {
+type Shown = Film & { bytes: number; captions: boolean };
+const word = (v = "") => v.replace(/[^\p{L}\p{N}]+/gu, "");
+const clock = (n: number) => (n < 60 ? `${n} seconds` : `${Math.floor(n / 60)} min${n % 60 ? ` ${n % 60} s` : ""}`);
+const mb = (n: number) => (n / 1048576 < 10 ? (n / 1048576).toFixed(1) : String(Math.round(n / 1048576))) + " MB";
+/** The same caption as in Studio (golide-content-engine app/films.js). */
+const captionOf = (f: Film) => [`${f.product}${f.about ? `: ${f.about}` : ""}.`, f.site ? new URL(f.site).hostname.replace(/^www\./, "") : "", `#${word(f.product)}${f.kind ? ` #${word(f.kind)}` : ""}`].filter(Boolean).join("\n\n");
+
+async function film(name: string): Promise<Shown | null> {
   if (!/^[a-z0-9-]{1,60}$/.test(name)) return null;
-  const saved = await (env as unknown as { PAID?: R2Bucket }).PAID?.get(`films/${name}.json`);
-  return saved ? saved.json<Film>() : null;
+  const bucket = (env as unknown as { PAID?: R2Bucket }).PAID;
+  const [saved, video, srt] = await Promise.all([bucket?.get(`films/${name}.json`), bucket?.head(`films/${name}.mp4`), bucket?.head(`films/${name}.srt`)]);
+  return saved ? { ...(await saved.json<Film>()), bytes: video?.size || 0, captions: Boolean(srt) } : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -31,18 +40,21 @@ export default async function FilmPage({ params }: Props) {
   const f = await film(name);
   if (!f) notFound();
   const site = f.site && /^https:\/\//.test(f.site) ? f.site : null;
+  const full = f.format === "full";
+  const details: [string, string][] = [["Length", clock(f.seconds || 20)], ["Size", `${f.width || 1920} x ${f.height || 1080}, ${(f.width || 16) >= (f.height || 9) ? "widescreen" : "tall"}, MP4${f.bytes ? `, ${mb(f.bytes)}` : ""}`], ["Sound", full ? "Voice and music" : "Music, no voice"]];
   const mail = `mailto:studio@golidee.com?subject=${encodeURIComponent("A film for my product")}`;
   return <main className="neo-site">
     <Header />
     <section className={`shell ${styles.film}`}>
-      <h1 className={styles.title}>{f.product}, in one short film</h1>
+      <h1 className={styles.title}>{full ? `${f.product}, the full video` : `${f.product}, in ${f.seconds || 20} seconds`}</h1>
       <video className={styles.video} style={{ aspectRatio: `${f.width || 16} / ${f.height || 9}`, width: `min(100%, calc(78vh * ${(f.width || 16) / (f.height || 9)}))` }} src={`/films/${name}.mp4`} poster={`/films/${name}.jpg`} controls playsInline preload="metadata" />
-      <p className={styles.note}>We made this on our own to show what we do. GOLIDE is not affiliated with {site ? <a href={site} target="_blank" rel="noopener">{f.product}</a> : f.product}.{f.credit ? ` ${f.credit}.` : ""}</p>
-      <div className={styles.ask}>
+      <p className={styles.note}>{full ? "Made by GOLIDE for " : "We made this on our own to show what we do. GOLIDE is not affiliated with "}{site ? <a href={site} target="_blank" rel="noopener">{f.product}</a> : f.product}.{f.credit ? ` ${f.credit}.` : ""}</p>
+      <Share name={name} caption={captionOf(f)} details={details} captions={f.captions} />
+      {full ? null : <div className={styles.ask}>
         <h2>Want one for your product?</h2>
         <p>We learn what your product does best and build the film around that, in your colours, with your logo and your screens. The first one is free.</p>
         <a className={styles.primary} href={mail}><Mail size={17} aria-hidden="true" /> Ask for yours</a>
-      </div>
+      </div>}
     </section>
     <Footer />
   </main>;
