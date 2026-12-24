@@ -30,7 +30,7 @@ export default function WorkflowsBrowser() {
         const Icon = ROLE_ICON[w.role];
         const tools = [...new Set(w.steps.map((s) => s.tool))].map(toolById).filter((t) => t !== undefined);
         const prompts = w.steps.filter((s) => s.prompt).length;
-        return <article key={w.slug} className={styles.card}>
+        return <article data-glow key={w.slug} className={styles.card}>
           <div className={styles.cardIcons}><SaveButton id={w.slug} kind="flow" /></div>
           <div className={styles.cardTop}><span className={styles.roleIcon}><Icon size={22} aria-hidden="true" /></span><span className={`${styles.pill} ${styles.gold}`}>{w.role}</span></div>
           <h2 className={styles.wfTitle}><Link href={`/workflows/${w.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{w.title}</Link></h2>

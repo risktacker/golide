@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import AccountControl from "./account-control";
@@ -87,7 +87,7 @@ export default function MobileNav() {
           <a href="https://golidee.com/digital-products">Digital products</a>
           <a href="https://golidee.com/about">About</a>
           <a className="mobile-marketplace-link" href="https://golidee.com/pricing">
-            Get Pro <ArrowUpRight size={15}/>
+            Get Pro
           </a>
           <AdminStudioLink className="mobile-studio-link">Studio</AdminStudioLink>
           <AdminBusinessLink className="mobile-studio-link">Business: leads and orders</AdminBusinessLink>

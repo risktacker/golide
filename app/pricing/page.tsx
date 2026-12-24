@@ -48,7 +48,7 @@ export default async function Pricing() {
       <p className={b.fine}>Pro and Premium renew every 30 days. Cancel any time and keep access to the end of the period you paid for.</p>
     </section>
     <section className={`shell ${b.sec}`} style={{ paddingTop: 80 }}><h2>One job, one price</h2>
-      <div className={b.offers}>{[...lane("service"), ...lane("product")].map((o) => <Link key={o.id} className={b.offer} href={`/checkout/${o.id}`}>
+      <div className={b.offers}>{[...lane("service"), ...lane("product")].map((o) => <Link key={o.id} data-glow className={b.offer} href={`/checkout/${o.id}`}>
         <h3>{o.name}</h3><p>{o.summary}</p><footer><b>${o.priceUsd}</b><ArrowRight size={19} aria-hidden="true" /></footer></Link>)}</div>
       <p className={`${b.fine} ${b.text}`}>Make an AI tool? <Link href="/list-your-tool">List it on GOLIDE</Link> from ${lane("listing")[0].priceUsd}.</p>
     </section>

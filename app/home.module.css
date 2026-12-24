@@ -79,28 +79,20 @@
 .block{padding:0 0 96px}
 .blockHead{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:32px}
 
-/* Products */
-.productGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px}
-.product{display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--surface); text-decoration:none}
-.productSolo .product{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-/* Product renders are 3D objects: the whole object always shows, never cropped. */
-.productImage{position:relative; aspect-ratio:4/3; overflow:hidden;
-  background:radial-gradient(70% 60% at 50% 45%,var(--stage-glow),transparent 70%),var(--stage)}
-.productImage img{position:absolute; inset:24px; width:calc(100% - 48px); height:calc(100% - 48px); object-fit:contain; object-position:center; transition:transform .4s}
-/* The ground shadow is a soft gradient under the object, not a CSS filter (owner 2026-12-08): on iOS Safari a CSS filter on
-   an element below the screen paints a black box at the top-left of the page (WebKit bug 314999). */
-.productImage::after{content:""; position:absolute; left:22%; right:22%; bottom:16px; height:28px; border-radius:50%;
-  background:radial-gradient(closest-side,var(--stage-shadow),transparent); pointer-events:none; z-index:0}
-.productImage img{z-index:1}
-.product:hover .productImage img{transform:translateY(-4px)}
-@media (prefers-reduced-motion:reduce){.productImage img{transition:none}}
-.productBody{display:flex; flex-direction:column; gap:12px; padding:32px}
-.productSolo .productBody{justify-content:center; padding:44px}
-.productShelf{color:var(--muted); font-size:14px}
-.productBody h3{margin:0; font-size:28px; line-height:1.15; font-weight:450; letter-spacing:-.02em}
-.productBody p{margin:0; color:var(--muted); font-size:16px; line-height:1.6}
-.productCta{display:inline-flex; align-items:center; gap:6px; margin-top:8px; color:var(--accent); font-size:15px; font-weight:500}
-.product:hover .productCta{text-decoration:underline; text-underline-offset:4px}
+/* Books and digital products: one card, the whole card is the button */
+.shelf{display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); align-items:center; gap:24px; overflow:hidden; border:1px solid var(--line); border-radius:22px;
+  background:radial-gradient(60% 90% at 72% 50%,var(--stage-glow),transparent 70%),var(--stage); text-decoration:none}
+.shelfCopy{padding:44px 0 44px 48px}
+.shelfCopy h2{margin:0; font-size:clamp(28px,3vw,40px); line-height:1.12; font-weight:450; letter-spacing:-.025em; text-wrap:balance}
+.shelfCopy p{margin:12px 0 24px; color:var(--muted); font-size:16.5px; line-height:1.5}
+.shelfGo{display:inline-flex; align-items:center; gap:8px; color:var(--accent); font-size:17px; font-weight:600}
+.shelfGo svg{transition:transform .25s} .shelf:hover .shelfGo svg{transform:translateX(5px)}
+.covers{display:flex; align-items:center; justify-content:center; padding:34px 34px 34px 0}
+.covers img{flex:0 1 38%; min-width:0; width:38%; height:300px; object-fit:contain; transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.covers img:not(:first-child){margin-left:-5%} .covers img:nth-child(2){z-index:1; height:340px}
+@media (hover:hover){.shelf:hover .covers img:first-child{transform:translateX(-10px) rotate(-3deg)} .shelf:hover .covers img:nth-child(2){transform:translateY(-8px)} .shelf:hover .covers img:nth-child(3){transform:translateX(10px) rotate(3deg)}}
+@media (max-width:860px){.shelf{grid-template-columns:1fr; gap:0}.shelfCopy{order:2; padding:4px 24px 28px}.covers{padding:26px 10px 14px}.covers img{height:190px}.covers img:nth-child(2){height:215px}}
+@media (prefers-reduced-motion:reduce){.covers img,.shelfGo svg{transition:none}}
 
 /* Research */
 .researchGrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px}
@@ -123,8 +115,6 @@
 @media (max-width:960px){
   .hero{grid-template-columns:1fr; gap:28px; padding:36px 0 56px}
   .mark{order:-1; justify-self:start; width:140px}
-  .productSolo .product{grid-template-columns:1fr}
-  .productSolo .productBody{padding:28px}
   .researchGrid{grid-template-columns:1fr; gap:32px}
   .founder{grid-template-columns:1fr; gap:24px}
   .founderPhoto{width:120px}

@@ -103,7 +103,7 @@ export default async function StudioWorkPage() {
 
     <section className={`shell ${styles.block}`} id="order">
       <h2>Have it done for you</h2>
-      <div className={styles.grid}>{SERVICES.map((s) => <article className={styles.card} key={s.id}>
+      <div className={styles.grid}>{SERVICES.map((s) => <article data-glow className={styles.card} key={s.id}>
         <h3>{s.title}</h3><p className={styles.price}>{s.price}</p><p>{s.text}</p>
         <a className={styles.primary} href={MAIL(s.title)}><Mail size={16} aria-hidden="true" /> Ask for this</a>
         <a className={styles.link} href={FIVERR} target="_blank" rel="noopener">Or order on Fiverr <ArrowUpRight size={14} aria-hidden="true" /></a>

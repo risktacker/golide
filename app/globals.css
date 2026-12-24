@@ -1005,3 +1005,24 @@ h1 em,h2 em,h3 em{font-style:normal}
 .mobile-menu-backdrop{z-index:90}.mobile-menu-panel{z-index:91}
 
 @media(min-width:601px) and (max-width:960px){.footer-top{grid-template-columns:1fr;gap:44px}.footer-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Card glow (owner 2026-12-24): one hover for every card on the site. The card lifts, its edge turns gold, and a soft light
+   glows behind it and under the pointer. Plain gradients and shadows only: no CSS filter (Safari paints those black). */
+[data-glow]{--glow:233,196,106; position:relative; transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .28s}
+[data-theme="light"] [data-glow]{--glow:190,142,34}
+[data-glow]::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .28s;
+  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,0%),rgba(var(--glow),.17),transparent 70%)}
+[data-glow][data-lit]{border-color:rgba(var(--glow),.75)!important; box-shadow:0 0 0 1px rgba(var(--glow),.25),0 18px 60px -14px rgba(var(--glow),.42)!important}
+[data-glow][data-lit]::after{opacity:1}
+@media (hover:hover){
+  [data-glow]:hover{z-index:2; transform:translateY(-5px); border-color:rgba(var(--glow),.75)!important; box-shadow:0 0 0 1px rgba(var(--glow),.25),0 22px 70px -14px rgba(var(--glow),.5)!important}
+  [data-glow]:hover::after{opacity:1}
+}
+[data-glow]:active{transform:scale(.99)}
+@media (prefers-reduced-motion:reduce){[data-glow],[data-glow]::after{transition:none} [data-glow]:hover,[data-glow]:active{transform:none}}
+
+/* The directories' own badges, in one row that never grows taller: more of them scroll sideways. */
+.footer-badges{display:flex; align-items:center; gap:10px; overflow-x:auto; padding:22px 0; border-top:1px solid var(--line); scrollbar-width:none}
+.footer-badges::-webkit-scrollbar{display:none}
+.footer-badges a{flex:none; display:block; border-radius:8px} .footer-badges img{display:block; height:34px; width:auto}
+.footer-badges a:focus-visible{outline:2px solid var(--gold); outline-offset:2px}

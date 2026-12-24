@@ -57,7 +57,7 @@ export default function ToolsBrowser({ partners = [] }: { partners?: string[] })
         const p = PROFILES[t.id];
         const n = usedIn(t.id);
         const from = startingPrice(p);
-        return <article key={t.id} className={styles.card} id={t.id}>
+        return <article data-glow key={t.id} className={styles.card} id={t.id}>
           <div className={styles.cardIcons}><CompareButton id={t.id} /><SaveButton id={t.id} /></div>
           <div className={styles.cardTop}>
             <ToolLogo tool={t} />

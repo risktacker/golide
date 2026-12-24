@@ -133,7 +133,7 @@ export default async function StudioShowcase() {
         {courses.map((c) => {
           const out = c.parts.filter((p) => p.video);
           const cover = out[0]?.video?.id;
-          return <details key={c.name} className={styles.courseCard}>
+          return <details data-glow key={c.name} className={styles.courseCard}>
             <summary>
               <span className={styles.cover}>{cover ? <img src={`https://i.ytimg.com/vi/${cover}/hqdefault.jpg`} alt="" loading="lazy" /> : <b>{c.parts.length}</b>}</span>
               <span className={styles.cbody}>

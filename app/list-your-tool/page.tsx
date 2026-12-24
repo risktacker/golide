@@ -49,7 +49,7 @@ export default function ListYourTool() {
     <section className={`shell ${b.sec} ${b.last}`} style={{ paddingTop: 80 }}>
       <h2>Two ways in</h2>
       <div className={b.pair}>
-        {[listing, featured].map((o) => <div key={o.id} className={b.plan}>
+        {[listing, featured].map((o) => <div data-glow key={o.id} className={b.plan}>
           <h3>{o.id === "listing" ? "Listing" : "Featured"}</h3>
           <div className={b.cost}>${o.priceUsd}<small>{o.interval === "month" ? "/month" : "once"}</small></div>
           <p>{o.id === "listing" ? "The page above, for your tool." : "The listing, and first place in your category."}</p>

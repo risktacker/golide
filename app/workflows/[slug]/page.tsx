@@ -54,7 +54,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
       <section className={styles.section}>
         <h2>Tools in this workflow</h2>
         <div className={styles.grid}>
-          {tools.map((t) => <article key={t.id} className={styles.card}>
+          {tools.map((t) => <article data-glow key={t.id} className={styles.card}>
             <div className={styles.cardTop}><ToolLogo tool={t} /><div><h2><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h2>
               <div className={styles.pills}><span className={styles.pill}>{PROFILES[t.id]?.pricing.model}</span></div></div></div>
             <p className={styles.desc}>{PROFILES[t.id]?.tagline || t.does}</p>

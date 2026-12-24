@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { newTab } from "./new-tab";
 
 // One Studio link for everyone (owner 2026-12-13): the owner signed in with an admin email goes to the admin Studio,
 // everyone else to the public showcase of what Studio makes. adminOnly keeps the old behaviour where a public link
@@ -19,5 +20,6 @@ export default function AdminStudioLink({ className, children = "Studio", adminO
   }, []);
 
   if (!isAdmin && adminOnly) return null;
-  return <a className={className} href={isAdmin ? "https://studio.golidee.com/" : "https://golidee.com/studio-work"}>{children}</a>;
+  const href = isAdmin ? "https://studio.golidee.com/" : "https://golidee.com/studio-work";
+  return <a className={className} href={href} {...newTab(href)}>{children}</a>;
 }

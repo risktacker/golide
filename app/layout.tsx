@@ -1,3 +1,4 @@
+import { THEME_BOOT } from "./theme";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { EntrySplash } from "./golide-loader";
@@ -32,7 +33,7 @@ export default function RootLayout({
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('golide-theme');if(t==='dark'){document.documentElement.dataset.theme='dark';document.documentElement.classList.add('dark')}if(!sessionStorage.getItem('golide-splash')&&!/^\\/(auth|login)/.test(location.pathname)){document.documentElement.dataset.splash='1'}}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT + "if(!sessionStorage.getItem('golide-splash')&&!/^https:\\/\\/([a-z]+\\.)?golidee\\.com/.test(document.referrer)&&!/^\\/(auth|login)/.test(location.pathname)){document.documentElement.dataset.splash='1'}}catch(e){}" }} />
         <link rel="icon" href="/favicon.ico?v=20261006" sizes="any" />
         <link rel="icon" href="/brand/favicon.png?v=20261006" sizes="512x512" type="image/png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006" />

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { TOOLS, WORKFLOWS } from "./ai/data";
 import { Footer, Header } from "./shared";
 import { listPublishedProducts } from "./ventures/market-systems/market-data";
-import { marketplaceProductPath } from "./ventures/market-systems/market-links";
 import styles from "./home.module.css";
 import BlocksGrid from "./free/blocks-grid";
 import { loadBlocks } from "./free/blocks";
@@ -18,6 +17,7 @@ import ToolLogo from "./ai/logo";
 import { listArticles } from "./guides/articles";
 import { goclipMode } from "./golide-goclip";
 import b from "./biz.module.css";
+import { newTab } from "./new-tab";
 
 // The free 3D blocks shown on the front page (the rest are one click away on /free).
 const HOME_BLOCKS = ["glass-laptop", "hero-robot", "metaphor-scales", "hero-padlock"];
@@ -55,10 +55,10 @@ function HeroMark() {
 }
 
 export default async function Home() {
-  // Featured products first (set in Manage), then the newest. Up to three.
-  const products = (await listPublishedProducts())
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.createdAt - a.createdAt)
-    .slice(0, 3);
+  // One card for every book and product (owner 2026-12-24): it never grows, however many there are. Its three covers are the
+  // featured ones (set in Manage), then the newest.
+  const products = (await listPublishedProducts()).sort((a, b) => Number(b.featured) - Number(a.featured) || b.createdAt - a.createdAt);
+  const covers = products.filter((x) => x.imageUrl).slice(0, 3);
   const [allBlocks, goclip, guides] = await Promise.all([loadBlocks(), goclipMode((await headers()).get("cookie") || ""), listArticles(3).catch(() => [])]);
   const flagship = goclip.mode === "open";          // GoClip leads the page from the day it opens (owner 2026-12-24)
   const job = WORKFLOWS[0], toolOf = (id: string) => TOOLS.find((t) => t.id === id)!;
@@ -79,7 +79,7 @@ export default async function Home() {
         <div className={styles.heroLinks}>
           <Link href="/workflows">Workflows</Link>
           <Link href="/compare">Compare tools</Link>
-          {flagship && <Link href="/goclip">GoClip</Link>}
+          {flagship && <Link href="/goclip" {...newTab("/goclip")}>GoClip</Link>}
           <Link href="/services">Have it done</Link>
           <a href="#studio">Free course</a>
         </div>
@@ -94,7 +94,7 @@ export default async function Home() {
           <p className={b.flagName}>Go<span>Clip</span></p>
           <h2 id="goclip-title">One long video in. Edited clips out.</h2>
           <p>It finds the best moments, cuts them for Shorts, Reels and TikTok, and edits every one with captions and motion graphics.</p>
-          <div className={b.row}><Link className={b.btn} href="/goclip">Start with 60 free minutes</Link></div>
+          <div className={b.row}><Link className={b.btn} href="/goclip" {...newTab("/goclip")}>Start with 60 free minutes <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
         </div>
         <div className={b.phones}>
           <video src="/studio-work/goclip-tjr.mp4" poster="/studio-work/goclip-tjr.jpg" muted loop playsInline autoPlay preload="none" aria-label="A clip made with GoClip" />
@@ -106,15 +106,15 @@ export default async function Home() {
     <section className={`shell ${styles.block}`} id="everything" aria-labelledby="everything-title" data-roadmap="What we do">
       <div className={styles.blockHead}><h2 id="everything-title">Everything GOLIDE does, in one place.</h2></div>
       <div className={b.bento}>
-        <Link className={`${b.tile} ${b.t4}`} href="/ai-tools"><h3>AI tools</h3><p>{TOOLS.length} of them, each with its real price and its limits.</p>
+        <Link data-glow className={`${b.tile} ${b.t4}`} href="/ai-tools"><h3>AI tools</h3><p>{TOOLS.length} of them, each with its real price and its limits.</p>
           <div className={b.wall}>{TOOLS.slice(0, 24).map((t) => <ToolLogo key={t.id} tool={t} size="small" />)}</div></Link>
-        <Link className={`${b.tile} ${b.t2}`} href="/compare"><h3>Compare</h3><p>Two tools side by side, and which to pick.</p>
+        <Link data-glow className={`${b.tile} ${b.t2}`} href="/compare"><h3>Compare</h3><p>Two tools side by side, and which to pick.</p>
           <div className={b.versus}><ToolLogo tool={toolOf("chatgpt")} /><em>or</em><ToolLogo tool={toolOf("claude")} /></div></Link>
-        <Link className={`${b.tile} ${b.t3}`} href={`/workflows/${job.slug}`}><h3>Workflows</h3><p>{WORKFLOWS.length} jobs from start to finish. This one: {job.title.toLowerCase().replace("youtube", "YouTube")}.</p>
+        <Link data-glow className={`${b.tile} ${b.t3}`} href={`/workflows/${job.slug}`}><h3>Workflows</h3><p>{WORKFLOWS.length} jobs from start to finish. This one: {job.title.toLowerCase().replace("youtube", "YouTube")}.</p>
           <ol className={b.mini}>{job.steps.slice(0, 4).map((x) => <li key={x.title}><ToolLogo tool={toolOf(x.tool)} size="small" />{x.title}<small>{toolOf(x.tool).name}</small></li>)}</ol></Link>
-        <Link className={`${b.tile} ${b.t3}`} href="/services"><h3>Work with us</h3><p>We make the video, the website or the dashboard for you.</p>
+        <Link data-glow className={`${b.tile} ${b.t3}`} href="/services"><h3>Work with us</h3><p>We make the video, the website or the dashboard for you.</p>
           <div className={b.pic}><img src="/studio-work/gig1-1-cover.webp" alt="" loading="lazy" /></div></Link>
-        {guides.length > 0 && <Link className={`${b.tile} ${styles.wide}`} href="/guides"><h3>Guides</h3><p>The newest picks, written down.</p>
+        {guides.length > 0 && <Link data-glow className={`${b.tile} ${styles.wide}`} href="/guides"><h3>Guides</h3><p>The newest picks, written down.</p>
           <div className={b.paper}>{guides.map((g) => <span key={g.slug}>{g.title.replace(/ \(\d{4}\)/, "")}</span>)}</div></Link>}
       </div>
     </section>
@@ -127,23 +127,14 @@ export default async function Home() {
     <StudioShowcase />
 
     {products.length > 0 && <section className={`shell ${styles.block}`} id="digital-products" aria-labelledby="products-title" data-roadmap="Products">
-      <div className={styles.blockHead}>
-        <h2 id="products-title">Books and digital products</h2>
-        <Link className={styles.textLink} href="/digital-products">All products <ArrowRight size={16} aria-hidden="true" /></Link>
-      </div>
-      <div className={products.length === 1 ? styles.productSolo : styles.productGrid}>
-        {products.map((product) => <Link className={styles.product} href={marketplaceProductPath(product.slug)} key={product.id}>
-          <div className={styles.productImage}>
-            {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : null}
-          </div>
-          <div className={styles.productBody}>
-            <span className={styles.productShelf}>{product.shelf}{product.format ? `, ${product.format.toLowerCase()}` : ""}</span>
-            <h3>{product.name}</h3>
-            <p>{product.summary}</p>
-            <span className={styles.productCta}>{product.priceText ? `${product.priceText}. ` : ""}See the product <ArrowRight size={16} aria-hidden="true" /></span>
-          </div>
-        </Link>)}
-      </div>
+      <Link data-glow className={styles.shelf} href="/digital-products">
+        <div className={styles.shelfCopy}>
+          <h2 id="products-title">Books and digital products</h2>
+          <p>Made by GOLIDE, sold on Whop and Amazon.</p>
+          <span className={styles.shelfGo}>See all {products.length > 1 ? products.length : ""} <ArrowRight size={18} aria-hidden="true" /></span>
+        </div>
+        <div className={styles.covers}>{covers.map((x) => <img key={x.id} src={x.imageUrl} alt={x.name} loading="lazy" />)}</div>
+      </Link>
     </section>}
 
     <section className={`shell ${freeStyles.wrap}`} id="free-3d" aria-labelledby="free-3d-title" data-roadmap="Free 3D" style={{ paddingBlock: "0 96px" }}>

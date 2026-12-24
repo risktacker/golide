@@ -4,7 +4,7 @@ import b from "./biz.module.css";
 
 // Free, Pro and Premium as one board. `short` (the front page) keeps to the price, the promise and the button.
 export default function PlanBoard({ current = "", short = false }: { current?: string; short?: boolean }) {
-  return <div className={b.plans}>{PLANS.map((p) => <div key={p.id} className={`${b.plan} ${p.id === "pro" ? b.hot : ""}`}>
+  return <div className={b.plans}>{PLANS.map((p) => <div data-glow key={p.id} className={`${b.plan} ${p.id === "pro" ? b.hot : ""}`}>
     <h3>{p.name}</h3>
     <div className={b.cost}>{p.price}<small>{p.per}</small></div>
     <p>{p.line}</p>
