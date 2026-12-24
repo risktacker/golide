@@ -9,7 +9,7 @@ import styles from "../films.module.css";
 // The engine writes films/<name>.json, .mp4 and .jpg to golide-paid, so a new film needs no deploy here.
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ name: string }> };
-type Film = { product: string; site?: string; width?: number; height?: number };
+type Film = { product: string; site?: string; width?: number; height?: number; credit?: string };
 
 async function film(name: string): Promise<Film | null> {
   if (!/^[a-z0-9-]{1,60}$/.test(name)) return null;
@@ -37,7 +37,7 @@ export default async function FilmPage({ params }: Props) {
     <section className={`shell ${styles.film}`}>
       <h1 className={styles.title}>{f.product}, in one short film</h1>
       <video className={styles.video} style={{ aspectRatio: `${f.width || 16} / ${f.height || 9}`, width: `min(100%, calc(78vh * ${(f.width || 16) / (f.height || 9)}))` }} src={`/films/${name}.mp4`} poster={`/films/${name}.jpg`} controls playsInline preload="metadata" />
-      <p className={styles.note}>We made this on our own to show what we do. GOLIDE is not affiliated with {site ? <a href={site} target="_blank" rel="noopener">{f.product}</a> : f.product}.</p>
+      <p className={styles.note}>We made this on our own to show what we do. GOLIDE is not affiliated with {site ? <a href={site} target="_blank" rel="noopener">{f.product}</a> : f.product}.{f.credit ? ` ${f.credit}.` : ""}</p>
       <div className={styles.ask}>
         <h2>Want one for your product?</h2>
         <p>We learn what your product does best and build the film around that, in your colours, with your logo and your screens. The first one is free.</p>
