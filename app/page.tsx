@@ -14,7 +14,6 @@ import ScrollRoadmap from "./scroll-roadmap";
 import ListedOn from "./listed-on";
 import PlanBoard from "./plan-board";
 import ToolLogo from "./ai/logo";
-import { listArticles } from "./guides/articles";
 import { goclipMode } from "./golide-goclip";
 import b from "./biz.module.css";
 import { newTab } from "./new-tab";
@@ -68,7 +67,7 @@ export default async function Home() {
   // featured ones (set in Manage), then the newest.
   const products = (await listPublishedProducts()).sort((a, b) => Number(b.featured) - Number(a.featured) || b.createdAt - a.createdAt);
   const covers = products.filter((x) => x.imageUrl).slice(0, 3);
-  const [allBlocks, goclip, guides] = await Promise.all([loadBlocks(), goclipMode((await headers()).get("cookie") || ""), listArticles(3).catch(() => [])]);
+  const [allBlocks, goclip] = await Promise.all([loadBlocks(), goclipMode((await headers()).get("cookie") || "")]);
   const flagship = goclip.mode === "open";          // GoClip leads the page from the day it opens (owner 2026-12-24)
   const job = WORKFLOWS[0], toolOf = (id: string) => TOOLS.find((t) => t.id === id)!;
 
@@ -140,11 +139,6 @@ export default async function Home() {
           <Link className={b.sheet} href={`/workflows/${job.slug}`}><b>{job.title}</b>
             <ol>{job.steps.map((x) => <li key={x.title}><ToolLogo tool={toolOf(x.tool)} size="small" /><span>{x.title}</span><small>{toolOf(x.tool).name}</small></li>)}</ol></Link>
         </article>
-        {guides.length > 0 && <article className={b.lane}>
-          <div><h3>Guides</h3><p>Which tool to pick and how to use it, written down.</p>
-            <Link className={b.ghost} href="/guides">Read the guides <ArrowRight size={17} aria-hidden="true" /></Link></div>
-          <ul className={b.reads}>{guides.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}><span>{g.title.replace(/ \(\d{4}\)/, "")}</span><ArrowRight size={18} aria-hidden="true" /></Link></li>)}</ul>
-        </article>}
       </div>
     </section>
 

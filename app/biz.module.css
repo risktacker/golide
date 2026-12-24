@@ -104,14 +104,12 @@
 .reel{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
 .shelfOf ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 40px}
 .shelfOf li a{display:flex; align-items:center; gap:16px; padding:15px 0; border-bottom:1px solid var(--b-line); color:var(--b-ink)!important; text-decoration:none!important}
-.shelfOf li span:last-child{display:grid; gap:2px; min-width:0} .shelfOf b{font-size:18px; font-weight:600; letter-spacing:-.01em} .shelfOf small{font-size:14.5px; color:var(--b-soft)} .shelfOf li a:hover b,.reads a:hover span,.sheet:hover>b{color:var(--b-gold)}
+.shelfOf li span:last-child{display:grid; gap:2px; min-width:0} .shelfOf b{font-size:18px; font-weight:600; letter-spacing:-.01em} .shelfOf small{font-size:14.5px; color:var(--b-soft)} .shelfOf li a:hover b,.sheet:hover>b{color:var(--b-gold)}
 .duel{display:flex; align-items:center; gap:8px; margin-top:22px; font-size:15.5px; font-weight:550; color:var(--b-ink)!important; text-decoration:none!important} .duel>span:nth-of-type(3){margin-left:6px} .duel svg{flex:none; color:var(--b-gold)}
 .sheet{display:block; padding:28px 32px; border:1px solid var(--b-line); border-radius:20px; background:var(--b-card); color:var(--b-ink)!important; text-decoration:none!important} .sheet>b{font-size:20px; font-weight:600; letter-spacing:-.02em}
 .sheet ol{list-style:none; margin:18px 0 0; padding:0; display:grid; gap:14px} .sheet li{display:flex; align-items:center; gap:14px; font-size:16.5px} .sheet small{margin-left:auto; font-size:14.5px; color:var(--b-soft)}
-.reads{list-style:none; margin:0; padding:0} .reads li+li{border-top:1px solid var(--b-line)}
-.reads a{display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 0; font-size:clamp(17px,1.7vw,21px); line-height:1.35; font-weight:550; letter-spacing:-.015em; color:var(--b-ink)!important; text-decoration:none!important} .reads svg{flex:none; color:var(--b-gold)}
 @media (max-width:860px){.lane{grid-template-columns:minmax(0,1fr); gap:26px; padding:44px 0}.lane p{margin-bottom:20px}}
-@media (max-width:520px){.reel{gap:8px}.shelfOf ul{grid-template-columns:minmax(0,1fr)}.shelfOf li a{padding:12px 0}.sheet{padding:22px 18px}.sheet li{font-size:15.5px; gap:11px}.reads a{padding:18px 0}.lane .btn,.lane .ghost{width:100%}}
+@media (max-width:520px){.reel{gap:8px}.shelfOf ul{grid-template-columns:minmax(0,1fr)}.shelfOf li a{padding:12px 0}.sheet{padding:22px 18px}.sheet li{font-size:15.5px; gap:11px}.lane .btn,.lane .ghost{width:100%}}
 
 /* the flagship */
 .flag{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:40px; align-items:center; padding:52px 56px; border-radius:28px; border:1px solid var(--b-line); background:radial-gradient(90% 120% at 90% 0,var(--b-wash),transparent 60%),var(--b-card); overflow:hidden}
