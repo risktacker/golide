@@ -36,7 +36,7 @@
 .textLink:hover{color:var(--text)!important}
 
 /* Hero */
-.hero{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:center; gap:56px; padding:64px 0 80px}
+.hero{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:center; gap:20px 56px; padding:64px 0 96px}
 .heroCopy h1{max-width:22ch; margin:0 0 16px; font-family:var(--font-body); font-size:clamp(30px,3.3vw,46px); line-height:1.12; font-weight:650; letter-spacing:-.025em; text-wrap:balance}
 /* Owner 2026-12-10: a plain, readable hero with one useful thing to do: search the tools. */
 .heroSearch{display:flex; align-items:center; gap:10px; max-width:560px; margin-top:28px; padding:6px 6px 6px 16px; border:1px solid var(--line);
@@ -69,22 +69,11 @@
 }
 @media (prefers-reduced-motion:reduce){.mark circle{animation:none}}
 
-/* Everything GOLIDE does */
-.doorsSection{padding:24px 0 96px}
-.doorsSection h2,.sectionTitle,.blockHead h2,.founder h2,.contact h2{margin:0; font-size:clamp(28px,3vw,40px); line-height:1.15; font-weight:450; letter-spacing:-.025em}
-.doors{margin:36px 0 0; padding:0; list-style:none; border-top:1px solid var(--line)}
-.doors li{border-bottom:1px solid var(--line)}
-.door{display:grid; grid-template-columns:200px minmax(0,1fr) 150px 28px; align-items:center; gap:28px; padding:30px 8px; text-decoration:none; transition:background .2s}
-.door:hover{background:var(--surface)}
-.doorName{font-size:24px; font-weight:450; letter-spacing:-.015em}
-.doorText{max-width:58ch; color:var(--muted); font-size:16px; line-height:1.55}
-.status,.statusLive{display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:14px}
-.status::before,.statusLive::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.5}
-.statusLive{color:var(--live)}
-.statusLive::before{opacity:1}
-.doorArrow{color:var(--muted); transition:transform .2s,color .2s}
-.door:hover .doorArrow{color:var(--accent); transform:translate(2px,-2px)}
-@media (prefers-reduced-motion:reduce){.door,.doorArrow{transition:none}}
+.sectionTitle,.blockHead h2,.founder h2,.contact h2{margin:0; font-size:clamp(28px,3vw,40px); line-height:1.15; font-weight:450; letter-spacing:-.025em}
+.listed{grid-column:1/-1}
+.wide{grid-column:1/-1; display:grid!important; grid-template-columns:1fr 1.6fr; align-items:center; min-height:0!important}
+.wide h3{align-self:end}.wide p{grid-column:1; align-self:start}.wide>div{grid-column:2; grid-row:1/3; margin:0!important; padding:0!important}
+@media (max-width:760px){.wide{display:flex!important}.wide h3,.wide p{align-self:start}.wide>div{padding-top:18px!important}}
 
 /* Shared block heading */
 .block{padding:0 0 96px}
@@ -134,11 +123,6 @@
 @media (max-width:960px){
   .hero{grid-template-columns:1fr; gap:28px; padding:36px 0 56px}
   .mark{order:-1; justify-self:start; width:140px}
-  .door{grid-template-columns:minmax(0,1fr) 24px; gap:8px 16px; padding:24px 4px}
-  .doorName{grid-column:1}
-  .doorText{grid-column:1}
-  .status,.statusLive{grid-column:1}
-  .doorArrow{grid-column:2; grid-row:1}
   .productSolo .product{grid-template-columns:1fr}
   .productSolo .productBody{padding:28px}
   .researchGrid{grid-template-columns:1fr; gap:32px}

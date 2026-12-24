@@ -1,0 +1,120 @@
+/* One language for the business pages (owner 2026-12-24): pricing, services, list your tool, how we earn, checkout and
+   the front page's business sections. Explained with things you can see, each fact said once. */
+.page{--b-ink:#ecedef; --b-soft:#a7abb4; --b-line:rgba(255,255,255,.1); --b-card:#14161b; --b-lift:#1b1e25; --b-gold:#e9c46a; --b-on:#17130a; --b-wash:rgba(233,196,106,.09); --b-ok:#86c79f; color:var(--b-ink)}
+:global([data-theme="light"]) .page{--b-ink:#101113; --b-soft:#5b5f69; --b-line:rgba(16,17,19,.11); --b-card:#fff; --b-lift:#f1f1f3; --b-gold:#8f6c17; --b-on:#fff; --b-wash:rgba(157,120,31,.08); --b-ok:#2f7447}
+.page a:focus-visible,.page button:focus-visible,.page summary:focus-visible{outline:2px solid var(--b-gold); outline-offset:3px; border-radius:8px}
+.head{padding:64px 0 36px}
+.head h1,.h1{margin:0; max-width:18ch; font-size:clamp(34px,5vw,60px); line-height:1.04; letter-spacing:-.035em; font-weight:600; text-wrap:balance}
+.head p{margin:16px 0 0; max-width:52ch; font-size:18px; line-height:1.55; color:var(--b-soft)}
+.head a,.text a{color:inherit; text-decoration:underline; text-decoration-color:var(--b-gold); text-underline-offset:4px}
+.sec{padding:52px 0 0} .last{padding-bottom:110px}
+.sec h2,.h2{margin:0 0 22px; font-size:clamp(24px,2.8vw,34px); line-height:1.15; letter-spacing:-.025em; font-weight:550}
+.soft{color:var(--b-soft)} .fine{margin:16px 0 0; font-size:14px; line-height:1.5; color:var(--b-soft)}
+.btn,.ghost{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; box-sizing:border-box; padding:0 20px; border-radius:12px; font-size:15.5px; font-weight:600; text-decoration:none!important; white-space:nowrap}
+.btn{background:var(--b-gold); color:var(--b-on)!important} .btn:hover{filter:brightness(1.07)}
+.ghost{border:1.5px solid var(--b-line); color:var(--b-ink)!important} .ghost:hover{border-color:var(--b-gold)}
+.row{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px}
+.card{border:1px solid var(--b-line); border-radius:20px; background:var(--b-card)}
+.ticks{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.ticks li{position:relative; padding-left:26px; font-size:15.5px; line-height:1.45}
+.ticks li::before{content:""; position:absolute; left:2px; top:.38em; width:11px; height:6px; border-left:2px solid var(--b-gold); border-bottom:2px solid var(--b-gold); transform:rotate(-45deg)}
+
+/* plans: three columns of one board, Pro raised */
+.plans{display:grid; grid-template-columns:1fr 1.12fr 1fr; align-items:center}
+.plan{display:flex; flex-direction:column; gap:8px; padding:30px 28px; border:1px solid var(--b-line); background:var(--b-card)}
+.plan:first-child{border-radius:20px 0 0 20px; border-right:0} .plan:last-child{border-radius:0 20px 20px 0; border-left:0}
+.hot{padding-block:44px; border:2px solid var(--b-gold); border-radius:22px; background:linear-gradient(var(--b-wash),transparent 70%),var(--b-card)}
+.plan h3{margin:0; font-size:19px; font-weight:600}
+.cost{display:flex; align-items:baseline; gap:4px; font-size:46px; line-height:1; font-weight:650; letter-spacing:-.04em; font-variant-numeric:tabular-nums} .cost small{font-size:15px; font-weight:400; letter-spacing:0; color:var(--b-soft)}
+.plan>p{margin:0 0 10px; color:var(--b-soft); font-size:15.5px; line-height:1.45}
+.plan .adds{margin:14px 0 2px; font-size:13.5px; color:var(--b-soft)}
+.plan .btn,.plan .ghost{width:100%}
+.mine{display:flex; align-items:center; justify-content:center; min-height:46px; border-radius:12px; background:var(--b-lift); font-weight:600}
+@media (max-width:860px){.plans{grid-template-columns:1fr; gap:14px}.plan,.plan:first-child,.plan:last-child{border:1px solid var(--b-line); border-radius:20px; padding:24px 22px}.plan.hot{border:2px solid var(--b-gold); order:-1}}
+
+/* offers: a name, what it is, the price as the button */
+.offers{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px}
+.offer{display:grid; grid-template-rows:auto 1fr auto; gap:8px; padding:22px; border:1px solid var(--b-line); border-radius:18px; background:var(--b-card); color:inherit!important; text-decoration:none!important; transition:border-color .2s}
+.offer:hover{border-color:var(--b-gold)}
+.offer h3{margin:0; font-size:18px; font-weight:600} .offer p{margin:0; color:var(--b-soft); font-size:15px; line-height:1.5}
+.offer footer{display:flex; align-items:center; justify-content:space-between; margin-top:10px; border:0; font-size:15px; font-weight:600} .offer footer b{font-size:24px; letter-spacing:-.02em}
+
+/* the full comparison, only when asked for */
+.more{margin-top:22px; border:1px solid var(--b-line); border-radius:16px; background:var(--b-card)}
+.more>summary{display:flex; justify-content:space-between; padding:16px 20px; font-weight:600; cursor:pointer; list-style:none} .more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"+"; font-size:22px; line-height:1; color:var(--b-gold)} .more[open]>summary::after{content:"\2212"}
+.table{overflow-x:auto} .table table{width:100%; border-collapse:collapse} .table th,.table td{padding:11px 20px; border-top:1px solid var(--b-line); text-align:left; font-size:15px; font-weight:400} .table th{font-weight:600}
+.table th:not(:first-child),.table td:not(:first-child){width:84px; text-align:center} .table svg{vertical-align:middle; color:var(--b-gold)} .table .no{color:var(--b-soft); opacity:.45}
+@media (max-width:600px){.table th,.table td{padding:10px 8px; font-size:13.5px}.table th:first-child,.table td:first-child{padding-left:16px}.table th:not(:first-child),.table td:not(:first-child){width:52px}}
+
+/* steps that are really a sequence: a line with its stops */
+.line{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:28px; counter-reset:s}
+.line li{position:relative; padding-top:44px; counter-increment:s}
+.line li::before{content:counter(s); position:absolute; top:0; left:0; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--b-gold); color:var(--b-on); font-size:14px; font-weight:700; z-index:1}
+.line li:not(:last-child)::after{content:""; position:absolute; top:13px; left:38px; right:-18px; border-top:2px solid var(--b-line)}
+.line b{display:block; font-size:18px; font-weight:600} .line span{display:block; margin-top:6px; color:var(--b-soft); font-size:15.5px; line-height:1.5}
+@media (max-width:760px){.line{grid-template-columns:1fr; gap:22px}.line li{padding:2px 0 0 44px}.line li:not(:last-child)::after{top:36px; bottom:-14px; left:13px; right:auto; border-top:0; border-left:2px solid var(--b-line)}}
+
+/* a real listing, drawn small, with what each part is */
+.split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:56px; align-items:center; padding-top:56px}
+.split .head{padding:0}
+.window{overflow:hidden; border:1px solid var(--b-line); border-radius:18px; background:var(--b-card); box-shadow:0 30px 60px -40px rgba(0,0,0,.5)}
+.bar{display:flex; align-items:center; gap:7px; padding:12px 16px; border-bottom:1px solid var(--b-line); font-size:13px; color:var(--b-soft)} .bar i{width:9px; height:9px; border-radius:50%; background:var(--b-line)} .bar span{margin-left:8px}
+.inner{display:grid; gap:18px; padding:24px}
+.tool{display:flex; align-items:center; gap:14px} .tool b{display:block; font-size:21px; letter-spacing:-.02em} .tool span{font-size:14.5px; color:var(--b-soft)} .tool em{margin-left:auto; padding:4px 10px; border-radius:999px; background:var(--b-wash); color:var(--b-gold); font-size:13px; font-style:normal; font-weight:600}
+.prices{display:grid; grid-template-columns:repeat(3,1fr); gap:8px} .prices div{padding:12px; border-radius:12px; background:var(--b-lift); font-size:13.5px; color:var(--b-soft)} .prices b{display:block; color:var(--b-ink); font-size:17px}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:18px; font-size:14.5px; line-height:1.45} .two b{display:block; margin-bottom:4px} .two p{margin:0; color:var(--b-soft)}
+.bars{display:flex; align-items:flex-end; gap:6px; height:52px} .bars i{flex:1; border-radius:4px 4px 0 0; background:var(--b-gold); opacity:.75}
+@media (max-width:900px){.split{grid-template-columns:1fr; gap:32px; padding-top:40px}.split .window{order:2}}
+@media (max-width:520px){.inner{padding:18px}.prices div{padding:10px}.two{grid-template-columns:1fr; gap:10px}}
+
+/* services: the work itself */
+.works{display:grid; grid-template-columns:repeat(6,1fr); gap:18px}
+.work{grid-column:span 3; display:flex; flex-direction:column; overflow:hidden} .work:first-child{grid-column:1/-1; display:grid; grid-template-columns:1.25fr 1fr}
+.shot{display:block; min-height:220px; aspect-ratio:16/9; overflow:hidden; background:var(--b-lift)} .work:first-child .shot{aspect-ratio:auto; height:100%} .shot img{display:block; width:100%; height:100%; object-fit:cover}
+.shot.whole img{object-fit:contain}
+.work>div{display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:26px} .work:first-child>div{justify-content:center; padding:36px}
+.work h2{margin:0; font-size:25px} .work p{margin:0; color:var(--b-soft); line-height:1.55} .work .ghost{margin-top:8px; min-height:42px}
+@media (max-width:860px){.works{grid-template-columns:1fr}.work,.work:first-child{grid-column:1; display:flex}.shot{min-height:0}.work:first-child .shot{aspect-ratio:16/9; height:auto}.work>div,.work:first-child>div{padding:22px}}
+
+/* pages of the notepad */
+.leaf{height:100%; display:flex; flex-direction:column; justify-content:center; gap:18px} .leaf h2{margin:0; max-width:20ch; font-size:clamp(25px,3.4vw,40px); line-height:1.08; letter-spacing:-.03em; font-weight:600; text-wrap:balance}
+.leaf p{margin:0; max-width:50ch; font-size:clamp(15px,1.4vw,17.5px); line-height:1.55; color:var(--b-soft)} .leaf .btn{align-self:flex-start; margin-top:4px}
+.logos{display:flex; align-items:center; gap:10px; flex-wrap:wrap} .logos>span>span{display:flex; align-items:center; gap:9px; padding:8px 14px 8px 8px; border:1px solid var(--b-line); border-radius:14px; font-size:14.5px; font-weight:550} .logos em{font-style:normal; font-size:14px; color:var(--b-soft)}
+.flow{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:10px} .flow div{display:grid; justify-items:center; gap:6px; padding:18px 8px; border:1px solid var(--b-line); border-radius:16px; text-align:center; font-size:14.5px; color:var(--b-soft)} .flow b{color:var(--b-ink); font-size:16px} .flow svg{color:var(--b-gold)}
+@media (max-width:860px){.leaf{gap:13px}.logos>span>span{padding:5px 10px 5px 5px; font-size:13.5px}.flow{gap:4px}.flow div{padding:12px 5px; font-size:12.5px; border-radius:12px}.flow b{font-size:13.5px}}
+
+/* checkout */
+.buy{display:grid; grid-template-columns:minmax(0,1fr) 430px; gap:56px; align-items:start; padding:44px 0 110px}
+.receipt{padding:28px 30px; border-radius:20px} .receipt header{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding-bottom:20px; margin-bottom:20px; border-bottom:1px dashed var(--b-line)} .receipt h1{margin:0; font-size:clamp(25px,3vw,34px); line-height:1.1; letter-spacing:-.03em} .receipt header p{margin:8px 0 0; color:var(--b-soft); font-size:15.5px; line-height:1.45}
+.receipt header strong{font-size:30px; letter-spacing:-.03em; white-space:nowrap} .receipt header small{display:block; font-size:13.5px; font-weight:400; letter-spacing:0; text-align:right; color:var(--b-soft)}
+.total{display:flex; justify-content:space-between; margin-top:22px; padding-top:18px; border-top:1px dashed var(--b-line); font-size:17px; font-weight:600}
+.next{list-style:none; margin:28px 0 0; padding:0 30px; display:grid; gap:14px; font-size:15.5px; color:var(--b-soft)} .next li{display:grid; grid-template-columns:22px 1fr; gap:12px; line-height:1.45} .next svg{color:var(--b-gold)}
+.pay{position:sticky; top:96px; padding:28px; box-shadow:0 30px 60px -44px rgba(0,0,0,.6)} .pay h2{margin:0 0 6px; font-size:21px; font-weight:600} .pay>p{margin:0 0 18px; color:var(--b-soft); font-size:15px; line-height:1.5} .pay .btn{width:100%}
+.ways{display:flex; gap:8px; margin:18px 0 0; padding:0; list-style:none; font-size:13px; color:var(--b-soft)} .ways li{padding:6px 11px; border:1px solid var(--b-line); border-radius:8px}
+.back{display:inline-block; margin:0 0 18px; color:var(--b-soft)!important; font-size:14.5px; text-decoration:none!important} .back:hover{color:var(--b-ink)!important}
+@media (max-width:900px){.buy{grid-template-columns:1fr; gap:22px; padding:28px 0 80px}.pay{position:static; padding:22px}.receipt{padding:22px}.next{padding:0 22px}}
+
+/* front page: what GOLIDE does, shown */
+.bento{display:grid; grid-template-columns:repeat(6,1fr); gap:16px}
+.tile{position:relative; display:flex; flex-direction:column; gap:6px; min-height:250px; padding:26px; overflow:hidden; border:1px solid var(--b-line); border-radius:22px; background:var(--b-card); color:var(--b-ink)!important; text-decoration:none!important; transition:border-color .2s}
+.tile:hover{border-color:var(--b-gold)} .t2{grid-column:span 2} .t3{grid-column:span 3} .t4{grid-column:span 4}
+.tile h3{margin:0; font-size:23px; font-weight:550; letter-spacing:-.02em} .tile p{margin:0; max-width:40ch; font-size:15.5px; line-height:1.5; color:var(--b-soft)}
+.tile>div,.tile>ol{margin-top:auto; padding-top:20px}
+.wall{display:grid; grid-template-columns:repeat(8,1fr); gap:12px; justify-items:center} .wall>span{transform:scale(1.12)}
+.mini{list-style:none; margin:auto 0 0; padding:0; display:grid; gap:9px} .mini li{display:flex; align-items:center; gap:12px; font-size:15px; font-weight:500} .mini small{margin-left:auto; color:var(--b-soft); font-weight:400; font-size:13.5px}
+.versus{display:flex; align-items:center; justify-content:center; gap:20px; font-weight:600} .versus>span{transform:scale(1.35)} .versus em{font-style:normal; color:var(--b-soft); font-size:15px}
+.pic{padding:0!important; margin:auto -26px -26px!important} .pic img{display:block; width:100%; aspect-ratio:16/8.4; object-fit:cover; object-position:top}
+.paper{display:grid; gap:8px} .paper span{display:block; padding:11px 14px; border-radius:8px; background:var(--b-lift); font-size:14.5px; line-height:1.35}
+@media (max-width:960px){.t2,.t3,.t4{grid-column:span 6}.tile{min-height:0}}
+@media (max-width:520px){.wall{grid-template-columns:repeat(6,1fr)}.wall>span:nth-child(n+13){display:none}.tile{padding:22px}.pic{margin:18px -22px -22px!important}}
+
+/* the flagship */
+.flag{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:40px; align-items:center; padding:52px 56px; border-radius:28px; border:1px solid var(--b-line); background:radial-gradient(90% 120% at 90% 0,var(--b-wash),transparent 60%),var(--b-card); overflow:hidden}
+.flag h2{margin:0 0 14px; font-size:clamp(32px,4.4vw,54px); line-height:1.04; letter-spacing:-.035em; font-weight:600} .flag p{margin:0; max-width:44ch; color:var(--b-soft); font-size:17.5px; line-height:1.55}
+.flagName{margin:0 0 18px!important; font-size:22px!important; font-weight:700; letter-spacing:-.03em; color:var(--b-ink)!important} .flagName span{color:var(--b-gold)}
+.phones{display:flex; justify-content:center; gap:14px} .phones>*{width:42%; max-width:190px; aspect-ratio:9/16; object-fit:cover; border-radius:22px; border:1px solid var(--b-line); background:#000} .phones>:last-child{margin-top:44px}
+@media (max-width:860px){.flag{grid-template-columns:1fr; padding:30px 24px}}
+
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:16px; max-width:880px} .pair .plan,.pair .plan:first-child,.pair .plan:last-child{border:1px solid var(--b-line); border-radius:20px} .pair .ticks{margin-bottom:auto}
+@media (max-width:720px){.pair{grid-template-columns:1fr}}

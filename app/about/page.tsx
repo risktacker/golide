@@ -22,10 +22,10 @@ export default function About() {
         <p>There are thousands of AI tools. Most people try a few, get an average result and stop. GOLIDE cuts that down to the tools worth using, shows what they really cost, and gives the exact steps.</p>
         <h2>What we do</h2>
         <ul>
-          <li><b>Directory.</b> {TOOLS.length} AI tools, prices checked on each official page, limits included.</li>
-          <li><b>Workflows.</b> {WORKFLOWS.length} jobs done start to finish. Steps are free; prompts are Pro.</li>
-          <li><b>Done for you.</b> We set the workflow up in your own accounts.</li>
-          <li><b>Free 3D.</b> The animated icons from our videos, free to use.</li>
+          <li><Link href="/ai-tools">Directory</Link>: {TOOLS.length} AI tools with their real prices and limits.</li>
+          <li><Link href="/workflows">Workflows</Link>: {WORKFLOWS.length} jobs done start to finish. Steps are free; prompts are Pro.</li>
+          <li><Link href="/services">Done for you</Link>: videos, websites, dashboards, or a workflow set up in your accounts.</li>
+          <li><Link href="/free">Free 3D</Link>: the animated icons from our videos.</li>
         </ul>
         <h2>How we stay honest</h2>
         <p>Every price carries the date we checked it. Every tool shows its limits. Some links are affiliate links; they never change a verdict. <Link href="/affiliate-disclosure">How we earn</Link>.</p>

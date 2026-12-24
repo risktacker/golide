@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clapperboard, Globe, Mail, Table2 } from "lucide-react";
-import styles from "./services.module.css";
+import { ArrowRight, Mail } from "lucide-react";
+import b from "../biz.module.css";
 
-type Service = { icon: typeof Globe; id: string; title: string; field: string; image: string; text: string; proof?: string; proofLabel?: string; status?: string };
+type Service = { id: string; title: string; image: string; whole?: boolean; alt: string; text: string; proof: string; proofLabel: string };
 import { Footer, Header } from "../shared";
 import { OFFERS } from "../offers";
 import { whatsappLink } from "../contact-config";
@@ -16,15 +16,15 @@ const TITLE = "Explainer Videos, Websites and Dashboards in Lusaka, Zambia";
 const DESCRIPTION = "GOLIDE in Lusaka, Zambia makes explainer and product videos, websites and web apps, and data dashboards for clients in Zambia and anywhere online. Tell us what you need and get a clear price first.";
 
 const services: Service[] = [
-  { icon: Clapperboard, id: "videos", title: "Videos", field: "Explainer videos, product videos, 3D animation", image: "",
-    text: "Short videos that explain your product or idea, with 3D animation and captions, ready for YouTube, Instagram and TikTok.",
-    proof: "/free", proofLabel: "See our 3D animation" },
-  { icon: Globe, id: "web", title: "Websites and web apps", field: "Websites, online stores, web apps", image: "",
-    text: "A fast website, online store or web app that shows up on Google. We build it, host it and keep it running.",
-    proof: "https://golidee.com/", proofLabel: "See a site we built" },
-  { icon: Table2, id: "data-analysis", title: "Data and dashboards", field: "Excel, R, Python, dashboards", image: "",
-    text: "We clean your spreadsheets or survey data, find what it says, and give you a clear report or a dashboard you can check any time.",
-    proof: "/research", proofLabel: "See a dashboard we made" },
+  { id: "videos", title: "Videos", image: "/studio-work/gig1-1-cover.webp", alt: "Goli, our presenter, beside two real product scenes",
+    text: "Your product or idea explained in a short animated video, with real screens, 3D and captions. Ready for YouTube, Instagram and TikTok.",
+    proof: "/studio-work", proofLabel: "Watch our work" },
+  { id: "web", title: "Websites and web apps", image: "/studio-work/site-golidee.webp", alt: "golidee.com, built by us",
+    text: "A fast site, store or app that shows up on Google. We build it, host it and keep it running. You are on one now.",
+    proof: "/list-your-tool", proofLabel: "See another page we built" },
+  { id: "data-analysis", title: "Data and dashboards", image: "/dhis2-card.webp", alt: "A malaria dashboard we made",
+    text: "We clean your spreadsheets or survey data and turn them into a report or a dashboard you can check any time.",
+    proof: "/projects/malaria", proofLabel: "See this dashboard" },
 ];
 
 export const metadata: Metadata = {
@@ -45,46 +45,35 @@ export default function ServicesPage() {
     hasOfferCatalog: { "@type": "OfferCatalog", name: "GOLIDE services", itemListElement: services.map((s) => ({
       "@type": "Offer", itemOffered: { "@type": "Service", name: s.title, description: s.text, url: `https://golidee.com/services#${s.id}` } })) },
   };
-  return <main className="neo-site">
+  return <main className={`neo-site ${b.page}`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}/>
     <Header/>
-    <section className={`shell ${styles.hero}`}>
-      <p className={styles.kicker}>Work with GOLIDE</p>
-      <h1 className={styles.title}>We make videos, websites and dashboards for your business.</h1>
-      <p className={styles.lead}>Based in Lusaka, Zambia. We work with clients here and anywhere online.</p>
-      <div className={styles.actions}>
-        <a className={styles.primary} href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> Email us</a>
-        <a className={styles.secondary} href="#services">See what we do</a>
+    <header className={`shell ${b.head}`}>
+      <h1>We make it for you</h1>
+      <p>Videos, websites and dashboards for businesses in Zambia and anywhere online. You know the price before we start.</p>
+      <div className={b.row}>
+        <a className={b.btn} href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> Tell us what you need</a>
+        {whatsappLink("Hi GOLIDE, I need help with a project") && <a className={b.ghost} href={whatsappLink("Hi GOLIDE, I need help with a project")} target="_blank" rel="noopener">Chat on WhatsApp</a>}
       </div>
-    </section>
-    <section className={`shell ${styles.grid}`} id="services">{services.map(({ icon: Icon, ...s }) => <article className={styles.card} id={s.id} key={s.id}>
-      <span className={styles.icon}><Icon size={22} aria-hidden="true"/></span>
-      <h2>{s.title}</h2>
-      <p className={styles.field}>{s.field}</p>
-      <p>{s.text}</p>
-      {s.proof && <Link className={styles.proof} href={s.proof}>{s.proofLabel} <ArrowRight size={15} aria-hidden="true"/></Link>}
+    </header>
+    <section className={`shell ${b.works}`} id="services">{services.map((s) => <article className={`${b.card} ${b.work}`} id={s.id} key={s.id}>
+      <Link className={b.shot} href={s.proof} tabIndex={-1}><img src={s.image} alt={s.alt} loading="lazy"/></Link>
+      <div><h2>{s.title}</h2><p>{s.text}</p><Link className={b.ghost} href={s.proof}>{s.proofLabel} <ArrowRight size={15} aria-hidden="true"/></Link></div>
     </article>)}</section>
-    <section className={`shell ${styles.steps}`} id="packages">
-      <h2>Fixed-price packages</h2>
-      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", margin: "12px 0 8px" }}>
-        {OFFERS.filter((o) => o.lane === "service").map((o) => <div key={o.id} className={styles.card} style={{ display: "grid", gap: 8 }}>
-          <h3 style={{ margin: 0 }}>{o.name}</h3><b style={{ fontSize: "1.4rem" }}>${o.priceUsd}</b><p style={{ margin: 0 }}>{o.summary}</p>
-          <Link className={styles.primary} href={`/checkout/${o.id}`}>Start now <ArrowRight size={15} aria-hidden="true"/></Link>
-        </div>)}
-      </div>
-      {whatsappLink("Hi GOLIDE, I need help with a project") && <a className={styles.secondary} href={whatsappLink("Hi GOLIDE, I need help with a project")} target="_blank" rel="noopener">Chat on WhatsApp</a>}
-    </section>
-    <section className={`shell ${styles.steps}`}>
-      <h2>How it works</h2>
-      <ol>
-        <li><b>Tell us what you need.</b> Email us with any files or examples.</li>
-        <li><b>Get a clear price.</b> You get the scope, timeline and price before any work starts.</li>
-        <li><b>We make it.</b> You see it, ask for changes, and it is yours.</li>
+    <section className={`shell ${b.sec}`} style={{ paddingTop: 90 }}>
+      <h2>From your message to the finished work</h2>
+      <ol className={b.line}>
+        <li><b>Tell us what you need</b><span>Send files or examples if you have them.</span></li>
+        <li><b>Get the price and the date</b><span>In writing. Nothing starts before you say yes.</span></li>
+        <li><b>See it, change it, keep it</b><span>We fix it until it does what we agreed.</span></li>
       </ol>
-      <a className={styles.primary} href="mailto:hello@golidee.com?subject=Working%20with%20GOLIDE"><Mail size={17} aria-hidden="true"/> hello@golidee.com</a>
-      <TestimonialsBlock />
-      <Faq items={SERVICES_FAQ} />
     </section>
+    <section className={`shell ${b.sec}`} id="packages" style={{ paddingTop: 90 }}>
+      <h2>Ready to start today</h2>
+      <div className={b.offers}>{OFFERS.filter((o) => o.lane === "service").map((o) => <Link key={o.id} className={b.offer} href={`/checkout/${o.id}`}>
+        <h3>{o.name}</h3><p>{o.summary}</p><footer><b>${o.priceUsd}</b><ArrowRight size={19} aria-hidden="true"/></footer></Link>)}</div>
+    </section>
+    <section className={`shell ${b.last}`}><TestimonialsBlock /><Faq items={SERVICES_FAQ.filter((q) => !/^(How much|What if I am)/.test(q.q))} /></section>
     <Footer/>
   </main>;
 }

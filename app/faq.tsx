@@ -1,16 +1,13 @@
+import f from "./faq.module.css";
+
 // Plain FAQ block with FAQPage schema (used on /pricing and /services).
 export type QA = { q: string; a: string };
 
 export default function Faq({ items, title = "Questions" }: { items: QA[]; title?: string }) {
   const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })) };
-  return <section style={{ marginTop: 48 }} aria-labelledby="faq-title">
+  return <section className={f.faq} aria-labelledby="faq-title">
     <h2 id="faq-title">{title}</h2>
-    <div style={{ display: "grid", gap: 10 }}>
-      {items.map((i) => <details key={i.q} style={{ padding: "14px 16px", borderRadius: 12, border: "1px solid color-mix(in srgb, currentColor 12%, transparent)" }}>
-        <summary style={{ fontWeight: 700, cursor: "pointer" }}>{i.q}</summary>
-        <p style={{ margin: "10px 0 0", opacity: .85, lineHeight: 1.55 }}>{i.a}</p>
-      </details>)}
-    </div>
+    <div>{items.map((i) => <details key={i.q}><summary>{i.q}</summary><p>{i.a}</p></details>)}</div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
   </section>;
 }

@@ -1,0 +1,10 @@
+.faq{display:grid; grid-template-columns:minmax(0,.6fr) minmax(0,1fr); gap:40px; padding-top:90px}
+.faq h2{margin:0; font-size:clamp(24px,2.8vw,34px); line-height:1.15; letter-spacing:-.025em; font-weight:550}
+.faq details{border-bottom:1px solid color-mix(in srgb,currentColor 13%,transparent)}
+.faq details:first-child{border-top:1px solid color-mix(in srgb,currentColor 13%,transparent)}
+.faq summary{display:flex; justify-content:space-between; gap:20px; padding:18px 0; font-size:17px; font-weight:550; cursor:pointer; list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+"; font-size:24px; line-height:.9; font-weight:400; opacity:.6}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{max-width:60ch; margin:-4px 0 20px; font-size:16px; line-height:1.6; opacity:.78}
+@media (max-width:800px){.faq{grid-template-columns:1fr; gap:18px; padding-top:64px}}
