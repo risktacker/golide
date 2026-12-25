@@ -40,15 +40,15 @@ export default async function FilmPage({ params }: Props) {
   const f = await film(name);
   if (!f) notFound();
   const site = f.site && /^https:\/\//.test(f.site) ? f.site : null;
-  const full = f.format === "full";
+  const own = f.format === "own", full = own || f.format === "full";
   const details: [string, string][] = [["Length", clock(f.seconds || 20)], ["Size", `${f.width || 1920} x ${f.height || 1080}, ${(f.width || 16) >= (f.height || 9) ? "widescreen" : "tall"}, MP4${f.bytes ? `, ${mb(f.bytes)}` : ""}`], ["Sound", full ? "Voice and music" : "Music, no voice"]];
   const mail = `mailto:studio@golidee.com?subject=${encodeURIComponent("A film for my product")}`;
   return <main className="neo-site">
     <Header />
     <section className={`shell ${styles.film}`}>
-      <h1 className={styles.title}>{full ? `${f.product}, the full video` : `${f.product}, in ${f.seconds || 20} seconds`}</h1>
+      <h1 className={styles.title}>{own ? f.product : full ? `${f.product}, the full video` : `${f.product}, in ${f.seconds || 20} seconds`}</h1>
       <video className={styles.video} style={{ aspectRatio: `${f.width || 16} / ${f.height || 9}`, width: `min(100%, calc(78vh * ${(f.width || 16) / (f.height || 9)}))` }} src={`/films/${name}.mp4`} poster={`/films/${name}.jpg`} controls playsInline preload="metadata" />
-      <p className={styles.note}>{full ? "Made by GOLIDE for " : "We made this on our own to show what we do. GOLIDE is not affiliated with "}{site ? <a href={site} target="_blank" rel="noopener">{f.product}</a> : f.product}.{f.credit ? ` ${f.credit}.` : ""}</p>
+      {own ? <p className={styles.note}>A GOLIDE video, not published yet.</p> : <p className={styles.note}>{full ? "Made by GOLIDE for " : "We made this on our own to show what we do. GOLIDE is not affiliated with "}{site ? <a href={site} target="_blank" rel="noopener">{f.product}</a> : f.product}.{f.credit ? ` ${f.credit}.` : ""}</p>}
       <Share name={name} caption={captionOf(f)} details={details} captions={f.captions} />
       {full ? null : <div className={styles.ask}>
         <h2>Want one for your product?</h2>
