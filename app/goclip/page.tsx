@@ -7,8 +7,7 @@ import { OFFERS } from "../offers";
 import { goclipMode } from "../golide-goclip";
 import LeadCapture from "../lead-capture";
 import Faq, { type QA } from "../faq";
-import ClipPlayer from "../clips/clip-player";
-import ClipRow from "../clips/clip-row";
+import ClipStage from "./clip-stage";
 import { ready } from "../clips/clips";
 import b from "../biz.module.css";
 import styles from "./goclip.module.css";
@@ -52,40 +51,27 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
     ...plans.map((o) => ({ id: o.id, name: o.name.replace("GoClip ", ""), price: o.priceUsd, minutes: o.includes[0].split(" ")[0], at: o.includes[3].replace("the same time", "a time"), tag: "No tag", href: `/checkout/${o.id}`, cta: `Get ${o.name.replace("GoClip ", "")}` }))];
   return <main className={`neo-site ${b.page}`}><Header />
     <section className={`shell ${styles.hero}`}>
-      <div>
-        <p className={styles.word}>Go<span>Clip</span></p>
-        <h1>One long video in. Edited clips out.</h1>
-        <p className={styles.lead}>It finds the best moments, cuts them for Shorts, Reels and TikTok, and edits every one with captions and motion graphics.</p>
-        {enter ? <div className={b.row}><Link className={b.btn} href="/goclip/app" prefetch={false}>{mode === "open" ? "Start free" : "Open GoClip"} <ArrowRight size={17} aria-hidden="true" /></Link><a className={b.ghost} href="#plans">See plans</a></div>
-          : listed ? <p className={styles.lead}><strong>You are on the list.</strong> We email you when GoClip opens.</p>
-          : <div className={styles.soon}><LeadCapture source="goclip" offer="goclip" title="GoClip opens on 1 January 2027" text="Leave your email and you get in first." next="/goclip?listed=1" compact /></div>}
-      </div>
-      {clips.length > 1 && <div className={styles.pair}>{clips.slice(0, 2).map((c) => <ClipPlayer key={c.id} id={c.id} title={c.title} />)}</div>}
+      <p className={styles.word}>Go<span>Clip</span></p>
+      <h1>One long video in. Edited clips out.</h1>
+      <p className={styles.lead}>It finds the best moments, cuts them for Shorts, Reels and TikTok, and edits every one with captions and motion graphics.</p>
+      {enter ? <><div className={styles.go}><Link className={b.btn} href="/goclip/app" prefetch={false}>{mode === "open" ? "Start free" : "Open GoClip"} <ArrowRight size={17} aria-hidden="true" /></Link><a className={b.ghost} href="#plans">See plans</a></div>{mode !== "open" && <p className={styles.date}>Opens to everyone on 1 January 2027</p>}</>
+        : listed ? <p className={styles.lead}><strong>You are on the list.</strong> We email you when GoClip opens.</p>
+        : <div className={styles.soon}><LeadCapture source="goclip" offer="goclip" title="GoClip opens on 1 January 2027" text="Leave your email and you get in first." next="/goclip?listed=1" compact /></div>}
     </section>
+    {clips.length > 0 && <section className="shell" id="examples" aria-label="Clips made by GoClip"><ClipStage clips={clips} /></section>}
 
-    {/* the film says GoClip is coming: it leaves by itself the day the switch is on open */}
-    {mode !== "open" && <section className={`shell ${b.sec}`} id="how" style={{ paddingTop: 72 }}>
+    <section className={`shell ${styles.sec}`} id="how">
       <h2>How GoClip works</h2>
-      <video className={styles.how} src="/films/goclip-full.mp4" poster="/films/goclip-full.jpg" controls playsInline preload="none" />
-    </section>}
-
-    {clips.length > 2 && <section className={`shell ${b.sec}`} id="examples" style={{ paddingTop: 72 }}>
-      <div className={styles.made}>
-        <div><h2>Made by GoClip</h2><p className={styles.lead}>About 15 seconds of each clip, with the edit every plan gets. Tap one for sound.</p></div>
-        <div><ClipRow clips={clips.slice(2)} /></div>
-      </div>
-    </section>}
-
-    <section className={`shell ${b.sec}`} style={{ paddingTop: 88 }}>
-      <h2>Three steps</h2>
-      <ol className={b.line}>
+      {/* the film says GoClip is coming: it leaves by itself the day the switch is on open */}
+      {mode !== "open" && <video className={styles.how} src="/films/goclip-full.mp4" poster="/films/goclip-full.jpg" controls playsInline preload="none" />}
+      <ol className={styles.steps}>
         <li><b>{links ? "Paste a link or upload" : "Upload your video"}</b><span>Clipping for a campaign? Add its rules and every clip is checked against them.</span></li>
         <li><b>Get scored clips</b><span>Each with a title, a description and hashtags ready to copy.</span></li>
         <li><b>Download and post</b><span>Change a clip&apos;s look, caption colour or logo first if you want.</span></li>
       </ol>
     </section>
 
-    <section className={`shell ${b.sec}`} id="plans" style={{ paddingTop: 88 }}>
+    <section className={`shell ${styles.sec}`} id="plans">
       <h2>You pay for the minutes that go in</h2>
       <div className={styles.plans}>{board.map((o) => <div data-glow key={o.id} className={`${styles.plan} ${o.id === "goclip-pro" ? styles.hot : ""}`}>
         <h3>{o.name}</h3>
@@ -95,8 +81,8 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
         {enter && <Link className={o.id === "goclip-pro" ? b.btn : b.ghost} href={o.href} prefetch={false}>{o.cta}</Link>}
       </div>)}</div>
       {enter && <Link data-glow className={`${b.offer} ${styles.extra}`} href={`/checkout/${extra.id}`}><h3>100 more minutes</h3><p>For any plan. They never expire.</p><footer><b>${extra.priceUsd}</b><ArrowRight size={19} aria-hidden="true" /></footer></Link>}
-      <p className={`${b.fine} ${b.text}`}>On every plan: all the clips the video holds, every one edited. Plans renew every 30 days, cancel any time. <Link href="/goclip/terms">GoClip&apos;s terms</Link></p>
+      <p className={`${b.fine} ${b.text} ${styles.under}`}>On every plan: all the clips the video holds, every one edited. Plans renew every 30 days, cancel any time. <Link href="/goclip/terms">GoClip&apos;s terms</Link></p>
     </section>
-    <section className={`shell ${b.last}`}><Faq items={FAQ} /></section>
+    <section className={`shell ${b.last} ${styles.ask}`}><Faq items={FAQ} /></section>
     <Footer /></main>;
 }
