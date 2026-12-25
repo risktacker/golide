@@ -26,7 +26,7 @@ import { profileOf, startingPrice } from "./ai/profiles";
 const HOME_BLOCKS = ["glass-laptop", "hero-robot", "metaphor-scales", "hero-padlock"];
 
 // The section "Everything GOLIDE does" (owner 2026-12-25: one wide row each, never a block of boxes; what pays comes first).
-const FILM = { name: "tonen", label: "A 20-second product film made by GOLIDE", note: "A 20-second film we made of Tonen, on our own. GOLIDE is not affiliated with Tonen." };
+const FILM = { name: "little-guard", label: "A 20-second product film made by GOLIDE", note: "A 20-second film we made of Little Guard, on our own. GOLIDE is not affiliated with Little Guard." };
 const HOME_TOOLS = ["claude", "chatgpt", "gemini", "perplexity", "canva", "elevenlabs"];
 const priceLine = (id: string, free: boolean) => { const p = startingPrice(profileOf(id)); return /[$€]/.test(p) ? `${free ? "Free, then " : "From "}${p}` : free ? "Free plan" : p; };
 

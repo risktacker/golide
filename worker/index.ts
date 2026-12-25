@@ -213,7 +213,7 @@ async function filmFile(request: Request, env: Env, name: string, kind: string):
   if (!env.PAID || !head) return new Response("Not found", { status: 404 });
   const size = head.size;
   const headers = new Headers({ "content-type": ({ mp4: "video/mp4", srt: "application/x-subrip" } as Record<string, string>)[kind] || "image/jpeg", "accept-ranges": "bytes", etag: head.httpEtag,
-    "cache-control": "public, max-age=3600", "x-robots-tag": "noindex" });
+    "cache-control": `public, max-age=${kind === "jpg" ? 300 : 3600}`, "x-robots-tag": "noindex" });
   if (new URL(request.url).searchParams.has("download")) headers.set("content-disposition", `attachment; filename="${name}.${kind}"`);
   const asked = request.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
   if (asked && (asked[1] || asked[2])) {
