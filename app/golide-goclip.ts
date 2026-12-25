@@ -9,11 +9,11 @@ const studio = (path: string, init?: RequestInit) => {
   return bound ? bound.fetch(url, init) : fetch(url, init);
 };
 
-export async function goclipMode(cookie = ""): Promise<{ mode: "off" | "invite" | "open"; links: boolean; enter: boolean }> {
+export async function goclipMode(cookie = ""): Promise<{ mode: "off" | "invite" | "open"; links: boolean; socials?: string[]; enter: boolean }> {
   try {
     const res = await studio("public");
     if (!res.ok) return { mode: "off", links: false, enter: false };
-    const s = await res.json() as { mode: "off" | "invite" | "open"; links: boolean };
+    const s = await res.json() as { mode: "off" | "invite" | "open"; links: boolean; socials?: string[] };
     if (s.mode === "open") return { ...s, enter: true };
     if (!cookie.includes("golide-session")) return { ...s, enter: false };
     return { ...s, enter: (await studio("goclip/account", { headers: { cookie } })).ok };
