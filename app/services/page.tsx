@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import b from "../biz.module.css";
 import { newTab, opensNewTab } from "../new-tab";
 
-type Service = { id: string; title: string; image: string; whole?: boolean; alt: string; text: string; proof: string; proofLabel: string };
+type Service = { id: string; title: string; image: string; alt: string; text: string; price?: string; proof: string; proofLabel: string };
 import { Footer, Header } from "../shared";
 import { OFFERS } from "../offers";
 import { whatsappLink } from "../contact-config";
@@ -17,15 +17,17 @@ const TITLE = "Explainer Videos, Websites and Dashboards in Lusaka, Zambia";
 const DESCRIPTION = "GOLIDE in Lusaka, Zambia makes explainer and product videos, websites and web apps, and data dashboards for clients in Zambia and anywhere online. Tell us what you need and get a clear price first.";
 
 const services: Service[] = [
-  { id: "videos", title: "Videos", image: "/studio-work/gig1-1-cover.webp", alt: "Goli, our presenter, beside two real product scenes",
+  { id: "videos", title: "Videos", image: "/services/videos.webp", alt: "Scenes from videos made by GOLIDE: an explainer, a clip on a phone and our 3D studio",
     text: "Your product or idea explained in a short animated video, with real screens, 3D and captions. Ready for YouTube, Instagram and TikTok.",
     proof: "/studio-work", proofLabel: "Watch our work" },
-  { id: "web", title: "Websites and web apps", image: "/studio-work/site-golidee.webp", alt: "golidee.com, built by us",
+  { id: "web", title: "Websites and web apps", image: "/services/websites.webp", alt: "Pages of golidee.com on a computer and a phone, built by GOLIDE",
     text: "A fast site, store or app that shows up on Google. We build it, host it and keep it running. You are on one now.",
+    price: "$250 to start, taken off your final price",
     proof: "/list-your-tool", proofLabel: "See another page we built" },
-  { id: "data-analysis", title: "Data and dashboards", image: "/dhis2-card.webp", alt: "A malaria dashboard we made",
+  { id: "data-analysis", title: "Data and dashboards", image: "/services/data.webp", alt: "A spreadsheet of 40 AI tools turned into a dashboard, from our own data",
     text: "We clean your spreadsheets or survey data and turn them into a report or a dashboard you can check any time.",
-    proof: "/projects/malaria", proofLabel: "See this dashboard" },
+    price: "$250 to start, taken off your final price",
+    proof: "/projects/malaria", proofLabel: "See a dashboard we built" },
 ];
 
 export const metadata: Metadata = {
@@ -57,9 +59,10 @@ export default function ServicesPage() {
         {whatsappLink("Hi GOLIDE, I need help with a project") && <a className={b.ghost} href={whatsappLink("Hi GOLIDE, I need help with a project")} target="_blank" rel="noopener">Chat on WhatsApp</a>}
       </div>
     </header>
-    <section className={`shell ${b.works}`} id="services">{services.map((s) => <article data-glow className={`${b.card} ${b.work}`} id={s.id} key={s.id}>
-      <Link className={b.shot} href={s.proof} {...newTab(s.proof)} tabIndex={-1}><img src={s.image} alt={s.alt} loading="lazy"/></Link>
-      <div><h2>{s.title}</h2><p>{s.text}</p><Link className={b.ghost} href={s.proof} {...newTab(s.proof)}>{s.proofLabel} {opensNewTab(s.proof) ? <ArrowUpRight size={15} aria-hidden="true"/> : <ArrowRight size={15} aria-hidden="true"/>}</Link></div>
+    <section className={`shell ${b.rows}`} id="services">{services.map((s) => <article className={b.lane} id={s.id} key={s.id}>
+      <div><h2>{s.title}</h2><p>{s.text}</p>{s.price && <p className={b.from}><Link href="/checkout/custom-build">{s.price}</Link></p>}
+        <Link className={b.ghost} href={s.proof} {...newTab(s.proof)}>{s.proofLabel} {opensNewTab(s.proof) ? <ArrowUpRight size={15} aria-hidden="true"/> : <ArrowRight size={15} aria-hidden="true"/>}</Link></div>
+      <Link className={b.cover} href={s.proof} {...newTab(s.proof)} tabIndex={-1} aria-hidden="true"><img src={s.image} alt={s.alt} width={1600} height={900} loading="lazy"/></Link>
     </article>)}</section>
     <section className={`shell ${b.sec}`} style={{ paddingTop: 90 }}>
       <h2>From your message to the finished work</h2>
@@ -70,8 +73,8 @@ export default function ServicesPage() {
       </ol>
     </section>
     <section className={`shell ${b.sec}`} id="packages" style={{ paddingTop: 90 }}>
-      <h2>Ready to start today</h2>
-      <div className={b.offers}>{OFFERS.filter((o) => o.lane === "service").map((o) => <Link key={o.id} data-glow className={b.offer} href={`/checkout/${o.id}`}>
+      <h2>AI workflows, set up for you</h2>
+      <div className={b.offers}>{OFFERS.filter((o) => o.lane === "service" && o.id !== "custom-build").map((o) => <Link key={o.id} data-glow className={b.offer} href={`/checkout/${o.id}`}>
         <h3>{o.name}</h3><p>{o.summary}</p><footer><b>${o.priceUsd}</b><ArrowRight size={19} aria-hidden="true"/></footer></Link>)}</div>
     </section>
     <section className={`shell ${b.last}`}><TestimonialsBlock /><Faq items={SERVICES_FAQ.filter((q) => !/^(How much|What if I am)/.test(q.q))} /></section>

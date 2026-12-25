@@ -1,5 +1,6 @@
 .clip{position:relative; display:block; width:100%; padding:0; aspect-ratio:9/16; overflow:hidden; border:1px solid color-mix(in srgb,currentColor 14%,transparent); border-radius:20px; background:#0b0c10; cursor:pointer}
 .clip video{display:block; width:100%; height:100%; object-fit:cover}
+.moving{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
 .sound{position:absolute; right:10px; bottom:10px; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,.6); color:#fff}
 .clip:hover .sound{background:rgba(0,0,0,.8)} .clip:focus-visible{outline:2px solid #c8952a; outline-offset:3px}
 /* a row on a computer, a strip you push sideways on a phone */

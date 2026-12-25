@@ -69,13 +69,6 @@
 @media (max-width:520px){.inner{padding:18px}.prices div{padding:10px}.two{grid-template-columns:1fr; gap:10px}}
 
 /* services: the work itself */
-.works{display:grid; grid-template-columns:repeat(6,1fr); gap:18px}
-.work{grid-column:span 3; display:flex; flex-direction:column; overflow:hidden} .work:first-child{grid-column:1/-1; display:grid; grid-template-columns:1.25fr 1fr}
-.shot{display:block; min-height:220px; aspect-ratio:16/9; overflow:hidden; background:var(--b-lift)} .work:first-child .shot{aspect-ratio:auto; height:100%} .shot img{display:block; width:100%; height:100%; object-fit:cover}
-.shot.whole img{object-fit:contain}
-.work>div{display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:26px} .work:first-child>div{justify-content:center; padding:36px}
-.work h2{margin:0; font-size:25px} .work p{margin:0; color:var(--b-soft); line-height:1.55} .work .ghost{margin-top:8px; min-height:42px}
-@media (max-width:860px){.works{grid-template-columns:1fr}.work,.work:first-child{grid-column:1; display:flex}.shot{min-height:0}.work:first-child .shot{aspect-ratio:16/9; height:auto}.work>div,.work:first-child>div{padding:22px}}
 
 /* pages of the notepad */
 .leaf{height:100%; display:flex; flex-direction:column; justify-content:center; gap:18px} .leaf h2{margin:0; max-width:20ch; font-size:clamp(25px,3.4vw,40px); line-height:1.08; letter-spacing:-.03em; font-weight:600; text-wrap:balance}
@@ -99,7 +92,10 @@
 .rows{display:grid}
 .lane{display:grid; grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr); gap:clamp(32px,6vw,88px); align-items:center; padding:60px 0; border-top:1px solid var(--b-line)} .lane:last-child{padding-bottom:0}
 .lane h3{margin:0 0 12px; font-size:clamp(26px,2.9vw,38px); line-height:1.1; font-weight:600; letter-spacing:-.03em} .lane p{margin:0 0 24px; max-width:36ch; font-size:17.5px; line-height:1.55; color:var(--b-soft)}
-.lane figure{margin:0; min-width:0} .lane figure>video{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border:1px solid var(--b-line); border-radius:20px; background:var(--b-lift)}
+.lane figure{margin:0; min-width:0} .lane figure video{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border:1px solid var(--b-line); border-radius:20px; background:var(--b-lift)}
+.lane h2{margin:0 0 12px; font-size:clamp(26px,2.9vw,38px); line-height:1.1; font-weight:600; letter-spacing:-.03em}
+.cover{display:block; overflow:hidden; border:1px solid var(--b-line); border-radius:20px} .cover img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; transition:transform .5s ease} .cover:hover img{transform:scale(1.025)}
+.lane .from{margin:-10px 0 22px; font-size:15.5px} .from a{color:inherit; text-decoration:underline; text-decoration-color:var(--b-gold); text-underline-offset:4px}
 .lane figcaption{margin-top:12px; font-size:13.5px; line-height:1.45; color:var(--b-soft)}
 .reel{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
 .shelfOf ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 40px}
