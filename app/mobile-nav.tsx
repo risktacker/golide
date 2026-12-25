@@ -84,6 +84,7 @@ export default function MobileNav() {
           <span className="mobile-menu-label">Plans and services</span>
           <a href="https://golidee.com/pricing">Pricing</a>
           <a href="https://golidee.com/services">Services</a>
+          <a href="https://golidee.com/films">Product films</a>
           <a href="https://golidee.com/digital-products">Digital products</a>
           <a href="https://golidee.com/about">About</a>
           <a className="mobile-marketplace-link" href="https://golidee.com/pricing">
