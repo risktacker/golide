@@ -91,7 +91,7 @@ export default async function StudioShowcase() {
       <div className={styles.panelHead}>
         <h3>From the Studio <Zap size={20} aria-hidden="true" /></h3>
         <span style={{ display: "inline-flex", gap: 10, flexWrap: "wrap" }}>
-          <a className={styles.go} href="/studio-work" {...newTab("/studio-work")}>View Studio <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a className={styles.go} href="/studio-work" {...newTab("/studio-work")}>Studio work <ArrowUpRight size={16} aria-hidden="true" /></a>
           <a className={styles.go} href={CHANNEL_URL} target="_blank" rel="noopener">Go to channel <ArrowUpRight size={16} aria-hidden="true" /></a>
         </span>
       </div>

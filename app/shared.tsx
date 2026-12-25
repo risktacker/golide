@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import AccountControl from "./account-control";
+import StudioNavLink from "./studio-nav-link";
 import AdminBusinessLink from "./admin-business-link";
 import MobileNav from "./mobile-nav";
 import ScrollState from "./scroll-state";
@@ -25,7 +26,7 @@ export function Header({ utility }: { utility?: ReactNode } = {}) {
         <a href="https://golidee.com/pricing">Pricing</a>
         <a href="https://golidee.com/services">Services</a>
         <span className={headerStyles.system}>
-          <a className="nav-studio-link" href="https://golidee.com/studio-work" {...newTab("/studio-work")}>Studio</a>
+          <StudioNavLink className="nav-studio-link"/>
           <AdminBusinessLink className="nav-studio-link"/>
           <AccountControl/>
         </span>
