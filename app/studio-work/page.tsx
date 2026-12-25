@@ -5,6 +5,8 @@ import { studioVideos } from "../studio-showcase";
 import ClipPlayer from "../clips/clip-player";
 import { SOURCE, studio } from "../clips/clips";
 import { newTab } from "../new-tab";
+import FilmGrid from "../films/film-grid";
+import { FILMS } from "../films/films";
 import b from "../biz.module.css";
 import s from "./work.module.css";
 
@@ -40,6 +42,13 @@ export default async function StudioWorkPage() {
       <p>Everything here was made in GOLIDE Studio. Send us your product or your long video and we make the same for you.</p>
       <div className={b.row}><a className={b.btn} href="#order">See what you can order</a><a className={b.ghost} href={CHANNEL} target="_blank" rel="noopener">Our channel <ArrowUpRight size={16} aria-hidden="true" /></a></div>
     </header>
+
+    <section className={`shell ${s.block}`} id="films">
+      <h2>Product films, 20 seconds each</h2>
+      <FilmGrid films={FILMS.slice(0, 4)} />
+      <div className={b.row} style={{ marginTop: 28 }}><a className={b.ghost} href="/films">See all the films</a></div>
+      <p className={s.credit}>Made on our own to show what we do. GOLIDE is not affiliated with these companies.</p>
+    </section>
 
     <section className={`shell ${s.block}`} id="explainers">
       <h2>Explainer videos</h2>

@@ -4,8 +4,8 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import AccountControl from "./account-control";
+import { newTab } from "./new-tab";
 import AdminBusinessLink from "./admin-business-link";
-import AdminStudioLink from "./admin-studio-link";
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -89,7 +89,7 @@ export default function MobileNav() {
           <a className="mobile-marketplace-link" href="https://golidee.com/pricing">
             Get Pro
           </a>
-          <AdminStudioLink className="mobile-studio-link">Studio</AdminStudioLink>
+          <a className="mobile-studio-link" href="https://golidee.com/studio-work" {...newTab("/studio-work")}>Studio</a>
           <AdminBusinessLink className="mobile-studio-link">Business: leads and orders</AdminBusinessLink>
         </div>
 

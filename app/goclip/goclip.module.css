@@ -1,3 +1,4 @@
+.how{display:block; width:100%; height:auto; max-width:1040px; margin:0 auto; aspect-ratio:16/9; border:1px solid var(--b-line); border-radius:22px}
 .hero{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:56px; align-items:center; padding-top:56px}
 .word{margin:0 0 18px; font-size:24px; font-weight:700; letter-spacing:-.03em} .word span{color:var(--b-gold)}
 .hero h1{margin:0; max-width:13ch; font-size:clamp(38px,5.4vw,66px); line-height:1.02; letter-spacing:-.04em; font-weight:600; text-wrap:balance}

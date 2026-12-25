@@ -117,7 +117,7 @@ export default async function Home() {
         <article className={b.lane}>
           <div><h3>Work with us</h3><p>We make the video, the website or the dashboard for you. You know the price before we start.</p>
             <Link className={b.btn} href="/services">See what we make <ArrowRight size={17} aria-hidden="true" /></Link></div>
-          <figure><FilmLoop name={FILM.name} label={FILM.label} /><figcaption>{FILM.note}</figcaption></figure>
+          <figure><FilmLoop name={FILM.name} label={FILM.label} /><figcaption>{FILM.note} <Link href="/films">Watch more films</Link></figcaption></figure>
         </article>
         {!flagship && <article className={b.lane}>
           <div><h3>GoClip</h3><p>One long video in, edited clips out, ready for Shorts, Reels and TikTok.</p>

@@ -21,6 +21,7 @@ const hubRoutes = [
   "/about",
   "/list-your-tool",
   "/studio-work",
+  "/films",
   "/founder",
   "/ai-tools",
   "/workflows",

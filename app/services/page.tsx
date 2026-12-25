@@ -19,7 +19,7 @@ const DESCRIPTION = "GOLIDE in Lusaka, Zambia makes explainer and product videos
 const services: Service[] = [
   { id: "videos", title: "Videos", image: "/services/videos.webp", alt: "Scenes from videos made by GOLIDE: an explainer, a clip on a phone and our 3D studio",
     text: "Your product or idea explained in a short animated video, with real screens, 3D and captions. Ready for YouTube, Instagram and TikTok.",
-    proof: "/studio-work", proofLabel: "Watch our work" },
+    proof: "/films", proofLabel: "Watch our product films" },
   { id: "web", title: "Websites and web apps", image: "/services/websites.webp", alt: "Pages of golidee.com on a computer and a phone, built by GOLIDE",
     text: "A fast site, store or app that shows up on Google. We build it, host it and keep it running. You are on one now.",
     price: "$250 to start, taken off your final price",

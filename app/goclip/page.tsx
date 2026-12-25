@@ -58,10 +58,16 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
         <p className={styles.lead}>It finds the best moments, cuts them for Shorts, Reels and TikTok, and edits every one with captions and motion graphics.</p>
         {enter ? <div className={b.row}><Link className={b.btn} href="/goclip/app" prefetch={false}>{mode === "open" ? "Start free" : "Open GoClip"} <ArrowRight size={17} aria-hidden="true" /></Link><a className={b.ghost} href="#plans">See plans</a></div>
           : listed ? <p className={styles.lead}><strong>You are on the list.</strong> We email you when GoClip opens.</p>
-          : <div className={styles.soon}><LeadCapture source="goclip" offer="goclip" title="GoClip opens soon" text="Leave your email and you get in first." next="/goclip?listed=1" compact /></div>}
+          : <div className={styles.soon}><LeadCapture source="goclip" offer="goclip" title="GoClip opens on 1 January 2027" text="Leave your email and you get in first." next="/goclip?listed=1" compact /></div>}
       </div>
       {clips.length > 1 && <div className={styles.pair}>{clips.slice(0, 2).map((c) => <ClipPlayer key={c.id} id={c.id} title={c.title} />)}</div>}
     </section>
+
+    {/* the film says GoClip is coming: it leaves by itself the day the switch is on open */}
+    {mode !== "open" && <section className={`shell ${b.sec}`} id="how" style={{ paddingTop: 72 }}>
+      <h2>How GoClip works</h2>
+      <video className={styles.how} src="/films/goclip-full.mp4" poster="/films/goclip-full.jpg" controls playsInline preload="none" />
+    </section>}
 
     {clips.length > 2 && <section className={`shell ${b.sec}`} id="examples" style={{ paddingTop: 72 }}>
       <div className={styles.made}>
