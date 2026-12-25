@@ -13,7 +13,7 @@
 .trio{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:16px}
 .credit{margin:14px 0 0; font-size:14px; color:var(--b-soft)} .credit a{color:inherit}
 .order{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
-.card{display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--b-line); border-radius:20px; background:var(--b-card)} .card>img{aspect-ratio:16/9} .card .tall{object-position:50% 22%}
+.card{display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--b-line); border-radius:20px; background:var(--b-card)} .card>img{aspect-ratio:16/9}
 .card>div{display:flex; flex:1; flex-direction:column; gap:8px; padding:24px} .card h3{margin:0; font-size:20px; font-weight:600} .card p{margin:0; color:var(--b-soft); line-height:1.5} .card .price{color:var(--b-gold); font-weight:600} .card a{margin-top:auto} .card div p:last-of-type{margin-bottom:14px}
 @media (max-width:960px){.reel,.goclip,.order{grid-template-columns:1fr}.goclip{gap:28px; padding:26px 20px}}
 @media (max-width:720px){.block{padding-top:60px}.phones{grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:46%; margin:0 -15px; padding:4px 15px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:15px; scrollbar-width:none}.phones a{scroll-snap-align:start}.trio{gap:8px; padding:10px}.side a{grid-template-columns:128px 1fr}}

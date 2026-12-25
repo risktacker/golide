@@ -3,7 +3,7 @@ import { ArrowUpRight, Mail, Play } from "lucide-react";
 import { Footer, Header } from "../shared";
 import { studioVideos } from "../studio-showcase";
 import ClipPlayer from "../clips/clip-player";
-import { SOURCE, ready, studio } from "../clips/clips";
+import { SOURCE, studio } from "../clips/clips";
 import { newTab } from "../new-tab";
 import b from "../biz.module.css";
 import s from "./work.module.css";
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 };
 
 const SERVICES = [
-  { id: "explainers", title: "Explainer video", price: "Price on request", image: "/studio-work/gig1-2-real-screens.webp", text: "60 seconds on your product: your real screens, 3D motion and a presenter." },
-  { id: "shorts", title: "Shorts from your long video", price: "From $15", image: "", text: "The best moments, cut vertical, with word-by-word captions and motion graphics." },
+  { id: "explainers", title: "Explainer video", price: "Price on request", image: "/studio-work/explainer.webp", text: "60 seconds on your product: your real screens, 3D motion and a presenter." },
+  { id: "shorts", title: "Shorts from your long video", price: "From $15", image: "/studio-work/shorts.webp", text: "The best moments, cut vertical, with word-by-word captions and motion graphics." },
   { id: "thumbnails", title: "YouTube thumbnails", price: "From $10", image: "/studio-work/gig3-1-start-here.webp", text: "A 3D character, the real logos and one clear headline." },
 ];
 
@@ -73,7 +73,7 @@ export default async function StudioWorkPage() {
     <section className={`shell ${s.block}`} id="order" style={{ paddingBottom: 110 }}>
       <h2>Have it done for you</h2>
       <div className={s.order}>{SERVICES.map((x) => <article data-glow className={s.card} key={x.id}>
-        {x.image ? <img src={x.image} alt="" loading="lazy" /> : <img className={s.tall} src={`/clips/${(studio()[2] ?? ready()[0])?.id}.webp`} alt="" loading="lazy" />}
+        <img src={x.image} alt="" loading="lazy" />
         <div><h3>{x.title}</h3><p className={s.price}>{x.price}</p><p>{x.text}</p>
           <a className={b.btn} href={MAIL(x.title)}><Mail size={16} aria-hidden="true" /> Ask for this</a></div>
       </article>)}</div>
