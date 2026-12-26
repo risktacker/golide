@@ -1031,3 +1031,13 @@ h1 em,h2 em,h3 em{font-style:normal}
 html.book-snap{scroll-snap-type:y mandatory}
 html.book-snap main>header.shell{scroll-snap-align:start; scroll-margin-top:220px}
 html.book-snap [data-book-after]{scroll-snap-align:start; scroll-margin-top:84px}
+
+/* Founder page: the same card light as the rest of the site. The older founder rules are heavier, so these say it again on top. */
+.neo-site.founder-page [data-glow][data-glow]:is([data-lit]){border-color:rgba(var(--glow),.75)!important; box-shadow:0 0 0 1px rgba(var(--glow),.25),0 18px 60px -14px rgba(var(--glow),.42)!important}
+.neo-site.founder-page [data-glow][data-glow]{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .28s}
+.neo-site.founder-page [data-glow][data-glow]:hover{transform:none}
+@media (hover:hover){.neo-site.founder-page [data-glow][data-glow]:hover{transform:translateY(-5px); border-color:rgba(var(--glow),.75)!important; box-shadow:0 0 0 1px rgba(var(--glow),.25),0 22px 70px -14px rgba(var(--glow),.5)!important}}
+@media (prefers-reduced-motion:reduce){.neo-site.founder-page [data-glow][data-glow],.neo-site.founder-page [data-glow][data-glow]:hover{transition:none; transform:none}}
+.neo-site.founder-page .credentials{gap:14px; border:0; border-radius:0; background:none; overflow:visible}
+.neo-site.founder-page .credentials>div{border:1px solid var(--neo-line); border-radius:17px}
+.founder-page .cta .founder-mail{text-transform:none; letter-spacing:.01em}
