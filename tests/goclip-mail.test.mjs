@@ -6,12 +6,13 @@ import { build } from "esbuild";
 
 const raw = new DatabaseSync(":memory:");
 raw.exec(`CREATE TABLE golide_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, to_email TEXT, template TEXT, payload TEXT, status TEXT DEFAULT 'queued', send_after INTEGER, created_at INTEGER, sent_at INTEGER, error TEXT);
-  CREATE TABLE golide_leads (email TEXT, status TEXT); CREATE TABLE golide_newsletter (email TEXT, status TEXT);`);
+  CREATE TABLE golide_leads (email TEXT, status TEXT, name TEXT, offer TEXT, first_source TEXT, created_at INTEGER); CREATE TABLE golide_newsletter (email TEXT, status TEXT);`);
 const args = (sql, a) => [Object.fromEntries(a.map((v, i) => [`?${i + 1}`, v]).filter(([k]) => new RegExp(`\\${k}(?!\\d)`).test(sql)))];
 const stmt = (sql, a = []) => ({ bind: (...b) => stmt(sql, b), run: async () => raw.prepare(sql).run(...args(sql, a)), first: async () => raw.prepare(sql).get(...args(sql, a)) ?? null, all: async () => ({ results: raw.prepare(sql).all(...args(sql, a)) }) });
 const sent = []; globalThis.fetch = async (_u, init) => { sent.push(JSON.parse(init.body)); return Response.json({ id: "1" }); };
+let opened = "";
 const due = [{ id: "u1:welcome:once", email: "ann@test", template: "goclip-welcome", data: { name: "Ann Banda", plan: "free", month: 20 } }], taken = [];
-const env = { RESEND_API_KEY: "k", DB: { prepare: (s) => stmt(s), batch: async (all) => { for (const s of all) await s.run(); } }, GOCLIP_MAIL: { due: async () => due, taken: async (ids) => taken.push(...ids) } };
+const env = { RESEND_API_KEY: "k", DB: { prepare: (s) => stmt(s), batch: async (all) => { for (const s of all) await s.run(); } }, GOCLIP_MAIL: { opened: async () => opened, due: async () => due, taken: async (ids) => taken.push(...ids) } };
 const out = await build({ stdin: { contents: 'export * from "./worker/mailer"; export * from "./worker/goclip-mail";', resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", write: false, platform: "neutral" });
 const m = await import("data:text/javascript;base64," + Buffer.from(out.outputFiles[0].text).toString("base64"));
 
@@ -29,5 +30,11 @@ test("a full day: receipts still go, the rest waits; unsubscribed gets nothing",
   for (let i = 0; i < 80; i++) add.run("x@test", "whats-new", "sent", now, now);
   add.run("b@test", "goclip-low", "queued", now - 9, null); add.run("c@test", "receipt", "queued", now - 1, null); await m.drainOutbox(env);
   assert.deepEqual(sent.map((s) => s.to[0]), ["c@test"]);
-  raw.exec("UPDATE golide_outbox SET sent_at=0 WHERE status='sent'; INSERT INTO golide_leads VALUES ('b@test','unsubscribed')"); await m.drainOutbox(env); assert.equal(sent.length, 1);
+  raw.exec("UPDATE golide_outbox SET sent_at=0 WHERE status='sent'; INSERT INTO golide_leads (email,status) VALUES ('b@test','unsubscribed')"); await m.drainOutbox(env); assert.equal(sent.length, 1);
+});
+test("the waiting list hears that GoClip is open, once, and nobody before it is", async () => {
+  sent.length = 0; due.length = 0; raw.prepare("INSERT INTO golide_leads (email,status,name,offer,first_source,created_at) VALUES ('w@test','','Wena','goclip','goclip',5), ('s@test','','Sam','goclip','signup/google',5), ('u@test','unsubscribed','','goclip','goclip',5)").run();
+  await m.queueGoclip(env); await m.drainOutbox(env); assert.equal(sent.length, 0);
+  opened = new Date().toISOString(); await m.queueGoclip(env); await m.queueGoclip(env); await m.drainOutbox(env);
+  assert.deepEqual(sent.map((s) => [s.to[0], s.subject]), [["w@test", "GoClip is open, Wena"]]);
 });

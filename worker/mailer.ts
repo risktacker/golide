@@ -43,14 +43,18 @@ const SITE = "https://golidee.com";
 const BATCH = 40; // per run; 6 runs an hour keeps well inside the daily quota
 const ROOM = 80; // the free plan sends 100 a day: after 80 only receipts and alerts go, the rest waits for tomorrow
 
-type Studio = { due(): Promise<{ id: string; email: string; template: string; data: GoclipMail }[]>; taken(ids: string[]): Promise<number> };
+type Studio = { opened(): Promise<string>; due(): Promise<{ id: string; email: string; template: string; data: GoclipMail }[]>; taken(ids: string[]): Promise<number> };
 /** GoClip's emails that are due now, into the outbox. The id travels in the payload, so an email asked for twice is queued once. */
 export async function queueGoclip(env: { DB: D1Database; GOCLIP_MAIL?: Studio }) {
   if (!env.GOCLIP_MAIL) return 0;
-  const due = await env.GOCLIP_MAIL.due(), now = Date.now();
+  const due = await env.GOCLIP_MAIL.due(), now = Date.now(), opened = Date.parse(await env.GOCLIP_MAIL.opened());
+  // the waiting list hears it the moment GoClip opens (1 January 2027, 00:00 in Lusaka)
+  if (now - opened < 2 * 86400000) await env.DB.prepare(`INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at)
+    SELECT l.email, 'goclip-live', json_object('name', l.name, 'plan', 'free'), ?1, ?1 FROM golide_leads l WHERE l.offer = 'goclip' AND l.first_source NOT LIKE 'signup/%' AND COALESCE(l.status, '') <> 'unsubscribed'
+      AND l.created_at < ?2 AND NOT EXISTS (SELECT 1 FROM golide_outbox o WHERE o.to_email = l.email AND o.template = 'goclip-live')`).bind(now, opened).run();
   if (!due.length) return 0;
   await env.DB.batch(due.map((m) => env.DB.prepare(`INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at)
-    SELECT ?1, ?2, ?3, ?4, ?4 WHERE NOT EXISTS (SELECT 1 FROM golide_outbox WHERE to_email = ?1 AND template = ?2 AND json_extract(payload, '$.id') = ?5)`)
+    SELECT ?1, ?2, ?3, ?4, ?4 WHERE NOT EXISTS (SELECT 1 FROM golide_outbox WHERE to_email = ?1 AND template = ?2 AND (json_extract(payload, '$.id') = ?5 OR ?2 = 'goclip-live'))`)
     .bind(m.email, m.template, JSON.stringify({ id: m.id, ...m.data }), now, m.id)));
   await env.GOCLIP_MAIL.taken(due.map((m) => m.id));
   return due.length;
