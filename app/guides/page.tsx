@@ -1,3 +1,4 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -10,7 +11,7 @@ import r from "../read.module.css";
 import b from "../biz.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "AI Tool Guides: Which Tool for Which Job", description: "Practical guides: the best AI tool for a job, head-to-head picks and step-by-step how-tos, with real prices.", alternates: { canonical: "/guides" } };
+export const metadata: Metadata = seo("AI Tool Guides: Which Tool for Which Job", "Practical guides: the best AI tool for a job, head-to-head picks and step-by-step how-tos, with real prices.", "/guides");
 
 // The newest guides are the pages of a notepad you turn by scrolling; every older one is in the list under it.
 const PAGES = 6;

@@ -1,3 +1,4 @@
+import { brief } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, Film } from "lucide-react";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!b) return { title: "Free 3D block" };
   const seo = seoFor(b.id, b.name, b.use);
   const title = seo.title;
-  const description = seo.description;
+  const description = brief(seo.description);
   const url = `${ORIGIN}/free/${b.id}`;
   return {
     title, description, alternates: { canonical: url },

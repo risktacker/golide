@@ -1,3 +1,4 @@
+import { seo } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const a = await getArticle(slug).catch(() => null);
   if (!a) return {};
-  return { title: a.title, description: a.description, alternates: { canonical: `/guides/${a.slug}` }, openGraph: { type: "article", url: `/guides/${a.slug}`, title: a.title, description: a.description } };
+  return seo(a.title, a.description, `/guides/${a.slug}`);
 }
 
 export default async function Guide({ params }: { params: Promise<{ slug: string }> }) {

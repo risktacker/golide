@@ -35,7 +35,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   // Search wording (2026-12-02): lead with what people type and we can rank for (free 3D icons), then what we sell.
   title: { absolute: "GOLIDE: Find the Right AI Tool for the Job | Free, Pro & Premium" },
-  description: "GOLIDE (golidee.com), Lusaka, Zambia: pick the right AI tool for a job with real prices and comparisons, follow step-by-step workflows, get every prompt with Pro, or have it set up with Premium.",
+  description: "Pick the right AI tool for a job: 40 tools with real prices, side-by-side comparisons, step-by-step workflows and ready prompts. By GOLIDE, Lusaka, Zambia.",
   alternates: { canonical: "/" },
   // A page-level openGraph object replaces the layout's whole openGraph, so the image must be repeated here.
   openGraph: { type: "website", siteName: "GOLIDE", url: "/", title: "GOLIDE: Find the Right AI Tool for the Job", description: "40 AI tools with real prices, step-by-step workflows, Pro prompts and done-for-you setup, from Lusaka, Zambia.", images: [{ url: "/share.webp", width: 1200, height: 630, alt: "GOLIDE digital products, software and technology" }] },

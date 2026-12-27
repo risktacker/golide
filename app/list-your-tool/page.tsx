@@ -1,3 +1,4 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -8,11 +9,7 @@ import { profileOf } from "../ai/profiles";
 import ToolLogo from "../ai/logo";
 import b from "../biz.module.css";
 
-export const metadata: Metadata = {
-  title: "List Your AI Tool on GOLIDE",
-  description: "Get your AI tool in front of creators, founders and freelancers choosing a tool for a job. Reviewed tool page, workflows, comparisons and a monthly click report.",
-  alternates: { canonical: "/list-your-tool" },
-};
+export const metadata: Metadata = seo("List Your AI Tool on GOLIDE", "Get your AI tool in front of creators, founders and freelancers choosing a tool for a job. Reviewed tool page, workflows, comparisons and a monthly click report.", "/list-your-tool");
 
 // Paid listings (operating plan, lane 3). Checkout goes through /checkout/listing or /checkout/featured.
 export default function ListYourTool() {

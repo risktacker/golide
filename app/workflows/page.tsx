@@ -1,3 +1,4 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import { Workflow } from "lucide-react";
 import { Footer, Header } from "../shared";
@@ -5,11 +6,7 @@ import WorkflowsBrowser from "../ai/workflows-browser";
 import AiHead from "../ai/head";
 import styles from "../ai/ai.module.css";
 
-export const metadata: Metadata = {
-  title: "AI Workflows: Step-by-Step Playbooks With the Right Tool for Each Step",
-  description: "Free step-by-step AI workflows for creators, founders, marketers, students and freelancers, with the tool, a tip and a ready prompt for each step.",
-  alternates: { canonical: "/workflows" }, openGraph: { url: "/workflows" },
-};
+export const metadata: Metadata = seo("AI Workflows, Step by Step, With Ready Prompts", "Free step-by-step AI workflows for creators, founders, marketers, students and freelancers, with the tool, a tip and a ready prompt for each step.", "/workflows");
 
 export default function WorkflowsPage() {
   return <main className={`neo-site ${styles.page}`}>

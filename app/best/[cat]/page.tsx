@@ -1,3 +1,4 @@
+import { seo } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,8 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ cat: stri
   const h = hubBySlug(cat);
   if (!h) return {};
   const names = TOOLS.filter((t) => inHub(t.category, h)).map((t) => t.name).slice(0, 5).join(", ");
-  return { title: `${h.title} (2026): Prices, Pros and Cons Compared`, description: `The best AI tools for ${h.job}: ${names} and more, with real prices checked ${PRICES_CHECKED}, pros, cons and which to pick.`,
-    alternates: { canonical: `/best/${h.slug}` }, openGraph: { url: `/best/${h.slug}` } };
+  return seo(`${h.title} (2026), Prices Compared`, `The best AI tools for ${h.job}: ${names} and more. Real prices, pros, cons and which to pick.`, `/best/${h.slug}`);
 }
 
 export default async function Hub({ params }: { params: Promise<{ cat: string }> }) {

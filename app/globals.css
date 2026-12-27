@@ -1041,3 +1041,6 @@ html.book-snap [data-book-after]{scroll-snap-align:start; scroll-margin-top:84px
 .neo-site.founder-page .credentials{gap:14px; border:0; border-radius:0; background:none; overflow:visible}
 .neo-site.founder-page .credentials>div{border:1px solid var(--neo-line); border-radius:17px}
 .founder-page .cta .founder-mail{text-transform:none; letter-spacing:.01em}
+/* words that could not be read (27 Dec 2026) */
+.founder-page .cta .eyebrow{color:var(--gold-ink)!important}.founder-page .cta .eyebrow>span{background:var(--gold-ink)!important}
+[data-theme="light"] .founder-page .founder-banner .neo-button.solid{color:#1a1407!important}

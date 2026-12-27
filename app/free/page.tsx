@@ -1,3 +1,4 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import { Download, Film } from "lucide-react";
 import { VIDEO_PACK } from "./pack";
@@ -10,13 +11,7 @@ import BlockStage from "./[id]/block-stage";
 import LeadCapture from "../upsell";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Free 3D Icons and Animated 3D Models, also as Transparent and Green Screen Video",
-  description: "22 animated 3D icons: laptop, smartphone, robot, padlock, cloud, brain, sales funnel, gauge, iceberg and more. Free as three.js web code and GLB models for websites and 3D work. For CapCut, Premiere Pro and DaVinci Resolve, get every icon as a transparent video loop, a green screen MP4 and a PNG for $4.99.",
-  keywords: ["free 3D icons", "free 3D models", "animated 3D icons", "3D illustrations", "free GLB models", "three.js models", "3D business icons", ...VIDEO_PACK.searches],
-  alternates: { canonical: "https://golidee.com/free" },
-  openGraph: { url: "https://golidee.com/free", title: "Free 3D Icons and Animated 3D Models, also as Transparent and Green Screen Video", images: ["/free/stills/hero-robot.webp"] },
-};
+export const metadata: Metadata = { ...seo("Free 3D Icons and Animated 3D Models (GLB, Video)", "22 animated 3D icons, free as three.js code and GLB models: laptop, phone, robot, padlock, cloud, brain and more. Also as transparent video for CapCut and Premiere.", "/free", "/free/stills/hero-robot.webp"), keywords: ["free 3D icons", "free 3D models", "animated 3D icons", "3D illustrations", "free GLB models", "three.js models", "3D business icons", ...VIDEO_PACK.searches] };
 
 // The free library (moved into the site 2026-12-01 so it has the site header, footer, width and both themes; the
 // content engine still exports blocks.json, the kit, the stills and the zip into public/free/).

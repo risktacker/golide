@@ -14,7 +14,7 @@ import TestimonialsBlock from "../testimonials-block";
 // Services (owner 2026-12-03 redesign: "normal words", cards that make sense; AI playbooks taken off this page, it was
 // never agreed). Three things GOLIDE can be hired for, each with work you can open. Pricing is by request.
 const TITLE = "Explainer Videos, Websites and Dashboards in Lusaka, Zambia";
-const DESCRIPTION = "GOLIDE in Lusaka, Zambia makes explainer and product videos, websites and web apps, and data dashboards for clients in Zambia and anywhere online. Tell us what you need and get a clear price first.";
+const DESCRIPTION = "Explainer videos, websites, web apps and data dashboards, made in Lusaka, Zambia for clients anywhere. Tell us what you need and get a clear price first.";
 
 const services: Service[] = [
   { id: "videos", title: "Videos", image: "/services/videos.webp", alt: "Scenes from videos made by GOLIDE: an explainer, a clip on a phone and our 3D studio",

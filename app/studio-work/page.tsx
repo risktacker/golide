@@ -15,8 +15,8 @@ import s from "./work.module.css";
 const FIVERR = "https://www.fiverr.com/esiahkapinga";
 const CHANNEL = "https://www.youtube.com/@esiahexplains";
 const MAIL = (s: string) => `mailto:studio@golidee.com?subject=${encodeURIComponent(s)}`;
-const TITLE = "GOLIDE Studio Work: Explainer Videos, Shorts and Thumbnails";
-const DESCRIPTION = "Explainer videos, YouTube Shorts, clips cut from long videos and 3D thumbnails, all made in GOLIDE Studio. See the work and have it done for your product or channel.";
+const TITLE = "Explainer Videos, Shorts and Thumbnails We Made";
+const DESCRIPTION = "Explainer videos, YouTube Shorts, clips cut from long videos and 3D thumbnails, all made in GOLIDE Studio. Have it done for your channel.";
 
 export const metadata: Metadata = {
   title: TITLE, description: DESCRIPTION, alternates: { canonical: "/studio-work" },

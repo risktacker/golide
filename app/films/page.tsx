@@ -6,7 +6,7 @@ import { FILMS } from "./films";
 import FilmGrid from "./film-grid";
 
 const TITLE = "Product Demo Videos: 20-Second Films for Apps and SaaS";
-const DESCRIPTION = "Short product demo videos for apps, SaaS and websites, made by GOLIDE. Each one shows a real product in 20 seconds. Watch them and ask for yours, the first one is free.";
+const DESCRIPTION = "Short product demo videos for apps, SaaS and websites, made by GOLIDE. Watch real products in 20 seconds and ask for yours, the first one is free.";
 export const metadata: Metadata = {
   title: TITLE, description: DESCRIPTION, alternates: { canonical: "/films" },
   openGraph: { url: "/films", title: `${TITLE} | GOLIDE`, description: DESCRIPTION, images: ["/films/filix.jpg"] },

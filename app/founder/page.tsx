@@ -14,11 +14,11 @@ const PROFILES = [
 const FOUNDER_DESCRIPTION = "Esiah Kapinga is a Zambian microbiologist, software developer and founder of GOLIDE, working across bioinformatics, public-health data, AI analytics and digital products.";
 
 export const metadata: Metadata = {
-  title: "Esiah Kapinga  -  Founder, Developer & Scientist",
+  title: "Esiah Kapinga, Founder, Developer & Scientist",
   description: FOUNDER_DESCRIPTION,
   alternates: { canonical: "/founder" },
-  openGraph: { type: "profile", siteName: "GOLIDE", url: "/founder", title: "Esiah Kapinga - Founder, Developer & Scientist | GOLIDE", description: FOUNDER_DESCRIPTION, firstName: "Esiah", lastName: "Kapinga", images: [{ url: "/founder/profile-suit-standing.webp", alt: "Esiah Kapinga, founder of GOLIDE" }] },
-  twitter: { card: "summary_large_image", title: "Esiah Kapinga - Founder, Developer & Scientist | GOLIDE", description: FOUNDER_DESCRIPTION, images: ["/founder/profile-suit-standing.webp"] },
+  openGraph: { type: "profile", siteName: "GOLIDE", url: "/founder", title: "Esiah Kapinga, Founder, Developer & Scientist | GOLIDE", description: FOUNDER_DESCRIPTION, firstName: "Esiah", lastName: "Kapinga", images: [{ url: "/founder/profile-suit-standing.webp", alt: "Esiah Kapinga, founder of GOLIDE" }] },
+  twitter: { card: "summary_large_image", title: "Esiah Kapinga, Founder, Developer & Scientist | GOLIDE", description: FOUNDER_DESCRIPTION, images: ["/founder/profile-suit-standing.webp"] },
 };
 
 const profilePage = {
@@ -26,7 +26,7 @@ const profilePage = {
   "@type": "ProfilePage",
   "@id": "https://golidee.com/founder#profile",
   url: "https://golidee.com/founder",
-  name: "Esiah Kapinga - Founder, Developer & Scientist",
+  name: "Esiah Kapinga, Founder, Developer & Scientist",
   mainEntity: { "@id": "https://golidee.com/founder#person" },
   isPartOf: { "@id": "https://golidee.com/#website" },
 };

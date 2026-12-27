@@ -1,3 +1,4 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
@@ -10,7 +11,7 @@ import { partnerIds } from "../golide-growth";
 import b from "../biz.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Affiliate Disclosure", description: "How GOLIDE earns money from tool links, and how that affects (and does not affect) our reviews.", alternates: { canonical: "/affiliate-disclosure" } };
+export const metadata: Metadata = seo("Affiliate Disclosure", "How GOLIDE earns money from tool links, and how that affects (and does not affect) our reviews.", "/affiliate-disclosure");
 
 export default async function AffiliateDisclosure() {
   const partners = await partnerIds().catch(() => [] as string[]);

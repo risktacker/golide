@@ -1,14 +1,11 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header } from "../shared";
 import { TOOLS, WORKFLOWS } from "../ai/data";
 import r from "../read.module.css";
 
-export const metadata: Metadata = {
-  title: "About GOLIDE",
-  description: "GOLIDE is a Lusaka-based company that helps people pick the right AI tool for a job and get it working: a tool directory with real prices, workflows, Pro prompts and done-for-you setup.",
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = seo("About GOLIDE", "GOLIDE is a Lusaka-based company that helps people pick the right AI tool for a job and get it working: a tool directory with real prices, workflows, Pro prompts and done-for-you setup.", "/about");
 
 export default function About() {
   return <main className={`neo-site ${r.page}`}><Header />

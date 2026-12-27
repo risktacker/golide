@@ -1,3 +1,4 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -9,11 +10,7 @@ import ComparePicker from "./compare-picker";
 import { toolById } from "../ai/data";
 import styles from "../ai/ai.module.css";
 
-export const metadata: Metadata = {
-  title: "Compare AI Tools Side by Side: Pricing, Features, Pros and Cons",
-  description: "Pick two or three AI tools and see their prices, plans, features, platforms, pros and cons side by side.",
-  alternates: { canonical: "/compare" }, openGraph: { url: "/compare" },
-};
+export const metadata: Metadata = seo("Compare AI Tools Side by Side: Price, Pros and Cons", "Pick two or three AI tools and see their prices, plans, features, platforms, pros and cons side by side.", "/compare");
 
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams;

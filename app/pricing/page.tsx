@@ -1,3 +1,4 @@
+import { seo } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Minus } from "lucide-react";
@@ -11,11 +12,7 @@ import Faq, { PRICING_FAQ } from "../faq";
 import TestimonialsBlock from "../testimonials-block";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Pricing: GOLIDE Free, Pro and Premium",
-  description: "Free: pick the right AI tool and follow the steps. Pro: every prompt, the printable packs and the 3D video pack. Premium: we set up a workflow for you every month.",
-  alternates: { canonical: "/pricing" },
-};
+export const metadata: Metadata = seo("Pricing: GOLIDE Free, Pro and Premium", "Free: pick the right AI tool and follow the steps. Pro: every prompt, the printable packs and the 3D video pack. Premium: we set up a workflow for you every month.", "/pricing");
 
 // [feature, first plan that has it]: Free 0, Pro 1, Premium 2
 const ROWS: [string, number][] = [

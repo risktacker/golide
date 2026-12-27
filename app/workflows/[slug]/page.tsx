@@ -1,3 +1,4 @@
+import { seo } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,8 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const w = WORKFLOWS.find((x) => x.slug === slug);
   if (!w) return {};
   const tools = [...new Set(w.steps.map((s) => toolById(s.tool)?.name).filter(Boolean))].join(", ");
-  return { title: `How to ${w.title.charAt(0).toLowerCase()}${w.title.slice(1)} with AI (Step by Step)`,
-    description: `${w.summary} Tools: ${tools}.`, alternates: { canonical: `/workflows/${w.slug}` }, openGraph: { url: `/workflows/${w.slug}` } };
+  return seo(`How to ${w.title.charAt(0).toLowerCase()}${w.title.slice(1)}${/\bAI\b|Claude/.test(w.title) ? "" : " with AI"}`, `${w.summary} Tools: ${tools}.`, `/workflows/${w.slug}`);
 }
 
 export default async function WorkflowPage({ params }: { params: Promise<{ slug: string }> }) {
