@@ -7,10 +7,10 @@ import { usePlaying } from "./use-playing";
 
 // A clip that plays without sound while it is on screen and stops when it is not; one tap gives it sound (and takes it from the
 // others). Nothing is downloaded before it is near the screen. How it starts on every phone: use-playing.ts.
-export default function ClipPlayer({ id, title }: { id: string; title: string }) {
+export default function ClipPlayer({ id, title, share = 0.45 }: { id: string; title: string; share?: number }) {
   const video = useRef<HTMLVideoElement>(null);
   const [sound, setSound] = useState(false);
-  const moving = usePlaying(video, 0.45);
+  const moving = usePlaying(video, share);
   useEffect(() => {
     const v = video.current; if (!v) return;
     const hush = (e: Event) => { if ((e as CustomEvent).detail !== id) { v.muted = true; setSound(false); } };

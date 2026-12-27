@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header } from "../../shared";
-import { getGolideUser } from "../../golide-auth";
+import { getGolideUser, isAdminUser } from "../../golide-auth";
 import { getOrder } from "../../golide-pay";
 import { offerById } from "../../offers";
 import r from "../../read.module.css";
@@ -12,13 +12,16 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Thank you", robots: { index: false, follow: false } };
 
 // Whop sends buyers here. Access is granted by the webhook, so the page shows the order as it stands now.
-export default async function Thanks({ searchParams }: { searchParams: Promise<{ order?: string; status?: string; look?: string }> }) {
-  const { order: id, status, look } = await searchParams, looked = Math.max(0, Number(look) || 0);
+export default async function Thanks({ searchParams }: { searchParams: Promise<{ order?: string; status?: string; look?: string; see?: string }> }) {
+  const { order: id, status, look, see } = await searchParams, looked = Math.max(0, Number(look) || 0);
   const order = id ? await getOrder(id).catch(() => null) : null;
   const offer = order ? offerById(order.offer_id) : undefined;
   const user = await getGolideUser().catch(() => null), mine = !!order && user?.email.toLowerCase() === order.email.toLowerCase(), paid = order?.status === "paid";
   const failed = status === "failed" || status === "canceled";
   const next = offer?.lane === "service" ? "We reply within 24 hours with the plan." : offer?.lane === "listing" ? "We email you within 24 hours to publish your listing." : "";
+  // the owner may look at any product's welcome without buying it: /checkout/thanks?see=goclip-starter
+  const shown = see && isAdminUser(user) ? offerById(see) : undefined;
+  if (shown) return <main className={`neo-site ${b.page}`}><Header /><Welcome offer={shown} name={user?.displayName || ""} email={user?.email || ""} order="preview" /><Footer /></main>;
   if (order && offer && paid && !failed) return <main className={`neo-site ${b.page}`}><Header /><Welcome offer={offer} name={mine ? user?.displayName || "" : ""} email={mine ? order.email : "your email"} order={order.id} /><Footer /></main>;
   return <main className={`neo-site ${r.page}`}><Header />
     {/* the webhook takes a few seconds: the page looks again by itself, 10 times at most */}
