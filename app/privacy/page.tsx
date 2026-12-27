@@ -4,7 +4,7 @@ import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How GOLIDE handles information across golidee.com and its marketplace.",
+  description: "How GOLIDE handles information across golidee.com, Studio and GoClip.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -15,15 +15,15 @@ export default function PrivacyPage(){
       <div className="shell">
         <p className={styles.kicker}>GOLIDE / LEGAL</p>
         <h1>Privacy Policy</h1>
-        <p>This policy explains what information GOLIDE may collect, why it is used, and the choices available to you when you use our website, marketplace, products, and related services.</p>
-        <span className={styles.updated}>Last updated · December 25, 2026</span>
+        <p>This policy explains what information GOLIDE may collect, why it is used, and the choices available to you when you use our website, products, and related services.</p>
+        <span className={styles.updated}>Last updated · December 27, 2026</span>
       </div>
     </section>
     <section className={"shell "+styles.content}>
       <div className={styles.copy}>
         <section className={styles.section}><h2>1. Information we collect</h2><p>We may receive information you provide directly, such as your name, email address, account details, messages, support requests, and information submitted when using a GOLIDE product or service.</p><p>We may also collect basic technical and usage information such as device or browser type, pages visited, timestamps, referral information, and security or diagnostic events needed to operate and protect the service.</p></section>
         <section className={styles.section}><h2>2. Accounts and authentication</h2><p>When you sign in, an authentication provider may process identity information needed to create and maintain your session. We use that information to provide account access, protect restricted areas, and distinguish administrative access from public access.</p></section>
-        <section className={styles.section}><h2>3. Payments and purchases</h2><p>Payments may be handled by third-party checkout or marketplace providers. GOLIDE does not need to store your full payment-card details when those providers process the transaction. Their own privacy terms also apply to information they process.</p></section>
+        <section className={styles.section}><h2>3. Payments and purchases</h2><p>Payments may be handled by third-party checkout providers. GOLIDE does not need to store your full payment-card details when those providers process the transaction. Their own privacy terms also apply to information they process.</p></section>
         <section className={styles.section}><h2>4. How information is used</h2><ul><li>Provide, maintain, secure, and improve GOLIDE services.</li><li>Deliver purchased digital products or requested functionality.</li><li>Authenticate users and protect administrative systems.</li><li>Respond to support, business, or partnership enquiries.</li><li>Measure reliability, diagnose failures, and prevent abuse.</li><li>Meet legal, accounting, security, or compliance obligations where applicable.</li></ul></section>
         <section className={styles.section}><h2>5. Third-party services</h2><p>GOLIDE may rely on third parties for hosting, authentication, storage, analytics, payment processing, communications, and platform integrations. Those providers process information under their own terms and policies. We only use access that is needed for the relevant service or integration.</p></section>
         <section className={styles.section}><h2>6. Data retention and security</h2><p>We retain information only for as long as it is reasonably needed for the purpose it was collected, operational continuity, security, legal obligations, or dispute resolution. We use reasonable technical and organisational safeguards, but no internet service can guarantee absolute security.</p></section>
