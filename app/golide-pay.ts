@@ -76,14 +76,17 @@ export async function createWhopCheckout(offer: Offer, order: string, origin: st
     ? { initial_price: offer.priceUsd, renewal_price: offer.priceUsd, billing_period: 30 }
     : { initial_price: offer.priceUsd, ...(offer.accessDays ? { expiration_days: offer.accessDays } : {}) };
   const common = { metadata: { order_id: order, offer_id: offer.id, source: "golidee.com" }, redirect_url: `${origin}/checkout/thanks?order=${order}` };
-  const bodies = [
+  // Card first and nothing a buyer has to ask about (owner 2026-12-27: "what is ACH?"): no US bank debit, no wallets of Whop's own.
+  const cards = { payment_method_configuration: { enabled: ["card", "apple_pay", "google_pay"], disabled: [], include_platform_defaults: false } };
+  const shapes = (ways: object) => [
     { mode: "payment", account_id: c.WHOP_COMPANY_ID, currency: "usd", ...common,
       variant: { title: offer.name, description: offer.summary.slice(0, 250), currency: "usd", billing_type: offer.interval === "month" ? "renewal" : "one_time",
-        product: { external_identifier: `golide-${offer.id}`, title: offer.name }, ...price } },
+        product: { external_identifier: `golide-${offer.id}`, title: offer.name }, ...price, ...ways } },
     { mode: "payment", ...common,
       plan: { company_id: c.WHOP_COMPANY_ID, currency: "usd", plan_type: offer.interval === "month" ? "renewal" : "one_time", title: offer.name,
-        product: { external_identifier: `golide-${offer.id}`, title: offer.name }, ...price } },
+        product: { external_identifier: `golide-${offer.id}`, title: offer.name }, ...price, ...ways } },
   ];
+  const bodies = [...shapes(cards), ...shapes({})];     // Whop refusing the short list never stops a sale
   const errors: string[] = [];
   for (const body of bodies) {
     const res = await fetch(`${WHOP_API}/checkout_configurations`, {

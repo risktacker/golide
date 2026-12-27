@@ -21,9 +21,9 @@ export default function CheckoutForm({ offerId, askBrief, email, priceLabel }: {
     const fallback = window.setTimeout(() => { if (!done) window.location.href = session.purchaseUrl; }, 8000);
     const mount = () => {
       try {
-        const W = (window as unknown as { WhopElements?: () => { checkout: { create: (o: Record<string, string>) => { create: (k: string) => { mount: (sel: string) => void } } } } }).WhopElements;
+        const W = (window as unknown as { WhopElements?: () => { checkout: { create: (o: Record<string, unknown>) => { create: (k: string) => { mount: (sel: string) => void } } } } }).WhopElements;
         if (!W) return;
-        const handle = W().checkout.create({ checkoutConfiguration: session.checkoutId, returnUrl: `${window.location.origin}/checkout/thanks?order=${session.order}` });
+        const handle = W().checkout.create({ checkoutConfiguration: session.checkoutId, buyerEmail: email, lockBuyerEmail: true, returnUrl: `${window.location.origin}/checkout/thanks?order=${session.order}` });
         handle.create("checkout").mount("#whop-checkout");
         done = true; window.clearTimeout(fallback);
       } catch { /* the timeout sends the buyer to Whop's page */ }
@@ -37,7 +37,7 @@ export default function CheckoutForm({ offerId, askBrief, email, priceLabel }: {
       document.head.appendChild(tag);
     }
     return () => window.clearTimeout(fallback);
-  }, [state, session]);
+  }, [state, session, email]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +55,7 @@ export default function CheckoutForm({ offerId, askBrief, email, priceLabel }: {
   if (state === "soon") return <p className={styles.ok}>Card checkout is being switched on. We have your order and will email you the moment it is live.</p>;
   if (state === "pay") return <div>
     <div id="whop-checkout" style={{ minHeight: 420 }} />
-    <p className={styles.fine}>Secure card payment by Whop. Not loading? <a href={session?.purchaseUrl}>Pay on Whop's page</a>.</p>
+    <p className={styles.fine}>Secure card payment by Whop. Not loading? <a href={session?.purchaseUrl}>Pay on Whop&apos;s page</a>.</p>
   </div>;
   return <form className={styles.form} onSubmit={submit}>
     <p style={{ margin: 0, fontSize: 14, opacity: .75 }}>{email}</p>
