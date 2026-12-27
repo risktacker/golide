@@ -56,7 +56,7 @@ export const PROFILES_A: Record<string, Profile> = {
     pricing: { model: "Freemium", source: "https://gemini.google/subscriptions/", plans: [
       ["Free", "$0", "Gemini app with everyday limits."],
       ["AI Plus", "$4.99/mo", "More access and storage."],
-      ["AI Pro", "$19.99/mo", "Advanced models, Deep Research, 2 TB storage."],
+      ["AI Pro", "$19.99/mo", "Advanced models, Deep Research, 5 TB storage."],
       ["AI Ultra", "from $99.99/mo", "The highest limits and newest features."],
       ["Workspace", "from $14/seat/mo", "Gemini inside Gmail and Docs for teams."]] },
     features: [["Google apps", "Finds and summarises things in your Gmail, Docs and Drive."],
@@ -99,9 +99,9 @@ export const PROFILES_A: Record<string, Profile> = {
     tip: "Ask for a list of official sources only (government or academic) on any topic.",
   },
   notebooklm: {
-    tagline: "Google's research notebook that answers only from the sources you give it.",
+    tagline: "Google's research notebook, now called Gemini Notebook, that answers only from the sources you give it.",
     pricing: { model: "Freemium", source: "https://notebooklm.google/", plans: [
-      ["Free", "$0", "Notebooks, sources and Audio Overviews with limits."],
+      ["Free", "$0", "Notebooks with up to 50 sources each, and Audio Overviews with limits."],
       ["With Google AI Pro", "$19.99/mo", "Higher limits come with Google AI plans."]] },
     features: [["Grounded answers", "Answers only from your files, with the passage it used."],
       ["Audio Overviews", "Turns your sources into a podcast-style conversation."],
@@ -123,7 +123,7 @@ export const PROFILES_A: Record<string, Profile> = {
     tagline: "Checks spelling, grammar and tone as you write, wherever you type.",
     pricing: { model: "Freemium", source: "https://www.grammarly.com/plans", plans: [
       ["Free", "$0", "Spelling, grammar and basic tone checks."],
-      ["Pro", "$12/mo", "Rewrites, tone and style for one person (billed yearly)."],
+      ["Pro", "$12/mo", "Billed yearly, $30 month to month. Rewrites, tone and style."],
       ["Enterprise", "Contact sales", "Brand rules and admin for companies."]] },
     features: [["Everywhere you type", "Works in the browser, email, Word and many apps."],
       ["Tone checks", "Tells you how a message will sound before you send it."],
@@ -281,7 +281,7 @@ export const PROFILES_A: Record<string, Profile> = {
     tagline: "Presenter videos with AI avatars, plus translation into other languages.",
     pricing: { model: "Freemium", source: "https://www.heygen.com/pricing", plans: [
       ["Free", "$0", "Short videos with a watermark."],
-      ["Creator", "$29/mo", "Longer videos, more avatars."],
+      ["Creator", "$29/mo", "$24/mo billed yearly. Longer videos, no watermark."],
       ["Pro", "$49/mo", "More minutes and quality."],
       ["Business", "$149/mo", "Teams and brand controls."]] },
     features: [["AI avatars", "A presenter reads your script on camera."],
@@ -327,9 +327,9 @@ export const PROFILES_A: Record<string, Profile> = {
   suno: {
     tagline: "Writes and sings full songs from a short description.",
     pricing: { model: "Freemium", source: "https://suno.com/pricing", plans: [
-      ["Free", "$0", "Daily credits, non-commercial use."],
-      ["Pro", "$8/mo", "Commercial use and more credits."],
-      ["Premier", "$24/mo", "The most credits and features."]] },
+      ["Free", "$0", "50 credits a day, non-commercial use, no monthly song downloads."],
+      ["Pro", "$10/mo", "$8/mo billed yearly. Commercial use, 2,500 credits and 20 downloads a month."],
+      ["Premier", "$30/mo", "$24/mo billed yearly. 10,000 credits, 60 downloads a month and Suno Studio."]] },
     features: [["Songs from a prompt", "Lyrics, vocals and music in one go."],
       ["Your own lyrics", "Paste lyrics and choose a style."],
       ["Instrumentals", "Music without vocals for videos."],
@@ -420,8 +420,8 @@ export const PROFILES_A: Record<string, Profile> = {
     tagline: "Connects thousands of apps so one event starts actions in others.",
     pricing: { model: "Freemium", source: "https://zapier.com/pricing", plans: [
       ["Free", "$0", "Two-step automations with limits."],
-      ["Professional", "from $19.99/mo", "Multi-step Zaps and more tasks."],
-      ["Team", "from $69/mo", "Shared workspace."],
+      ["Professional", "from $19.99/mo", "Billed yearly. Multi-step Zaps, 750 tasks a month."],
+      ["Team", "from $69/mo", "Billed yearly. Up to 25 users, 2,000 tasks a month."],
       ["Enterprise", "Contact sales", "Controls and support."]] },
     features: [["Thousands of apps", "Connect almost any tool you use."],
       ["Multi-step Zaps", "Chain actions with filters and paths."],
@@ -536,9 +536,9 @@ export const PROFILES_A: Record<string, Profile> = {
     tagline: "Turns an outline or a document into a designed deck, page or document.",
     pricing: { model: "Freemium", source: "https://gamma.app/pricing", plans: [
       ["Free", "$0", "Credits to try it."],
-      ["Plus", "Paid plan", "More credits, no badge."],
-      ["Pro", "Paid plan", "Advanced AI and custom domains."],
-      ["Ultra", "Paid plan", "The most AI use. Prices are on the official page."]] },
+      ["Plus", "from $8/mo", "More credits, no badge."],
+      ["Pro", "from $18/mo", "Advanced AI and custom domains."],
+      ["Ultra", "from $100/mo", "The most AI use."]] },
     features: [["Prompt to deck", "A full deck from a sentence or an outline."],
       ["Import a document", "Turn notes or a doc into slides."],
       ["Websites", "Publish a deck as a web page."],

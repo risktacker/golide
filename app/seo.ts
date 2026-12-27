@@ -10,6 +10,9 @@ export function brief(text: string, max = 158) {
   return cut.slice(0, end).replace(/[,;:.\s]+$/, "") + ".";
 }
 
+/** The year in a title. Read while a page is asked for, never at the top of a file: on Cloudflare the clock there stands at 1970. */
+export const thisYear = () => Math.max(2026, new Date().getUTCFullYear());
+
 /** Title, description, address and share card of a page in one (27 Dec 2026: 83 pages were shared without a picture, because a page's own openGraph
  *  replaces the layout's whole one). A long title goes without "| GOLIDE", so Google shows all of it. */
 export function seo(title: string, description: string, path: string, image = "/share.webp"): Metadata {

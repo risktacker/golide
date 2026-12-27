@@ -11,6 +11,7 @@ import ToolLogo from "../../ai/logo";
 import WorkflowRun from "../../ai/workflow-run";
 
 import { SaveButton } from "../../ai/library";
+import GoclipNote from "../../ai/goclip-note";
 import LeadCapture from "../../upsell";
 import { atLeast, getAccess } from "../../access";
 import styles from "../../ai/ai.module.css";
@@ -61,6 +62,7 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
           </article>)}
         </div>
       </section>
+      {w.slug === "long-video-to-shorts" && <GoclipNote />}
       <LeadCapture source={`workflows/${w.slug}`} next={`/packs/${w.slug}`} title={`Get the ${w.title.toLowerCase()} pack, free`} />
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />

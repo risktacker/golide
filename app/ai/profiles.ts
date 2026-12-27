@@ -5,7 +5,7 @@ import type { Tool } from "./data";
 
 export type { Profile };
 export const PROFILES: Record<string, Profile> = { ...PROFILES_A, ...PROFILES_B };
-export const PRICES_CHECKED = "10 December 2026";
+export const PRICES_CHECKED = "27 December 2026";
 export const profileOf = (id: string): Profile | undefined => PROFILES[id];
 
 // The real logo of a tool: the site's own icon, served by Google's favicon service (the page shows a letter behind it,

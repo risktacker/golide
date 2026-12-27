@@ -5,12 +5,12 @@ import type { Profile } from "./profile-types";
 export const PROFILES_B: Record<string, Profile> = {
   ideogram: {
     tagline: "Makes images from text and puts readable words inside the picture.",
-    pricing: { model: "Freemium", source: "https://ideogram.ai/pricing/", plans: [
-      ["Free", "$0", "Slow generations to try it."],
-      ["Plus", "$20/mo", "Less when billed yearly."],
-      ["Pro", "$60/mo", "More fast generations."],
-      ["Max", "$125/mo", "Heavy use."],
-      ["Team", "$30/user/mo", "Shared work."]] },
+    pricing: { model: "Paid", source: "https://ideogram.ai/pricing/", plans: [
+      ["Pay as you go", "from $10", "No subscription. New accounts start without free credits."],
+      ["Plus", "$20/mo", "$16/mo billed yearly. 2,400 credits and private images."],
+      ["Pro", "$60/mo", "$48/mo billed yearly. 7,500 credits."],
+      ["Max", "$125/mo", "$99/mo billed yearly. 16,000 credits."],
+      ["Team", "$30/user/mo", "$24/mo billed yearly. At least 2 users."]] },
     features: [["Text in images", "Posters, logos and covers with words spelled right."],
       ["Style presets", "Photo, design, 3D and illustration looks."],
       ["Canvas", "Extend and edit parts of an image."],
@@ -22,16 +22,18 @@ export const PROFILES_B: Record<string, Profile> = {
       ["Logo ideas", "Ask for ten takes on your name.", "Directions to refine"],
       ["Quote card", "Put a short quote on a styled background.", "A shareable post"]],
     platforms: ["Web", "iOS", "API"],
-    pros: ["Best at text inside images", "Good free start", "Simple to use"],
-    cons: ["Less painterly than Midjourney", "Fast credits cost money", "Long text still slips"],
-    limits: ["Long sentences in images can still misspell.", "Free images are public."],
+    pros: ["Best at text inside images", "Pay as you go, no subscription needed", "Simple to use"],
+    cons: ["Less painterly than Midjourney", "No free credits for new accounts", "Long text still slips"],
+    limits: ["Long sentences in images can still misspell.", "New accounts must buy credits before the first image."],
     tip: "Make mock product labels to test a brand name before printing anything.",
   },
   firefly: {
     tagline: "Adobe's image and video generator, built into Photoshop and Express.",
     pricing: { model: "Freemium", source: "https://www.adobe.com/products/firefly/plans.html", plans: [
       ["Free", "$0", "Monthly credits to try it."],
-      ["Firefly plans", "Paid plan", "More credits; also included in Creative Cloud. Prices are on Adobe's page."]] },
+      ["Standard", "$9.99/mo", "2,000 credits a month."],
+      ["Pro", "$19.99/mo", "4,000 credits a month."],
+      ["Pro Plus", "$49.99/mo", "10,000 credits a month."]] },
     features: [["Generative Fill", "Add or remove things in a photo in Photoshop."],
       ["Text to image", "New images from a description."],
       ["Text to video", "Short clips and B-roll."],
@@ -52,9 +54,9 @@ export const PROFILES_B: Record<string, Profile> = {
     tagline: "Removes backgrounds and makes clean product photos from a phone picture.",
     pricing: { model: "Freemium", source: "https://www.photoroom.com/pricing", plans: [
       ["Free", "$0", "Basic edits with a watermark on some exports."],
-      ["Pro", "$7.50/mo", "Billed yearly. No watermark, more tools."],
-      ["Max", "$20.99/mo", "Billed yearly. More AI."],
-      ["Ultra", "$82.50/mo", "Billed yearly. Volume."]] },
+      ["Pro", "$7.50/mo", "Billed yearly, $12.99 month to month. More tools, 1,000 exports a month."],
+      ["Max", "$20.99/mo", "Billed yearly, $34.99 month to month. More AI and video ads."],
+      ["Ultra", "$82.50/mo", "Billed yearly, from $99 month to month. 4K images and volume."]] },
     features: [["Background remover", "Cuts out the product in one tap."],
       ["AI backgrounds", "Puts the product in a styled scene."],
       ["Batch editing", "Edit many photos at once."],
@@ -74,7 +76,7 @@ export const PROFILES_B: Record<string, Profile> = {
   synthesia: {
     tagline: "Training and explainer videos with AI presenters, made from a script.",
     pricing: { model: "Freemium", source: "https://www.synthesia.io/pricing", plans: [
-      ["Basic", "$0", "Try it with short videos."],
+      ["Basic", "$0", "10 minutes of video a month, with a watermark."],
       ["Starter", "$19/mo", "$14/mo billed yearly."],
       ["Pro", "$89/mo", "$59/mo billed yearly."],
       ["Enterprise", "Contact sales", "Teams and security."]] },
@@ -119,7 +121,9 @@ export const PROFILES_B: Record<string, Profile> = {
     tagline: "Generates short video clips from text or an image with realistic motion.",
     pricing: { model: "Freemium", source: "https://klingai.com/", plans: [
       ["Free", "$0", "Daily credits to try it."],
-      ["Paid plans", "Paid plan", "More credits and quality. Prices are on Kling's page."]] },
+      ["Standard", "$8.80/mo", "660 credits a month, no watermark. First month $6.99."],
+      ["Pro", "$32.56/mo", "3,000 credits a month. First month $25.99."],
+      ["Premier and Ultra", "Paid plan", "For heavy use. Prices are on Kling's page."]] },
     features: [["Text to video", "Clips from a description."],
       ["Image to video", "Animate a still."],
       ["Realistic motion", "Natural movement of people and things."],
@@ -207,8 +211,8 @@ export const PROFILES_B: Record<string, Profile> = {
     tagline: "Build, run and host apps in the browser with an AI agent that writes the code.",
     pricing: { model: "Freemium", source: "https://replit.com/pricing", plans: [
       ["Starter", "Free", "Try the Agent with limits."],
-      ["Core", "$20/mo", "$18/mo billed yearly."],
-      ["Pro", "$100/mo", "$90/mo billed yearly."],
+      ["Core", "$20/mo", "$17/mo billed yearly."],
+      ["Pro", "$100/mo", "$95/mo billed yearly."],
       ["Enterprise", "Custom", "Teams and security."]] },
     features: [["Agent", "Builds the app from a description."],
       ["Run anywhere", "Code runs in the browser, nothing to install."],
@@ -229,7 +233,7 @@ export const PROFILES_B: Record<string, Profile> = {
   bolt: {
     tagline: "Builds full web apps from a prompt in the browser, ready to deploy.",
     pricing: { model: "Freemium", source: "https://bolt.new/pricing", plans: [
-      ["Free", "$0", "Daily tokens to try it."],
+      ["Free", "$0", "1 million tokens a month, 300,000 a day."],
       ["Pro", "$25/mo", "More tokens, no badge."],
       ["Teams", "$30/seat/mo", "Shared work."],
       ["Enterprise", "Custom", "Support and controls."]] },
@@ -252,8 +256,8 @@ export const PROFILES_B: Record<string, Profile> = {
   v0: {
     tagline: "Vercel's AI that turns a description into web interfaces and apps.",
     pricing: { model: "Freemium", source: "https://v0.app/pricing", plans: [
-      ["Free", "$0", "Monthly credits."],
-      ["Plus", "$30/user/mo", "More credits and features."],
+      ["Free", "$0", "7 messages a day to try it."],
+      ["Plus", "$30/user/mo", "$30 of credits a month per user."],
       ["Business", "$100/user/mo", "Teams and controls."],
       ["Enterprise", "Custom", "Security and support."]] },
     features: [["UI from a prompt", "Clean interfaces in modern React."],

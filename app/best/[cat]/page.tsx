@@ -1,4 +1,4 @@
-import { seo } from "../../seo";
+import { seo, thisYear } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +6,7 @@ import { Footer, Header } from "../../shared";
 import { PAIRS, TOOLS, WORKFLOWS, pairSlug, partnersFirst, toolLink } from "../../ai/data";
 import { partnerIds } from "../../golide-growth";
 import { PROFILES, PRICES_CHECKED, startingPrice } from "../../ai/profiles";
+import GoclipNote from "../../ai/goclip-note";
 import LeadCapture from "../../upsell";
 import { HUBS, hubBySlug, inHub } from "../hubs";
 import styles from "../../ai/ai.module.css";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ cat: stri
   const h = hubBySlug(cat);
   if (!h) return {};
   const names = TOOLS.filter((t) => inHub(t.category, h)).map((t) => t.name).slice(0, 5).join(", ");
-  return seo(`${h.title} (2026), Prices Compared`, `The best AI tools for ${h.job}: ${names} and more. Real prices, pros, cons and which to pick.`, `/best/${h.slug}`);
+  return seo(`${h.title} (${thisYear()}), Prices Compared`, `The best AI tools for ${h.job}: ${names} and more. Real prices, pros, cons and which to pick.`, `/best/${h.slug}`);
 }
 
 export default async function Hub({ params }: { params: Promise<{ cat: string }> }) {
@@ -35,7 +36,7 @@ export default async function Hub({ params }: { params: Promise<{ cat: string }>
   return <main className={`neo-site ${styles.page}`}><Header />
     <article className="shell" style={{ paddingBlock: "40px 100px", maxWidth: 940 }}>
       <nav className={styles.crumbs}><Link href="/ai-tools">AI Tools</Link><span>/</span><span>{h.title}</span></nav>
-      <h1>{h.title} in 2026</h1>
+      <h1>{h.title} in {thisYear()}</h1>
       <p style={{ opacity: .8 }}>The {tools.length} AI tools we would actually use for {h.job}. Prices come from each official pricing page, checked {PRICES_CHECKED}. Every pick lists the limits, not just the features.</p>
       <ol style={{ display: "grid", gap: 22, paddingLeft: 20 }}>
         {tools.map((t) => { const p = PROFILES[t.id]; const from = startingPrice(p); return <li key={t.id}>
@@ -45,6 +46,7 @@ export default async function Hub({ params }: { params: Promise<{ cat: string }>
           <a className={styles.btn} href={toolLink(t, `best/${h.slug}`)} target="_blank" rel="sponsored nofollow noopener">Try {t.name}</a>
         </li>; })}
       </ol>
+      {h.slug === "ai-video-tools" && <GoclipNote />}
       {pairs.length > 0 && <><h2>Head to head</h2><ul>{pairs.map((p) => <li key={pairSlug(p)}><Link href={`/compare/${pairSlug(p)}`}>{p.map((id) => TOOLS.find((t) => t.id === id)?.name).join(" vs ")}</Link></li>)}</ul></>}
       {flows.length > 0 && <><h2>Workflows that use these tools</h2><ul>{flows.map((w) => <li key={w.slug}><Link href={`/workflows/${w.slug}`}>{w.title}</Link></li>)}</ul></>}
       <LeadCapture source={`best/${h.slug}`} />

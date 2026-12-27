@@ -1,4 +1,4 @@
-import { seo } from "../../seo";
+import { seo, thisYear } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ pair: str
   if (!pr) return {};
   const [a, b] = pr.map(toolById);
   const short = (n = "") => n.replace(/\s*\(.*?\)/, "");
-  return seo(`${short(a?.name)} vs ${short(b?.name)} (2026): Price, Pros and Cons`,
+  return seo(`${short(a?.name)} vs ${short(b?.name)} (${thisYear()}): Price, Pros and Cons`,
     `${a?.name} or ${b?.name}? Prices checked on each official page, features, platforms, pros and cons side by side.`, `/compare/${pairSlug(pr)}`);
 }
 

@@ -1,4 +1,4 @@
-import { seo } from "../seo";
+import { seo, thisYear } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GitCompare, Wrench } from "lucide-react";
@@ -13,7 +13,7 @@ import styles from "../ai/ai.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = seo("Best AI Tools by Task (2026): Prices and Free Plans", "A hand-picked directory of AI tools that do real work: pricing checked against each official page, what each is best for, pros and cons, and the workflows it is used in.", "/ai-tools");
+export const generateMetadata = (): Metadata => seo(`Best AI Tools by Task (${thisYear()}): Prices and Free Plans`, "A hand-picked directory of AI tools that do real work: pricing checked against each official page, what each is best for, pros and cons, and the workflows it is used in.", "/ai-tools");
 
 export default async function AiToolsPage() {
   const partners = await partnerIds();

@@ -1,4 +1,4 @@
-import { seo } from "../../seo";
+import { seo, thisYear } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const t = TOOLS.find((x) => x.id === id);
   if (!t) return {};
   const p = PROFILES[t.id];
-  return seo(`${t.name} Review 2026: Price, Pros and Cons`,
+  return seo(`${t.name} Review ${thisYear()}: Price, Pros and Cons`,
     `${p?.tagline || t.does} Pricing ${p ? p.pricing.plans.map((x) => `${x[0]} ${x[1]}`).slice(0, 3).join(", ") : ""}. Best for ${t.bestFor.toLowerCase()}.`, `/ai-tools/${t.id}`);
 }
 
