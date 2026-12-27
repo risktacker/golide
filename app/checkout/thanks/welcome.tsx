@@ -16,7 +16,8 @@ const Sparks = () => <div className={w.sparks} aria-hidden="true">{SPARKS.map((s
 
 export default function Welcome({ offer, name, email, order }: { offer: Offer; name: string; email: string; order: string }) {
   const goclip = offer.lane === "goclip", pack = offer.id === "goclip-minutes-100", minutes = goclip ? Number(/^\d+/.exec(offer.includes[0])?.[0] || 0) : 0;
-  const first = name.trim().split(/\s+/)[0] || "", what = offer.name.replace(/:.*/, "");
+  // whoever signed up with an email address has no name: greeted without one, never by the address
+  const first = name.includes("@") ? "" : name.trim().split(/\s+/)[0] || "", what = offer.name.replace(/:.*/, "");
   const go = goclip ? { href: "/goclip/app", say: pack ? "Make more clips" : "Make your first clips" } : offer.lane === "membership" ? { href: "/account", say: "Open your account" }
     : offer.id === "video-pack" ? { href: "/account", say: "Download your pack" } : { href: "/account", say: "See your order" };
   const next = offer.lane === "service" ? "We reply within 24 hours with the plan." : offer.lane === "listing" ? "We email you within 24 hours to publish your listing." : offer.summary;
