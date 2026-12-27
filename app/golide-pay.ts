@@ -72,8 +72,9 @@ export async function createOrder(offer: Offer, email: string, leadId: number) {
 // Whop's error text is saved on the order (note) so a failed checkout can be read in D1.
 export async function createWhopCheckout(offer: Offer, order: string, origin: string): Promise<{ id: string; purchaseUrl: string; planId: string }> {
   const c = cfg();
+  // Whop charges initial_price ON TOP of the first month (owner 2026-12-27: "it charges 2 dollars"): a monthly plan has none.
   const price = offer.interval === "month"
-    ? { initial_price: offer.priceUsd, renewal_price: offer.priceUsd, billing_period: 30 }
+    ? { initial_price: 0, renewal_price: offer.priceUsd, billing_period: 30 }
     : { initial_price: offer.priceUsd, ...(offer.accessDays ? { expiration_days: offer.accessDays } : {}) };
   const common = { metadata: { order_id: order, offer_id: offer.id, source: "golidee.com" }, redirect_url: `${origin}/checkout/thanks?order=${order}` };
   // Card first and nothing a buyer has to ask about (owner 2026-12-27: "what is ACH?"): no US bank debit, no wallets of Whop's own.
@@ -194,6 +195,8 @@ export async function handlePaymentSucceeded(p: WhopPayment) {
   if (!order) { await payAlert("A payment came in that matches no order", `Whop payment ${p.id}, membership ${member || "none"}, ${p.customer_email || "no email"}`); return { ok: false, reason: "no matching order" }; }
   const first = order.status !== "paid", email = (order.email || p.customer_email || "").toLowerCase();
   await fulfilOrder({ ...order, email }, { ref: p.id, cents: toCents(p.total, p.amount_charged) ?? order.amount_cents, currency: p.currency || "usd", source: "whop", membershipId: member });
+  const took = toCents(p.total, p.amount_charged);
+  if (took && (p.currency || "usd") === "usd" && took > order.amount_cents) await payAlert("A customer was charged more than our price", `${email}, ${order.offer_id}: ${took / 100} instead of ${order.amount_cents / 100} dollars, payment ${p.id}`);
   if (first) await endOtherPlans(email, offerById(order.offer_id)?.entitlement || "", member);
   return { ok: true };
 }

@@ -55,3 +55,12 @@ test("the $1 trial opens a real Starter, for his test account only", async () =>
   const o = pay.offerById("goclip-starter-test"); assert.deepEqual([pay.forSale(o, "esiahkapinga3@gmail.com"), pay.forSale(o, "a@x.com")], [true, false]);
   await buy("goclip-starter-test", "esiahkapinga3@gmail.com", "pay_t", "mem_t"); assert.deepEqual(await plan("esiahkapinga3@gmail.com"), ["goclip-starter"]);
 });
+test("what Whop is told to take is our price, once: monthly and one time", async () => {
+  const real = globalThis.fetch;
+  try { for (const o of pay.OFFERS) {
+    let sent; globalThis.fetch = async (_u, init) => { sent ||= JSON.parse(init.body); return new Response(JSON.stringify({ id: "ch_1" }), { status: 200 }); };
+    await pay.createWhopCheckout(o, await pay.createOrder(o, "p@x.com", 0), "https://golidee.com");
+    const v = sent.variant; assert.equal((v.initial_price || 0) + (v.renewal_price || 0), o.priceUsd, o.id); assert.equal(v.renewal_price || 0, o.interval === "month" ? o.priceUsd : 0);
+    assert.deepEqual(v.payment_method_configuration.enabled, ["card", "apple_pay", "google_pay"]);
+  } } finally { globalThis.fetch = real; }
+});
