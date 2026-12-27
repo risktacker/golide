@@ -51,3 +51,7 @@ test("only Whop's own signature is let in", async () => {
   const sig = Buffer.from(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`m.${ts}.${body}`))).toString("base64"), ask = (s, t = ts) => pay.verifyWhopWebhook(new Request("https://x", { headers: { "webhook-id": "m", "webhook-timestamp": t, "webhook-signature": `v1,${s}` } }), body);
   assert.deepEqual([await ask(sig), await ask("nope"), await ask(sig, "1")], [true, false, false]);
 });
+test("the $1 trial opens a real Starter, for his test account only", async () => {
+  const o = pay.offerById("goclip-starter-test"); assert.deepEqual([pay.forSale(o, "esiahkapinga3@gmail.com"), pay.forSale(o, "a@x.com")], [true, false]);
+  await buy("goclip-starter-test", "esiahkapinga3@gmail.com", "pay_t", "mem_t"); assert.deepEqual(await plan("esiahkapinga3@gmail.com"), ["goclip-starter"]);
+});
