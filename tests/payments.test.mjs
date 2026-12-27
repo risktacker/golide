@@ -9,8 +9,8 @@ const stmt = (sql, args = []) => ({ sql, args, bind: (...a) => stmt(sql, a),
   run: async () => ({ meta: { changes: Number(raw.prepare(sql).run(...named(sql, args)).changes) } }), first: async () => raw.prepare(sql).get(...named(sql, args)) ?? null, all: async () => ({ results: raw.prepare(sql).all(...named(sql, args)) }) });
 const named = (sql, args) => /\?\d/.test(sql) ? [Object.fromEntries(args.map((v, i) => [`?${i + 1}`, v ?? null]).filter(([k]) => new RegExp(`\\${k}(?!\\d)`).test(sql)))] : args;
 globalThis.__env = { WHOP_API_KEY: "k", WHOP_COMPANY_ID: "biz", WHOP_WEBHOOK_SECRET: "ws_secret", DB: { prepare: (s) => stmt(s), batch: async (all) => { raw.exec("BEGIN"); try { const r = []; for (const s of all) r.push(await s.run()); raw.exec("COMMIT"); return r; } catch (e) { raw.exec("ROLLBACK"); throw e; } } } };
-const whop = []; let answer = 200;
-globalThis.fetch = async (url, init) => { whop.push([init.method, String(url).split("/v1")[1], init.body]); return new Response("{}", { status: answer }); };
+const whop = []; let answer = 200;      // only what changes something at Whop is counted
+globalThis.fetch = async (url, init) => { if (!init.method) return new Response(JSON.stringify({ manage_url: "https://whop.com/manage/x" }), { status: 200 }); whop.push([init.method, String(url).split("/v1")[1], init.body]); return new Response("{}", { status: answer }); };
 const out = await build({ stdin: { contents: 'export * from "./app/golide-pay"; export * from "./app/offers";', resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", write: false, platform: "neutral",
   plugins: [{ name: "cf", setup: (b) => { b.onResolve({ filter: /^cloudflare:workers$/ }, () => ({ path: "cf", namespace: "cf" })); b.onLoad({ filter: /.*/, namespace: "cf" }, () => ({ contents: "export const env = globalThis.__env;" })); } }] });
 const pay = await import("data:text/javascript;base64," + Buffer.from(out.outputFiles[0].text).toString("base64"));
@@ -20,7 +20,7 @@ const buy = async (offer, email, p, mem) => { const o = await pay.createOrder(pa
 
 test("nothing paid is nothing: Free", async () => { await pay.createOrder(pay.offerById("goclip-pro"), "a@x.com", 0); assert.deepEqual(await plan("a@x.com"), []); });
 test("Starter is Starter, once, even when Whop tells it twice", async () => {
-  await buy("goclip-starter", "a@x.com", "pay_1", "mem_1"); assert.deepEqual(await plan("a@x.com"), ["goclip-starter"]);
+  await buy("goclip-starter", "a@x.com", "pay_1", "mem_1"); assert.deepEqual(await plan("a@x.com"), ["goclip-starter"]); assert.equal((await pay.entitlementsFor("a@x.com"))[0].manage_url, "https://whop.com/manage/x");
   const n = sales(); await pay.handlePaymentSucceeded({ id: "pay_1", membership_id: "mem_1" }); assert.equal(sales(), n); assert.equal(await pay.hasPlan("a@x.com", pay.offerById("goclip-starter")), true); assert.equal(whop.length, 0);
 });
 test("a renewal comes without its checkout and is still theirs", async () => {
@@ -50,10 +50,6 @@ test("only Whop's own signature is let in", async () => {
   const body = "{}", ts = String(Math.floor(Date.now() / 1000)), key = await crypto.subtle.importKey("raw", new TextEncoder().encode("ws_secret"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = Buffer.from(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`m.${ts}.${body}`))).toString("base64"), ask = (s, t = ts) => pay.verifyWhopWebhook(new Request("https://x", { headers: { "webhook-id": "m", "webhook-timestamp": t, "webhook-signature": `v1,${s}` } }), body);
   assert.deepEqual([await ask(sig), await ask("nope"), await ask(sig, "1")], [true, false, false]);
-});
-test("the $1 trial opens a real Starter, for his test account only", async () => {
-  const o = pay.offerById("goclip-starter-test"); assert.deepEqual([pay.forSale(o, "esiahkapinga3@gmail.com"), pay.forSale(o, "a@x.com")], [true, false]);
-  await buy("goclip-starter-test", "esiahkapinga3@gmail.com", "pay_t", "mem_t"); assert.deepEqual(await plan("esiahkapinga3@gmail.com"), ["goclip-starter"]);
 });
 test("what Whop is told to take is our price, once: monthly and one time", async () => {
   const real = globalThis.fetch;

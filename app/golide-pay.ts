@@ -159,6 +159,14 @@ async function stopRenewing(membership: string) {
     body: JSON.stringify({ cancel_at_period_end: true }) });
   if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
 }
+// Whop's own page where a buyer changes the card or cancels: asked for once, shown in GoClip's Plan and payments. Without it the page says how instead.
+async function keepManageLink(membership: string) {
+  try {
+    const res = await fetch(`${WHOP_API}/memberships/${encodeURIComponent(membership)}`, { headers: { authorization: `Bearer ${cfg().WHOP_API_KEY}` } });
+    const url = res.ok ? String((await res.json() as { manage_url?: string }).manage_url || "") : "";
+    if (/^https:\/\/([a-z0-9-]+\.)*whop\.com\//.test(url)) await env.DB.prepare("UPDATE golide_entitlements SET manage_url = ?2 WHERE whop_membership_id = ?1").bind(membership, url).run();
+  } catch (e) { console.error("whop manage link", e); }
+}
 async function endOtherPlans(email: string, entitlement: string, keep: string) {
   if (!PLAN_ENTITLEMENTS.includes(entitlement)) return;
   if (!keep) return payAlert("A GoClip plan was paid without a Whop membership: check it renews", `${email}, ${entitlement}`);
@@ -211,6 +219,7 @@ export async function handlePaymentSucceeded(p: WhopPayment) {
   await fulfilOrder({ ...order, email }, { ref: p.id, cents: toCents(p.total, p.amount_charged) ?? order.amount_cents, currency: p.currency || "usd", source: "whop", membershipId: member });
   const took = toCents(p.total, p.amount_charged);
   if (took && (p.currency || "usd") === "usd" && took > order.amount_cents) await payAlert("A customer was charged more than our price", `${email}, ${order.offer_id}: ${took / 100} instead of ${order.amount_cents / 100} dollars, payment ${p.id}`);
+  if (member) await keepManageLink(member);
   if (first) await endOtherPlans(email, offerById(order.offer_id)?.entitlement || "", member);
   return { ok: true };
 }
@@ -271,9 +280,6 @@ export async function handleMembership(type: string, m: { id: string; status?: s
   await env.DB.prepare(`UPDATE golide_entitlements SET status = CASE WHEN ?2 = 'ended' OR status = 'ended' THEN 'ended' ELSE 'active' END, expires_at = COALESCE(?3, expires_at), manage_url = CASE WHEN ?5 <> '' THEN ?5 ELSE manage_url END, updated_at = ?4 WHERE whop_membership_id = ?1`)
     .bind(m.id, over ? "ended" : "active", end, Date.now(), manage).run();
 }
-
-// The $1 trial is sold to one account only, his own; for everybody else it does not exist.
-export const forSale = (offer: Offer, email: string) => offer.id !== "goclip-starter-test" || email.toLowerCase() === "esiahkapinga3@gmail.com";
 
 /** The plan somebody already has and pays for, so it is not sold to them twice. */
 export async function hasPlan(email: string, offer: Offer) {

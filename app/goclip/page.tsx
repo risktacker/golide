@@ -51,7 +51,7 @@ const SOCIAL: Record<string, string> = { youtube: "YouTube", instagram: "Instagr
 export default async function GoClip({ searchParams }: { searchParams: Promise<{ listed?: string }> }) {
   const listed = (await searchParams).listed === "1";
   const { mode, links, library, socials = [], enter } = await goclipMode((await headers()).get("cookie") || "");
-  const plans = OFFERS.filter((o) => o.lane === "goclip" && o.interval === "month" && o.id !== "goclip-starter-test"), extra = OFFERS.find((o) => o.id === "goclip-minutes-100")!;
+  const plans = OFFERS.filter((o) => o.lane === "goclip" && o.interval === "month"), extra = OFFERS.find((o) => o.id === "goclip-minutes-100")!;
   const clips = ready();
   const board = [{ id: "free", name: "Free", price: 0, minutes: "20", at: "1 video at a time", tag: "Small GoClip tag on your clips", href: "/goclip/app", cta: "Start free" },
     ...plans.map((o) => ({ id: o.id, name: o.name.replace("GoClip ", ""), price: o.priceUsd, minutes: o.includes[0].split(" ")[0], at: o.includes[3].replace("the same time", "a time"), tag: "No tag", href: `/checkout/${o.id}`, cta: `Get ${o.name.replace("GoClip ", "")}` }))];
