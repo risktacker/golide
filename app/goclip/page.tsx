@@ -27,7 +27,7 @@ const FAQ: QA[] = [
   { q: "How many clips do I get?", a: "As many good moments as the video holds: about 10 from 15 minutes, about 20 from 40 minutes. You pay for the minutes you put in, never for the clips that come out." },
   { q: "What does a minute count?", a: "One minute of the long video you put in. Clip 10 minutes of it and you use 10 minutes, whether 4 clips come out or 8." },
   { q: "What does the edit do?", a: "Zooms on the strong words, big captions, and motion graphics on what is said: prices and numbers, lists, comparisons, the logos and photos of the things you name. Your own footage and voice stay." },
-  { q: "Can I change an edit?", a: "Yes. Pick another look for the graphics, set your own caption colour and logo, or use the plain cut. The version before is kept, so you can go back." },
+  { q: "Can I change an edit?", a: "Yes. Pick another look for the graphics, set your own caption colour and logo, or use the plain cut. The version before is kept, so you can go back. On Pro you can also swap or take out one graphic, or put your own picture in its place." },
   { q: "How long can one video be?", a: "Up to 3 hours. You pick the part to clip: up to 20 minutes at a time on Free, 60 on Starter, 90 on Pro. Only the part you pick uses your minutes." },
   { q: "What if a video fails?", a: "You get its minutes back by itself." },
   { q: "Do unused minutes expire?", a: "Minutes of a paid month stay for one more month. Extra minutes you buy never expire. The free minutes start again each month." },
@@ -40,7 +40,7 @@ const FAQ: QA[] = [
 const LONGEST: Record<string, string> = { free: "20 minutes, 1\u00a0GB", "goclip-starter": "60 minutes, 2\u00a0GB", "goclip-pro": "90 minutes, 2\u00a0GB" };
 
 const LINKS: Record<string, number> = { free: 2, "goclip-starter": 15, "goclip-pro": 30 };
-// What each plan's edit has, shown once the shot library is switched on in Studio (golide-content-engine remotion/library/catalog.json: 11, 21 and 32 shots)
+// What each plan's edit has (golide-content-engine remotion/library/catalog.json: 11, 21 and 32 shots)
 const EDIT: Record<string, string[]> = {
   free: ["11 graphic styles"],
   "goclip-starter": ["21 graphic styles"],
@@ -50,7 +50,7 @@ const SOCIAL: Record<string, string> = { youtube: "YouTube", instagram: "Instagr
 
 export default async function GoClip({ searchParams }: { searchParams: Promise<{ listed?: string }> }) {
   const listed = (await searchParams).listed === "1";
-  const { mode, links, library, socials = [], enter } = await goclipMode((await headers()).get("cookie") || "");
+  const { mode, links, socials = [], enter } = await goclipMode((await headers()).get("cookie") || "");
   const plans = OFFERS.filter((o) => o.lane === "goclip" && o.interval === "month"), extra = OFFERS.find((o) => o.id === "goclip-minutes-100")!;
   const clips = ready();
   const board = [{ id: "free", name: "Free", price: 0, minutes: "20", at: "1 video at a time", tag: "Small GoClip tag on your clips", href: "/goclip/app", cta: "Start free" },
@@ -83,12 +83,12 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
         <h3>{o.name}</h3>
         <div className={b.cost}>${o.price}{o.price > 0 && <small>/month</small>}</div>
         <p className={styles.min}><b>{o.minutes}</b> minutes of video a month</p>
-        <ul className={b.ticks}><li>Up to {LONGEST[o.id].split(",")[0]} from one video, files up to {LONGEST[o.id].split(", ")[1]}</li>{links && <li>{LINKS[o.id]} YouTube links a month</li>}{socials.length > 0 && o.price > 0 && <li>Post to {socials.map((s) => SOCIAL[s]).join(", ")}</li>}<li>{o.at}</li><li>{o.tag}</li>{library && EDIT[o.id].map((t) => <li key={t}>{t}</li>)}</ul>
+        <ul className={b.ticks}><li>Up to {LONGEST[o.id].split(",")[0]} from one video, files up to {LONGEST[o.id].split(", ")[1]}</li>{links && <li>{LINKS[o.id]} YouTube links a month</li>}{socials.length > 0 && o.price > 0 && <li>Post to {socials.map((s) => SOCIAL[s]).join(", ")}</li>}<li>{o.at}</li><li>{o.tag}</li>{EDIT[o.id].map((t) => <li key={t}>{t}</li>)}</ul>
         {enter && <Link className={o.id === "goclip-pro" ? b.btn : b.ghost} href={o.href} prefetch={false}>{o.cta}</Link>}
       </div>)}</div>
       {enter && <Link data-glow className={`${b.offer} ${styles.extra}`} href={`/checkout/${extra.id}`}><h3>100 more minutes</h3><p>For any plan. They never expire.</p><footer><b>${extra.priceUsd}</b><ArrowRight size={19} aria-hidden="true" /></footer></Link>}
       <p className={`${b.fine} ${b.text} ${styles.under}`}>On every plan: all the clips the video holds, every one edited. Plans renew every 30 days, cancel any time. <Link href="/goclip/terms">GoClip&apos;s terms</Link></p>
     </section>
-    <section className={`shell ${b.last} ${styles.ask}`}><Faq items={library ? FAQ.map((f) => f.q === "Can I change an edit?" ? { ...f, a: `${f.a} On Pro you can also swap or take out one graphic, or put your own picture in its place.` } : f) : FAQ} /></section>
+    <section className={`shell ${b.last} ${styles.ask}`}><Faq items={FAQ} /></section>
     <Footer /></main>;
 }
