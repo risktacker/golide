@@ -14,6 +14,8 @@ import { ensureGrowthTables } from "./golide-growth";
 
 type PayEnv = { WHOP_API_KEY?: string; WHOP_COMPANY_ID?: string; WHOP_WEBHOOK_SECRET?: string; DB: D1Database };
 const cfg = () => env as unknown as PayEnv;
+/** Whop's name for our business: public, the card field needs it. */
+export const companyId = () => cfg().WHOP_COMPANY_ID || "";
 export const paymentsConfigured = () => !!(cfg().WHOP_API_KEY && cfg().WHOP_COMPANY_ID);
 const WHOP_API = "https://api.whop.com/api/v1";
 
@@ -106,6 +108,18 @@ export async function createWhopCheckout(offer: Offer, order: string, origin: st
   }
   await env.DB.prepare("UPDATE golide_orders SET note = ?2 WHERE id = ?1").bind(order, errors.join(" | ").slice(0, 900)).run();
   throw new Error(errors.join(" | "));
+}
+
+/** The card he typed on our page (a one-use token from Whop's card field) pays this plan. What comes back is not the end: the signed webhook opens the access. */
+export async function payWithToken(plan: string, token: string, order: string, email: string, origin: string) {
+  const res = await fetch(`${WHOP_API}/payments`, { method: "POST", headers: { authorization: `Bearer ${cfg().WHOP_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ account_id: cfg().WHOP_COMPANY_ID, variant_id: plan, confirmation_token: token, email, metadata: { order_id: order, source: "golidee.com" }, return_url: `${origin}/checkout/thanks?order=${order}` }) });
+  const text = await res.text();
+  let data: { id?: string; status?: string; client_secret?: string; error?: { message?: string } } | null = null;
+  try { data = JSON.parse(text); } catch { data = null; }
+  await env.DB.prepare("UPDATE golide_orders SET note = ?2 WHERE id = ?1").bind(order, `card ${res.status}: ${data?.id ? `${data.id} ${data.status || ""}` : text.slice(0, 600)}`).run();
+  if (!res.ok || !data?.id) { console.error("whop payment refused", order, res.status, text.slice(0, 400)); return { ok: false as const, error: res.status < 500 && data?.error?.message ? data.error.message : "The payment did not go through. You were not charged. Try again." }; }
+  return { ok: true as const, status: data.status || "", clientSecret: data.client_secret || "" };
 }
 
 export async function getOrder(id: string) {

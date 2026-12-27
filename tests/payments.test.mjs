@@ -64,3 +64,13 @@ test("what Whop is told to take is our price, once: monthly and one time", async
     assert.deepEqual(v.payment_method_configuration.enabled, ["card", "apple_pay", "google_pay"]);
   } } finally { globalThis.fetch = real; }
 });
+test("the card field's token pays our plan with our order on it, and a refusal is said in words", async () => {
+  const real = globalThis.fetch; let sent;
+  try {
+    globalThis.fetch = async (u, init) => { sent = [String(u).split("/v1")[1], JSON.parse(init.body)]; return new Response(JSON.stringify({ id: "pay_n", status: "open", client_secret: "cs" }), { status: 201 }); };
+    const o = await pay.createOrder(pay.offerById("goclip-pro"), "n@x.com", 0), r = await pay.payWithToken("plan_1", "ctok_1", o, "n@x.com", "https://golidee.com");
+    assert.deepEqual([r.ok, r.clientSecret, sent[0], sent[1].variant_id, sent[1].metadata.order_id], [true, "cs", "/payments", "plan_1", o]); assert.deepEqual(await plan("n@x.com"), [], "only the webhook opens a plan");
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: "This card is not supported." } }), { status: 400 });
+    assert.equal((await pay.payWithToken("plan_1", "ctok_2", o, "n@x.com", "https://golidee.com")).error, "This card is not supported.");
+  } finally { globalThis.fetch = real; }
+});

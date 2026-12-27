@@ -4,7 +4,7 @@ import { CalendarX, Undo2, Zap } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import { offerById } from "../../offers";
-import { forSale } from "../../golide-pay";
+import { companyId, forSale, paymentsConfigured } from "../../golide-pay";
 import CheckoutForm from "../checkout-form";
 import { getGolideUser, loginPath } from "../../golide-auth";
 import b from "../../biz.module.css";
@@ -44,7 +44,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
         </ul>
       </div>
       <div className={`${b.card} ${b.pay}`}>{user
-        ? <><h2>Pay by card</h2><CheckoutForm offerId={o.id} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /></>
+        ? <><h2>Pay by card</h2><CheckoutForm offerId={o.id} account={paymentsConfigured() ? companyId() : ""} cents={Math.round(o.priceUsd * 100)} monthly={monthly} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /></>
         : <><h2>Sign in first</h2><p>What you buy is kept on your GOLIDE account, so you can open it on any device.</p><Link className={b.btn} href={loginPath(`/checkout/${o.id}`)}>Sign in or create an account</Link>
           <ul className={b.ways}><li>Card</li><li>Apple Pay</li><li>Google Pay</li></ul></>}
         <p className={b.fine}>Mobile money is coming soon.</p>
