@@ -139,8 +139,10 @@ export const PROFILES_B: Record<string, Profile> = {
   murf: {
     tagline: "Studio-quality AI voice-overs with control over pace, pitch and emphasis.",
     pricing: { model: "Freemium", source: "https://murf.ai/pricing", plans: [
-      ["Free", "$0", "Try voices with limits."],
-      ["Paid plans", "Paid plan", "Downloads and commercial use. Prices are on Murf's page."]] },
+      ["Free", "$0", "10 minutes of voice, no downloads."],
+      ["Creator", "$19/mo", "Billed yearly. 24 hours of voice a year, downloads and commercial use."],
+      ["Business", "$66/mo", "Billed yearly. 96 hours of voice a year and more control."],
+      ["Enterprise", "Custom", "Large teams."]] },
     features: [["Voice studio", "Fine control of pace, pitch and pauses."],
       ["Many voices", "Voices across accents and languages."],
       ["Sync to video", "Line voice up with slides or video."],
@@ -296,9 +298,9 @@ export const PROFILES_B: Record<string, Profile> = {
   fireflies: {
     tagline: "Joins meetings, transcribes them and makes the notes searchable.",
     pricing: { model: "Freemium", source: "https://fireflies.ai/pricing", plans: [
-      ["Free", "$0", "Limited transcripts and storage."],
-      ["Pro", "$10/seat/mo", "Billed yearly."],
-      ["Business", "$19/seat/mo", "Billed yearly."],
+      ["Free", "$0", "Unlimited transcription, 3 AI summaries a month."],
+      ["Pro", "$10/seat/mo", "Billed yearly. $18 month to month."],
+      ["Business", "$19/seat/mo", "Billed yearly. $29 month to month."],
       ["Enterprise", "$39/seat/mo", "Billed yearly."]] },
     features: [["Meeting bot", "Joins and records your calls."],
       ["Search", "Find anything said in any meeting."],

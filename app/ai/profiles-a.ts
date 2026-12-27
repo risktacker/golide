@@ -191,7 +191,7 @@ export const PROFILES_A: Record<string, Profile> = {
     tagline: "A video editor for phone and desktop made for Shorts, Reels and TikTok.",
     pricing: { model: "Freemium", source: "https://www.capcut.com/", plans: [
       ["Free", "$0", "Editing, templates and auto captions."],
-      ["Pro", "Paid plan", "More effects, AI tools and cloud space. See the official page for your country's price."]] },
+      ["Pro", "$19.99/mo", "$179.99 a year. US price; it differs by country. More effects, AI tools and 1 TB of space."]] },
     features: [["Auto captions", "Captions from your voice in one tap."],
       ["Templates", "Trending edits you fill with your own clips."],
       ["AI tools", "Background removal, reframing and voice effects."],
@@ -234,8 +234,8 @@ export const PROFILES_A: Record<string, Profile> = {
   opusclip: {
     tagline: "Finds the strongest moments in a long video and cuts them into captioned Shorts.",
     pricing: { model: "Freemium", source: "https://www.opus.pro/pricing", plans: [
-      ["Free", "$0", "Limited credits to try it."],
-      ["Starter", "$15/mo", "Monthly billing only."],
+      ["Free", "$0", "60 credits a month, with a watermark."],
+      ["Starter", "$15/mo", "150 credits. Monthly billing only."],
       ["Pro", "$29/mo", "$14.50/mo billed yearly. More credits and brand."],
       ["Business", "Custom", "Teams and volume."]] },
     features: [["Clip finder", "Picks the moments most likely to hold attention."],
@@ -490,8 +490,8 @@ export const PROFILES_A: Record<string, Profile> = {
     tagline: "Notes, docs, task boards and databases in one workspace, with AI.",
     pricing: { model: "Freemium", source: "https://www.notion.com/pricing", plans: [
       ["Free", "$0", "For one person getting started."],
-      ["Plus", "$10/seat/mo", "Small teams."],
-      ["Business", "$20/seat/mo", "Notion AI and more controls."],
+      ["Plus", "$10/seat/mo", "Billed yearly. Small teams."],
+      ["Business", "$20/seat/mo", "Billed yearly. Notion AI and more controls."],
       ["Enterprise", "Custom", "Security and admin."]] },
     features: [["Docs and wikis", "Write and link pages for everything."],
       ["Databases", "Tables, boards and calendars for any list."],
@@ -512,9 +512,9 @@ export const PROFILES_A: Record<string, Profile> = {
   otter: {
     tagline: "Records and transcribes meetings, then writes the summary and action items.",
     pricing: { model: "Freemium", source: "https://otter.ai/pricing", plans: [
-      ["Basic", "$0", "Limited minutes each month."],
-      ["Pro", "$16.99/user/mo", "Lower when billed yearly."],
-      ["Business", "$30/user/mo", "Teams and more minutes."],
+      ["Basic", "$0", "300 minutes a month, 30 minutes per conversation."],
+      ["Pro", "$16.99/user/mo", "$8.33/mo billed yearly. 1,200 minutes a month."],
+      ["Business", "$30/user/mo", "$19.99/mo billed yearly. 6,000 minutes a month."],
       ["Enterprise", "Custom", "Controls and support."]] },
     features: [["Live transcription", "Notes appear as people speak."],
       ["Meeting assistant", "Joins Zoom, Meet and Teams for you."],
