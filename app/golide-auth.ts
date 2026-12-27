@@ -85,10 +85,10 @@ export function toGolideUser(user: SupabaseAuthUser | null | undefined): GolideU
   return { id, email, displayName: displayName?.trim() || email };
 }
 
-export async function createGolideSession(user: GolideUser, request: Request, method: AuthMethod) {
+export async function createGolideSession(user: GolideUser, request: Request, method: AuthMethod, goclip = false) {
   const requestUrl = request.url;
   await ensureAuthTable();
-  await recordSignIn(user, method, countryOf(request));
+  await recordSignIn(user, method, countryOf(request), goclip);
   const token = randomToken();
   const hash = await sha256(token);
   const now = Date.now();

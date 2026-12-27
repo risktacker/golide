@@ -7,6 +7,7 @@
 // and deploy. Nothing else changes.
 
 import { btn, p, shell } from "./mail-look";
+import { goclipMail, type GoclipMail } from "./goclip-mail";
 import { renderGuideEmail, type GuideRow } from "./newsletter";
 
 type Mail = { to: string; from: string | { email: string; name: string }; subject: string; html: string; text: string; headers?: Record<string, string> };
@@ -36,9 +37,24 @@ const DESKS: Record<string, typeof NEWS> = {
   "pay-alert": { email: "billing@golidee.com", name: "GOLIDE Billing", role: "Payments", why: "Your own alert: a payment needs a look." },
   "weekly-report": { email: "admin@golidee.com", name: "GOLIDE", role: "Weekly report", why: "Your own report." },
 };
-const deskOf = (template: string) => DESKS[template] || NEWS;
+const GOCLIP = { email: "support@golidee.com", name: "Esiah at GOLIDE", role: "GoClip", why: "You get this because you use GoClip." };
+const deskOf = (template: string) => DESKS[template] || (template.startsWith("goclip-") ? GOCLIP : NEWS);
 const SITE = "https://golidee.com";
 const BATCH = 40; // per run; 6 runs an hour keeps well inside the daily quota
+const ROOM = 80; // the free plan sends 100 a day: after 80 only receipts and alerts go, the rest waits for tomorrow
+
+type Studio = { due(): Promise<{ id: string; email: string; template: string; data: GoclipMail }[]>; taken(ids: string[]): Promise<number> };
+/** GoClip's emails that are due now, into the outbox. The id travels in the payload, so an email asked for twice is queued once. */
+export async function queueGoclip(env: { DB: D1Database; GOCLIP_MAIL?: Studio }) {
+  if (!env.GOCLIP_MAIL) return 0;
+  const due = await env.GOCLIP_MAIL.due(), now = Date.now();
+  if (!due.length) return 0;
+  await env.DB.batch(due.map((m) => env.DB.prepare(`INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at)
+    SELECT ?1, ?2, ?3, ?4, ?4 WHERE NOT EXISTS (SELECT 1 FROM golide_outbox WHERE to_email = ?1 AND template = ?2 AND json_extract(payload, '$.id') = ?5)`)
+    .bind(m.email, m.template, JSON.stringify({ id: m.id, ...m.data }), now, m.id)));
+  await env.GOCLIP_MAIL.taken(due.map((m) => m.id));
+  return due.length;
+}
 
 export async function unsubToken(email: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${email.toLowerCase()}|golide-unsubscribe-v1`));
@@ -49,6 +65,7 @@ export async function unsubToken(email: string) {
 function render(template: string, data: Record<string, unknown>): { subject: string; body: string } | null {
   const tool = String(data.tool || "");
   const toolUrl = tool ? `${SITE}/ai-tools/${tool}` : `${SITE}/ai-tools`;
+  if (template.startsWith("goclip-")) return goclipMail(template, data as GoclipMail);
   switch (template) {
     case "welcome-pack": return { subject: "Your 12 AI workflow packs are open", body:
       p("Here they are: every GOLIDE workflow as a printable pack with the steps, the exact prompts and the tools.") + btn(`${SITE}/packs`, "Open the packs") +
@@ -85,12 +102,14 @@ export async function drainOutbox(env: MailEnv) {
   const send = sender(env);
   if (!send) return { sent: 0, skipped: "no sender yet (EMAIL binding or RESEND_API_KEY)" };
   const now = Date.now();
+  const today = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM golide_outbox WHERE status = 'sent' AND sent_at > ?1").bind(now - 86400000).first<{ n: number }>())?.n || 0);
+  const full = env.EMAIL || today < ROOM ? 0 : 1;
   const due = await env.DB.prepare(`SELECT o.id, o.to_email, o.template, o.payload FROM golide_outbox o
       LEFT JOIN golide_leads l ON l.email = o.to_email
       LEFT JOIN golide_newsletter n ON n.email = o.to_email
       WHERE o.status = 'queued' AND o.send_after <= ?1 AND COALESCE(l.status, '') <> 'unsubscribed'
-        AND COALESCE(n.status, '') <> 'unsubscribed'
-      ORDER BY o.send_after LIMIT ?2`).bind(now, BATCH).all<Row>().catch(() => ({ results: [] as Row[] }));
+        AND COALESCE(n.status, '') <> 'unsubscribed' AND (?3 = 0 OR o.template IN ('receipt', 'pay-alert'))
+      ORDER BY o.template NOT IN ('receipt', 'pay-alert'), o.send_after LIMIT ?2`).bind(now, full ? BATCH : Math.min(BATCH, env.EMAIL ? BATCH : ROOM - today), full).all<Row>().catch(() => ({ results: [] as Row[] }));
   let sent = 0;
   const guides = new Map<string, GuideRow | null>();
   for (const row of due.results || []) {

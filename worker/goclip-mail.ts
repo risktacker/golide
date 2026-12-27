@@ -19,14 +19,15 @@ const row = (o: Offer, main: boolean) => `<tr><td style="padding:16px 0;border-t
 <td valign="middle" align="right" width="112"><a href="${SITE}/checkout/${o.id}" style="display:inline-block;padding:11px 14px;border-radius:9px;font-size:14px;line-height:1;font-weight:600;text-decoration:none;white-space:nowrap;${main ? "background:#e9c46a;border:1px solid #e9c46a;color:#1a1407" : "border:1px solid #d9d3c2;color:#16181d"}">Get ${o.name.replace("GoClip ", "")}</a></td></tr></table></td></tr>`;
 /** The plans above theirs, and the 100 minutes for anybody who ran out. */
 function plans(plan: string, title: string, pack: boolean) {
+  if (plan === "pro") return "";
   const more = ["goclip-starter", "goclip-pro"].slice(plan === "starter" ? 1 : 0).map((id) => offerById(id)!), hundred = offerById("goclip-minutes-100")!;
   return `<div style="margin:30px 0 0;font-size:19px;line-height:1.3;font-weight:600">${title}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 0">${more.map((o, i) => row(o, i === 0)).join("")}</table>` +
     (pack ? small(`Only need a few? <a href="${SITE}/checkout/${hundred.id}" style="color:#8a6410">100 more minutes for $${hundred.priceUsd}</a>, once. They never expire.`) : "");
 }
 
-export type GoclipMail = { name?: string; plan?: string; left?: number; month?: number; next?: string };
+export type GoclipMail = { name?: string; plan?: string; left?: number; used?: number; month?: number; next?: string };
 export function goclipMail(template: string, d: GoclipMail): { subject: string; body: string } | null {
-  const first = firstName(d.name), hi = first ? `, ${first}` : "", plan = d.plan === "starter" ? "starter" : "free", month = Number(d.month) || GOCLIP_FREE_MINUTES, left = Math.max(0, Math.round(Number(d.left) || 0));
+  const first = firstName(d.name), hi = first ? `, ${first}` : "", plan = ["starter", "pro"].includes(String(d.plan)) ? String(d.plan) : "free", month = Number(d.month) || GOCLIP_FREE_MINUTES, left = Math.max(0, Math.round(Number(d.left) || 0));
   const next = d.next ? ` Your next ${month} come on ${safe(d.next).replace(/ /g, "&nbsp;")}.` : "";
   switch (template) {
     case "goclip-welcome": return { subject: `Welcome to GoClip${hi}. Your ${month} minutes are ready`, body:
@@ -34,10 +35,10 @@ export function goclipMail(template: string, d: GoclipMail): { subject: string; 
       btn(APP, "Make your first clips") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") + plans(plan, "When you need more", false) };
     case "goclip-start": return { subject: `Your ${month} minutes are still here${hi}`, body:
       h("Your first clips are one link away.") + p(`You have ${left || month} minutes and have not used them yet. One podcast, stream or talk is enough: paste its link and pick a part.`) + btn(APP, "Make your first clips") + FAN };
-    case "goclip-low": return { subject: `${left} GoClip minutes left this month`, body:
-      h(`${left} minutes left${hi}.`) + p(`You have used ${Math.max(0, month - left)} of your ${month} minutes.${next}`) + plans(plan, "Keep clipping without a stop", true) };
-    case "goclip-out": return { subject: `Your ${month} GoClip minutes are used`, body:
-      h(`That was all ${month} minutes${hi}.`) + p(`Your clips are kept for 3 days, so download the ones you want.${next} To go on now, pick a plan.`) + plans(plan, "Go on today", true) };
+    case "goclip-low": return { subject: `${left} GoClip minutes left`, body:
+      h(`${left} minutes left${hi}.`) + p(`You used ${Number(d.used) || Math.max(0, month - left)} minutes this month.${next}`) + plans(plan, "Keep clipping without a stop", true) };
+    case "goclip-out": return { subject: plan === "free" ? `Your ${month} GoClip minutes are used` : "Your GoClip minutes are used", body:
+      h(plan === "free" ? `That was all ${month} minutes${hi}.` : `Your minutes are used${hi}.`) + p(`Your clips are kept for 3 days, so download the ones you want.${next} To go on now, pick a plan.`) + plans(plan, "Go on today", true) };
     case "goclip-week": return { subject: "Your clips, without the GoClip tag", body:
       h(`Like your clips${hi}?`) + p("On a paid plan they come without the GoClip tag, in more edit styles, and from longer videos.") + plans(plan, "What each plan adds", false) + btn(APP, "Open GoClip").replace("margin:6px 0 20px", "margin:22px 0 0") };
     case "goclip-month": return { subject: `${month} new GoClip minutes${hi}`, body:

@@ -69,7 +69,7 @@ export function countryOf(request: Request) {
 
 // Called from createGolideSession on every sign-in, before the new session row is written. The first time a person is seen is their sign-up; people who
 // signed in before this table existed get their first-seen date from their oldest session and count as a login.
-export async function recordSignIn(user: { id: string; email: string; displayName: string }, method: AuthMethod, country: string) {
+export async function recordSignIn(user: { id: string; email: string; displayName: string }, method: AuthMethod, country: string, goclip = false) {
   await ensureTables();
   const now = Date.now();
   const existing = await env.DB.prepare("SELECT user_id FROM golide_users WHERE user_id = ?1").bind(user.id).first();
@@ -87,8 +87,9 @@ export async function recordSignIn(user: { id: string; email: string; displayNam
   }
   await env.DB.prepare("INSERT INTO golide_auth_events (user_id, email, kind, method, country, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
     .bind(user.id, user.email, kind, method, country, now).run();
-  // Every account is a lead too (one CRM in /admin/business); a sign-up starts the 7-day emails.
-  if (kind === "signup") await recordLead({ email: user.email, name: user.displayName, source: `signup/${method}`, country }).catch(() => undefined);
+  // Every account is a lead too (one CRM in /admin/business); a sign-up starts the 7-day emails. Who came for GoClip gets GoClip's own emails instead
+  // (worker/goclip-mail.ts), never both.
+  if (kind === "signup") await recordLead({ email: user.email, name: user.displayName, source: `signup/${method}`, country, ...(goclip ? { offer: "goclip" } : {}) }).catch(() => undefined);
 }
 
 export async function recordDownload(user: { id: string; email: string }, item: string, blockId: string, source: string, country: string) {
