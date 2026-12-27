@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { offerById, type Offer } from "./offers";
+import { offerById, OFFERS, type Offer } from "./offers";
 import { ensureGrowthTables } from "./golide-growth";
 
 // Payments (operating plan, step 13). GOLIDE owns the catalog (offers.ts), the orders and the access; Whop only takes the
@@ -8,9 +8,9 @@ import { ensureGrowthTables } from "./golide-growth";
 // Whop calls /api/whop/webhook on payment.succeeded -> order paid, sale recorded, access granted, receipt queued.
 //
 // Configuration (set as Worker secrets; until they exist checkout shows "opens soon" and keeps the email as a lead):
-//   WHOP_API_KEY        company API key (permissions: checkout_configuration:create, plan:create, access_pass:create)
+//   WHOP_API_KEY        company API key (permissions: checkout_configuration:create, plan:create, access_pass:create, member:manage, member:basic:read, member:email:read)
 //   WHOP_COMPANY_ID     biz_...
-//   WHOP_WEBHOOK_SECRET ws_...  (webhook on https://golidee.com/api/whop/webhook, events payment.succeeded + membership.*)
+//   WHOP_WEBHOOK_SECRET ws_...  (webhook on https://golidee.com/api/whop/webhook, events payment.succeeded, membership.*, refund.created, refund.updated, dispute.created)
 
 type PayEnv = { WHOP_API_KEY?: string; WHOP_COMPANY_ID?: string; WHOP_WEBHOOK_SECRET?: string; DB: D1Database };
 const cfg = () => env as unknown as PayEnv;
@@ -48,7 +48,9 @@ function ensureTables() {
       updated_at INTEGER NOT NULL
     )`),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS golide_entitlements_email ON golide_entitlements (email, entitlement)"),
-  ])).then(() => undefined, (e) => { ready = null; throw e; });
+  ])).then(async () => {
+    try { await env.DB.prepare("ALTER TABLE golide_entitlements ADD COLUMN manage_url TEXT NOT NULL DEFAULT ''").run(); } catch { /* it is there */ }
+  }, (e) => { ready = null; throw e; });
   return ready;
 }
 
@@ -119,8 +121,37 @@ export async function verifyWhopWebhook(request: Request, body: string): Promise
   return sig.split(" ").some((part) => part.split(",")[1] === expected);
 }
 
-type WhopPayment = { id: string; status?: string; currency?: string; total?: { amount?: string }; amount_charged?: { amount?: string };
-  metadata?: Record<string, string> | null; customer_email?: string | null; membership_id?: string | null; checkout_configuration_id?: string | null };
+// Whop has sent money as a plain number and as {amount:"50.00"}, and the membership as an id and as an object: both are read.
+type Money = number | string | { amount?: string | number } | null | undefined;
+const toCents = (...all: Money[]) => { for (const m of all) { const n = Number(m && typeof m === "object" ? m.amount : m ?? NaN); if (m != null && Number.isFinite(n)) return Math.round(n * 100); } return null; };
+type WhopPayment = { id: string; status?: string; currency?: string; total?: Money; amount_charged?: Money; metadata?: Record<string, string> | null; customer_email?: string | null;
+  membership_id?: string | null; membership?: { id?: string } | null; checkout_configuration_id?: string | null };
+
+/** Something about money that a person must look at: it is emailed to billing@, never lost in a log. */
+async function payAlert(what: string, detail: string) {
+  console.error("payments:", what, detail);
+  await env.DB.prepare("INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at) VALUES ('billing@golidee.com', 'pay-alert', ?1, ?2, ?2)").bind(JSON.stringify({ what, detail: detail.slice(0, 600) }), Date.now()).run();
+}
+
+// One plan at a time (owner 2026-12-27: Free is Free, Starter is Starter, Pro is Pro): the plan somebody had stops renewing when they buy
+// another, and keeps running to the end of what they paid for.
+const PLAN_ENTITLEMENTS = OFFERS.filter((o) => o.lane === "goclip" && o.interval === "month").map((o) => o.entitlement);
+async function stopRenewing(membership: string) {
+  const res = await fetch(`${WHOP_API}/memberships/${encodeURIComponent(membership)}`, { method: "PATCH", headers: { authorization: `Bearer ${cfg().WHOP_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ cancel_at_period_end: true }) });
+  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
+}
+async function endOtherPlans(email: string, entitlement: string, keep: string) {
+  if (!PLAN_ENTITLEMENTS.includes(entitlement)) return;
+  if (!keep) return payAlert("A GoClip plan was paid without a Whop membership: check it renews", `${email}, ${entitlement}`);
+  const marks = PLAN_ENTITLEMENTS.map((_, i) => `?${i + 3}`).join(",");
+  const others = await env.DB.prepare(`SELECT DISTINCT whop_membership_id AS id FROM golide_entitlements WHERE email = ?1 AND status = 'active' AND whop_membership_id NOT IN ('', ?2) AND entitlement IN (${marks})`)
+    .bind(email, keep, ...PLAN_ENTITLEMENTS).all<{ id: string }>();
+  for (const { id } of others.results || []) {
+    try { await stopRenewing(id); }
+    catch (e) { await payAlert("A customer has two GoClip plans: stop the old one in Whop", `${email}, membership ${id}. Whop answered: ${String(e)}`); }
+  }
+}
 
 // Marks an order paid and does everything that follows: sale, access, receipt, lead status. Used by the Whop webhook
 // and by the owner's mobile money confirmation.
@@ -131,11 +162,16 @@ export async function fulfilOrder(order: { id: string; offer_id: string; email: 
   const email = order.email.toLowerCase();
   const expires = offer?.interval === "month" ? now + 31 * 86400000 : offer?.accessDays ? now + offer.accessDays * 86400000 : null;
   await env.DB.batch([
-    env.DB.prepare("UPDATE golide_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?2), whop_payment_id = ?3, whop_membership_id = ?4 WHERE id = ?1")
+    env.DB.prepare("UPDATE golide_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?2), whop_payment_id = ?3, whop_membership_id = COALESCE(NULLIF(?4, ''), whop_membership_id) WHERE id = ?1")
       .bind(order.id, now, pay.ref, pay.membershipId || ""),
-    env.DB.prepare("INSERT OR IGNORE INTO golide_sales (lane, item, amount_cents, currency, email, source, external_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")
+    // one sale per payment: the same payment told twice at once breaks here and the whole batch is undone
+    env.DB.prepare("INSERT INTO golide_sales (lane, item, amount_cents, currency, email, source, external_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")
       .bind(offer?.lane || "product", order.offer_id, pay.cents, pay.currency.toUpperCase(), email, pay.source, pay.ref, now),
-    env.DB.prepare("INSERT INTO golide_entitlements (email, entitlement, order_id, whop_membership_id, expires_at, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)")
+    // a renewal carries the same access on, a first payment opens it
+    env.DB.prepare("UPDATE golide_entitlements SET status = 'active', expires_at = MAX(COALESCE(expires_at, 0), ?3), updated_at = ?4 WHERE ?1 <> '' AND whop_membership_id = ?1 AND entitlement = ?2 AND ?3 IS NOT NULL")
+      .bind(pay.membershipId || "", offer?.entitlement || order.offer_id, expires, now),
+    env.DB.prepare(`INSERT INTO golide_entitlements (email, entitlement, order_id, whop_membership_id, expires_at, created_at, updated_at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?6
+      WHERE ?4 = '' OR NOT EXISTS (SELECT 1 FROM golide_entitlements WHERE whop_membership_id = ?4 AND entitlement = ?2)`)
       .bind(email, offer?.entitlement || order.offer_id, order.id, pay.membershipId || "", expires, now),
     env.DB.prepare("INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at) VALUES (?1, 'receipt', ?2, ?3, ?3)")
       .bind(email, JSON.stringify({ order: order.id, offer: order.offer_id, amount_cents: pay.cents }), now),
@@ -145,15 +181,41 @@ export async function fulfilOrder(order: { id: string; offer_id: string; email: 
 
 export async function handlePaymentSucceeded(p: WhopPayment) {
   await ensureTables();
+  if (!p?.id) return { ok: false, reason: "no payment" };
+  if (await env.DB.prepare("SELECT 1 FROM golide_sales WHERE external_id = ?1").bind(p.id).first()) return { ok: true };      // told before
+  const member = p.membership_id || p.membership?.id || "";
   let order = p.metadata?.order_id ? await getOrder(p.metadata.order_id) : null;
-  if (!order && p.checkout_configuration_id) {
-    order = await env.DB.prepare("SELECT * FROM golide_orders WHERE whop_checkout_id = ?1").bind(p.checkout_configuration_id).first();
-  }
-  if (!order) return { ok: false, reason: "no matching order" };
-  if (!order.email && p.customer_email) order.email = p.customer_email;
-  const cents = Math.round(Number(p.amount_charged?.amount || p.total?.amount || order.amount_cents / 100) * 100);
-  await fulfilOrder(order, { ref: p.id, cents, currency: p.currency || "usd", source: "whop", membershipId: p.membership_id || "" });
+  if (!order && p.checkout_configuration_id) order = await env.DB.prepare("SELECT * FROM golide_orders WHERE whop_checkout_id = ?1").bind(p.checkout_configuration_id).first();
+  // a renewal comes without its checkout: it belongs to the order that opened this membership
+  if (!order && member) order = await env.DB.prepare("SELECT * FROM golide_orders WHERE whop_membership_id = ?1 ORDER BY created_at DESC LIMIT 1").bind(member).first();
+  if (!order) { await payAlert("A payment came in that matches no order", `Whop payment ${p.id}, membership ${member || "none"}, ${p.customer_email || "no email"}`); return { ok: false, reason: "no matching order" }; }
+  const first = order.status !== "paid", email = (order.email || p.customer_email || "").toLowerCase();
+  await fulfilOrder({ ...order, email }, { ref: p.id, cents: toCents(p.total, p.amount_charged) ?? order.amount_cents, currency: p.currency || "usd", source: "whop", membershipId: member });
+  if (first) await endOtherPlans(email, offerById(order.offer_id)?.entitlement || "", member);
   return { ok: true };
+}
+
+// Money given back (a full refund) or taken back by the bank (a dispute): the access of that payment ends, its minutes go, nothing renews.
+// A part refund changes no access. The books keep it as a sale below zero.
+export async function handleMoneyBack(kind: "refund" | "dispute", d: { id: string; status?: string; amount?: Money; currency?: string; payment_id?: string | null; payment?: { id?: string; membership?: { id?: string } | null } | null }) {
+  await ensureTables();
+  const pay = d.payment?.id || d.payment_id || "";
+  if (kind === "refund" && d.status && d.status !== "succeeded") return;
+  const sale = pay ? await env.DB.prepare("SELECT lane, item, amount_cents, currency, email FROM golide_sales WHERE external_id = ?1").bind(pay).first<{ lane: string; item: string; amount_cents: number; currency: string; email: string }>() : null;
+  if (!sale) { await payAlert(`A ${kind} came in for a payment we do not know`, `${kind} ${d.id}, payment ${pay || "none"}`); return; }
+  const cents = toCents(d.amount) ?? sale.amount_cents, whole = kind === "dispute" || cents >= sale.amount_cents, ref = whole ? `back:${pay}` : `part:${d.id}`;
+  if (await env.DB.prepare("SELECT 1 FROM golide_sales WHERE external_id = ?1").bind(ref).first()) return;
+  const order = await env.DB.prepare("SELECT id, whop_membership_id FROM golide_orders WHERE whop_payment_id = ?1").bind(pay).first<{ id: string; whop_membership_id: string }>();
+  const member = d.payment?.membership?.id || order?.whop_membership_id || "";
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO golide_sales (lane, item, amount_cents, currency, email, source, external_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)")
+      .bind(sale.lane, sale.item, -Math.min(cents, sale.amount_cents), sale.currency, sale.email, kind, ref, Date.now()),
+    ...(whole ? [env.DB.prepare("UPDATE golide_entitlements SET status = 'ended', updated_at = ?3 WHERE (?1 <> '' AND whop_membership_id = ?1) OR (?2 <> '' AND order_id = ?2)").bind(member, order?.id || "", Date.now())] : []),
+  ]);
+  if (whole && member && offerById(sale.item)?.interval === "month") {
+    try { await stopRenewing(member); } catch (e) { await payAlert(`After a ${kind}, check that this plan does not renew`, `${sale.email}, membership ${member}. Whop answered: ${String(e)}`); }
+  }
+  if (kind === "dispute") await payAlert("A customer disputed a payment at their bank: answer it in Whop", `${sale.email}, ${sale.item}, payment ${pay}`);
 }
 
 // Mobile money: order waits for the buyer's transaction ID, then for the owner's confirmation.
@@ -175,21 +237,32 @@ export async function confirmMomoOrder(orderId: string) {
   return true;
 }
 
-// Renewals and cancellations keep access in step with Whop.
-export async function handleMembership(m: { id: string; status?: string; current_period_end?: string | number | null; expires_at?: string | number | null }) {
+// Renewals and cancellations keep access in step with Whop. "canceling" = it will not renew but is paid to its last day; "completed" = bought once
+// and theirs. Both keep the access.
+const LIVE = ["active", "trialing", "past_due", "canceling", "completed"], OVER = ["canceled", "expired", "unresolved"];
+export async function handleMembership(type: string, m: { id: string; status?: string; current_period_end?: string | number | null; renewal_period_end?: string | number | null; expires_at?: string | number | null; manage_url?: string | null }) {
   await ensureTables();
   const toMs = (v: unknown) => (v == null ? null : typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(String(v)) || null);
-  const end = toMs(m.current_period_end) ?? toMs(m.expires_at);
-  const live = ["active", "trialing", "past_due"].includes(m.status || "");
-  await env.DB.prepare("UPDATE golide_entitlements SET status = ?2, expires_at = COALESCE(?3, expires_at), updated_at = ?4 WHERE whop_membership_id = ?1")
-    .bind(m.id, live ? "active" : "ended", end, Date.now()).run();
+  const end = toMs(m.current_period_end) ?? toMs(m.renewal_period_end) ?? toMs(m.expires_at);
+  const over = OVER.includes(m.status || "") || (type === "membership.deactivated" && !LIVE.includes(m.status || "")), live = LIVE.includes(m.status || "");
+  if (!over && !live) return;                  // a draft or a word we do not know changes nothing
+  const manage = /^https:\/\/([a-z0-9-]+\.)*whop\.com\//.test(m.manage_url || "") ? m.manage_url! : "";
+  // money that went back stays closed: only a new payment opens it again
+  await env.DB.prepare(`UPDATE golide_entitlements SET status = CASE WHEN ?2 = 'ended' OR status = 'ended' THEN 'ended' ELSE 'active' END, expires_at = COALESCE(?3, expires_at), manage_url = CASE WHEN ?5 <> '' THEN ?5 ELSE manage_url END, updated_at = ?4 WHERE whop_membership_id = ?1`)
+    .bind(m.id, over ? "ended" : "active", end, Date.now(), manage).run();
+}
+
+/** The plan somebody already has and pays for, so it is not sold to them twice. */
+export async function hasPlan(email: string, offer: Offer) {
+  if (!PLAN_ENTITLEMENTS.includes(offer.entitlement)) return false;
+  return (await entitlementsFor(email)).some((e) => e.entitlement === offer.entitlement && e.status === "active" && !!e.expires_at && e.expires_at > Date.now());
 }
 
 export async function entitlementsFor(email: string) {
   if (!email) return [];
   await ensureTables();
-  const r = await env.DB.prepare("SELECT entitlement, expires_at, status, order_id, created_at FROM golide_entitlements WHERE email = ?1 ORDER BY created_at DESC")
-    .bind(email.toLowerCase()).all<{ entitlement: string; expires_at: number | null; status: string; order_id: string; created_at: number }>();
+  const r = await env.DB.prepare("SELECT entitlement, expires_at, status, order_id, created_at, manage_url FROM golide_entitlements WHERE email = ?1 ORDER BY created_at DESC")
+    .bind(email.toLowerCase()).all<{ entitlement: string; expires_at: number | null; status: string; order_id: string; created_at: number; manage_url: string }>();
   return r.results || [];
 }
 

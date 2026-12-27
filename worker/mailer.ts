@@ -33,6 +33,7 @@ type Row = { id: number; to_email: string; template: string; payload: string };
 const NEWS = { email: "news@golidee.com", name: "Esiah at GOLIDE", role: "Founder, GOLIDE", why: "You get this because you signed up at golidee.com." };
 const DESKS: Record<string, typeof NEWS> = {
   receipt: { email: "billing@golidee.com", name: "GOLIDE Billing", role: "Payments and refunds", why: "This is the receipt for a payment you made at golidee.com." },
+  "pay-alert": { email: "billing@golidee.com", name: "GOLIDE Billing", role: "Payments", why: "Your own alert: a payment needs a look." },
   "weekly-report": { email: "admin@golidee.com", name: "GOLIDE", role: "Weekly report", why: "Your own report." },
 };
 const deskOf = (template: string) => DESKS[template] || NEWS;
@@ -71,6 +72,8 @@ function render(template: string, data: Record<string, unknown>): { subject: str
       p(`Visitors: <b>${data.visitors}</b> · Leads: <b>${data.leads}</b> · Tool clicks: <b>${data.tool_clicks}</b>`) +
       p(`Sales: <b>${data.sales}</b> ($${data.revenue_usd}) · Outbound sent: <b>${data.outbound_sent}</b>`) +
       p(`Top tool clicked: ${data.top_tool} · Top page: ${data.top_page}`) + btn(`${SITE}/admin/business?days=7`, "Open the cockpit") };
+    case "pay-alert": { const safe = (v: unknown) => String(v || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+      return { subject: `Payment to check: ${String(data.what || "").slice(0, 90)}`, body: p(`<b>${safe(data.what)}</b>`) + p(safe(data.detail)) }; }
     case "receipt": return { subject: "Your GOLIDE receipt", body:
       p(`Thank you. Order <b>${String(data.order || "")}</b> for <b>${String(data.offer || "")}</b> is paid ($${(Number(data.amount_cents || 0) / 100).toFixed(2)}).`) +
       p("Your access is active on golidee.com. For services and listings we reply within 24 hours with next steps.") + btn(`${SITE}/account`, "Open your account") };

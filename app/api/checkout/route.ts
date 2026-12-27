@@ -3,7 +3,7 @@ import { countryOf } from "../../golide-records";
 import { recordLead } from "../../golide-growth";
 import { getGolideUser } from "../../golide-auth";
 import { goclipMode } from "../../golide-goclip";
-import { createOrder, createWhopCheckout, paymentsConfigured } from "../../golide-pay";
+import { createOrder, createWhopCheckout, hasPlan, paymentsConfigured } from "../../golide-pay";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   const { id: leadId } = await recordLead({ email, name: user.displayName, need: String(body?.note || "").slice(0, 500), source: `checkout/${offer.id}`, offer: offer.id, country: countryOf(request) });
   // GoClip is sold only while it is open (or to someone already invited); until then the email is kept as a lead
   if (offer.lane === "goclip" && !(await goclipMode(request.headers.get("cookie") || "")).enter) return Response.json({ ok: true, ready: false });
+  if (await hasPlan(email, offer)) return Response.json({ ok: false, error: `You already have ${offer.name}. For more minutes, get the 100 minute pack.` }, { status: 409 });
   if (!paymentsConfigured()) return Response.json({ ok: true, ready: false });
 
   const order = await createOrder(offer, email, leadId);
