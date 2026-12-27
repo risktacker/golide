@@ -44,10 +44,9 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
         </ul>
       </div>
       <div className={`${b.card} ${b.pay}`}>{user
-        ? <><h2>Pay by card</h2><CheckoutForm offerId={o.id} account={paymentsConfigured() ? companyId() : ""} cents={Math.round(o.priceUsd * 100)} monthly={monthly} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /></>
+        ? <><CheckoutForm offerId={o.id} account={paymentsConfigured() ? companyId() : ""} cents={Math.round(o.priceUsd * 100)} monthly={monthly} email={user.email} priceLabel={price} askBrief={o.lane === "service" || o.lane === "listing"} /></>
         : <><h2>Sign in first</h2><p>What you buy is kept on your GOLIDE account, so you can open it on any device.</p><Link className={b.btn} href={loginPath(`/checkout/${o.id}`)}>Sign in or create an account</Link>
-          <ul className={b.ways}><li>Card</li><li>Apple Pay</li><li>Google Pay</li></ul></>}
-        <p className={b.fine}>Mobile money is coming soon.</p>
+          <ul className={b.ways}><li>Card</li></ul></>}
       </div>
     </section><Footer /></main>;
 }

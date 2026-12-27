@@ -80,7 +80,7 @@ export async function createWhopCheckout(offer: Offer, order: string, origin: st
     : { initial_price: offer.priceUsd, ...(offer.accessDays ? { expiration_days: offer.accessDays } : {}) };
   const common = { metadata: { order_id: order, offer_id: offer.id, source: "golidee.com" }, redirect_url: `${origin}/checkout/thanks?order=${order}` };
   // Card first and nothing a buyer has to ask about (owner 2026-12-27: "what is ACH?"): no US bank debit, no wallets of Whop's own.
-  const cards = { payment_method_configuration: { enabled: ["card", "apple_pay", "google_pay"], disabled: [], include_platform_defaults: false } };
+  const cards = { payment_method_configuration: { enabled: ["card"], disabled: [], include_platform_defaults: false } };
   const shapes = (ways: object) => [
     { mode: "payment", account_id: c.WHOP_COMPANY_ID, currency: "usd", ...common,
       variant: { title: offer.name, description: offer.summary.slice(0, 250), currency: "usd", billing_type: offer.interval === "month" ? "renewal" : "one_time",

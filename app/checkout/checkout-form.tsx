@@ -6,7 +6,7 @@ import styles from "../lead-capture.module.css";
 // One short form (owner 2026-12-27: "most of the payment i go through in most apps dont get any long"): Whop's card field on our page and our own
 // button. No Whop email step, no PIN, no address: the buyer is signed in here, so the email goes along by itself. The card is typed into Whop's
 // frame and never touches us; /api/checkout gets a one-use token, makes the order at our own price and pays it. The signed webhook opens the access.
-// If the field does not load, the same order can be paid on Whop's page.
+// Cards only: with Google Pay in the list Whop picks it by itself and the button lights before a card is typed. If the field does not load, the same order can be paid on Whop's page.
 type Result = { status?: string; redirected?: boolean; lastPaymentError?: { message?: string } | null };
 type Payments = { create: (kind: string, options?: Record<string, unknown>) => { mount: (to: HTMLElement) => void; destroy?: () => void };
   createConfirmationToken: (input: { billingDetails: { email: string } }) => Promise<{ confirmationToken: string }> };
@@ -17,6 +17,7 @@ const SCRIPT = "https://cdn.whop.com/elements/amber/elements.js";
 export default function CheckoutForm({ offerId, askBrief, email, priceLabel, account, cents, monthly }: { offerId: string; askBrief: boolean; email: string; priceLabel: string; account: string; cents: number; monthly: boolean }) {
   const [state, setState] = useState<"loading" | "ready" | "busy" | "soon" | "failed">(account ? "loading" : "failed");
   const [complete, setComplete] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState("");
   const card = useRef<HTMLDivElement>(null), brand = useRef<HTMLDivElement>(null), form = useRef<HTMLFormElement>(null);
   const whop = useRef<{ whop: Whop; payments: Payments } | null>(null);
@@ -24,16 +25,16 @@ export default function CheckoutForm({ offerId, askBrief, email, priceLabel, acc
   useEffect(() => {
     if (!account) return;
     let gone = false; const parts: { destroy?: () => void }[] = [];
-    const late = window.setTimeout(() => { if (!gone) setState((s) => s === "loading" ? "failed" : s); }, 12000);
+    const late = window.setTimeout(() => { if (!gone) setSlow(true); }, 12000);
     const start = () => {
       const make = (window as unknown as { WhopElements?: () => Whop }).WhopElements;
       if (gone || !make || !card.current || !brand.current) return;
       try {
         const w = make();
         const payments = w.payments.create({ accountId: account, currency: "usd", amount: cents, returnUrl: `${window.location.origin}/checkout/thanks`, ...(monthly ? { setupFutureUsage: "off_session" } : {}),
-          paymentMethodConfiguration: { enabled: ["card", "apple_pay", "google_pay"], disabled: [], include_platform_defaults: false } });
-        const pay = payments.create("payment", { fields: { billingDetails: "minimal", address: "minimal", phone: "never" }, onChange: (e: { complete?: boolean }) => setComplete(Boolean(e?.complete)),
-          onReady: () => { window.clearTimeout(late); setState((s) => s === "loading" || s === "failed" ? "ready" : s); }, onError: () => setState("failed") });
+          paymentMethodConfiguration: { enabled: ["card"], disabled: [], include_platform_defaults: false } });
+        const pay = payments.create("payment", { wallets: { applePay: "never", googlePay: "never", payPal: "never" }, fields: { billingDetails: "minimal", address: "minimal", phone: "never" }, onChange: (e: { complete?: boolean }) => setComplete(Boolean(e?.complete)),
+          onReady: () => { window.clearTimeout(late); setSlow(false); setState((s) => s === "loading" || s === "failed" ? "ready" : s); }, onError: () => setState("failed") });
         const mark = payments.create("branding");
         pay.mount(card.current); mark.mount(brand.current); parts.push(pay, mark); whop.current = { whop: w, payments };
       } catch { setState("failed"); }
@@ -86,8 +87,8 @@ export default function CheckoutForm({ offerId, askBrief, email, priceLabel, acc
     <div ref={card} style={{ minHeight: state === "loading" ? 180 : 0, display: state === "failed" ? "none" : "block" }} />
     {state === "failed" ? <button type="button" onClick={onWhop}>Pay {priceLabel} on Whop&apos;s page</button>
       : <button type="submit" disabled={state !== "ready" || !complete}>{state === "busy" ? "Paying…" : state === "loading" ? "Loading…" : `Pay ${priceLabel}`}</button>}
+    {slow && state === "loading" && <p className={styles.fine}>Slow connection? <a href="#whop" onClick={(e) => { e.preventDefault(); void onWhop(); }}>Pay on Whop&apos;s page</a></p>}
     {error && <p className={styles.err} role="alert">{error}</p>}
     <div ref={brand} />
-    <p className={styles.fine}>Receipt to {email}</p>
   </form>;
 }

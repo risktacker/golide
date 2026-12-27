@@ -61,7 +61,7 @@ test("what Whop is told to take is our price, once: monthly and one time", async
     let sent; globalThis.fetch = async (_u, init) => { sent ||= JSON.parse(init.body); return new Response(JSON.stringify({ id: "ch_1" }), { status: 200 }); };
     await pay.createWhopCheckout(o, await pay.createOrder(o, "p@x.com", 0), "https://golidee.com");
     const v = sent.variant; assert.equal((v.initial_price || 0) + (v.renewal_price || 0), o.priceUsd, o.id); assert.equal(v.renewal_price || 0, o.interval === "month" ? o.priceUsd : 0);
-    assert.deepEqual(v.payment_method_configuration.enabled, ["card", "apple_pay", "google_pay"]);
+    assert.deepEqual(v.payment_method_configuration.enabled, ["card"]);
   } } finally { globalThis.fetch = real; }
 });
 test("the card field's token pays our plan with our order on it, and a refusal is said in words", async () => {
