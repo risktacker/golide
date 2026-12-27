@@ -40,15 +40,16 @@ export const OFFERS: Offer[] = [
   { id: "goclip-starter", name: "GoClip Starter", lane: "goclip", priceUsd: 15, interval: "month", entitlement: "goclip-starter",
     summary: "150 minutes of video a month, every clip edited.",
     includes: ["150 minutes of long video a month", "As many clips as the video holds, every one edited", "No GoClip tag on your clips", "2 videos at the same time", "Unused minutes stay one more month"] },
-  { id: "goclip-pro", name: "GoClip Pro", lane: "goclip", priceUsd: 29, interval: "month", entitlement: "goclip-pro",
+  { id: "goclip-pro", name: "GoClip Pro", lane: "goclip", priceUsd: 49, interval: "month", entitlement: "goclip-pro",
     summary: "300 minutes of video a month, every clip edited.",
-    includes: ["300 minutes of long video a month", "As many clips as the video holds, every one edited", "No GoClip tag on your clips", "3 videos at the same time", "Unused minutes stay one more month"] },
-  { id: "goclip-studio", name: "GoClip Studio", lane: "goclip", priceUsd: 79, interval: "month", entitlement: "goclip-studio",
-    summary: "900 minutes of video a month, every clip edited.",
-    includes: ["900 minutes of long video a month", "As many clips as the video holds, every one edited", "No GoClip tag on your clips", "5 videos at the same time", "Unused minutes stay one more month"] },
+    includes: ["300 minutes of long video a month", "As many clips as the video holds, every one edited", "No GoClip tag on your clips", "5 videos at the same time", "Unused minutes stay one more month"] },
   { id: "goclip-minutes-100", name: "GoClip: 100 more minutes", lane: "goclip", priceUsd: 10, interval: "once", entitlement: "goclip-minutes",
     summary: "100 more minutes of video that never expire.",
     includes: ["100 minutes of long video", "Every clip edited", "They never expire", "Work with any plan"] },
+  // The $1 trial of the whole payment path (owner 2026-12-27): sold only to his own test account (golide-pay.ts forSale), taken out after it.
+  { id: "goclip-test-20", name: "GoClip payment test: 20 minutes", lane: "goclip", priceUsd: 1, interval: "once", entitlement: "goclip-minutes",
+    summary: "20 more minutes of video that never expire.",
+    includes: ["20 minutes of long video", "Every clip edited", "They never expire"] },
 ];
 
 export const offerById = (id: string) => OFFERS.find((o) => o.id === id);

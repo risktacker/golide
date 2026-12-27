@@ -3,7 +3,7 @@ import { countryOf } from "../../golide-records";
 import { recordLead } from "../../golide-growth";
 import { getGolideUser } from "../../golide-auth";
 import { goclipMode } from "../../golide-goclip";
-import { createOrder, createWhopCheckout, hasPlan, paymentsConfigured } from "../../golide-pay";
+import { createOrder, createWhopCheckout, forSale, hasPlan, paymentsConfigured } from "../../golide-pay";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   if (!user) return Response.json({ ok: false, error: "Sign in first.", signIn: true }, { status: 401 });
   const body = await request.json().catch(() => null) as { offer?: string; note?: string } | null;
   const offer = offerById(String(body?.offer || ""));
-  if (!offer) return Response.json({ ok: false, error: "Unknown item." }, { status: 404 });
+  if (!offer || !forSale(offer, user.email)) return Response.json({ ok: false, error: "Unknown item." }, { status: 404 });
 
   const email = user.email.toLowerCase();
   const { id: leadId } = await recordLead({ email, name: user.displayName, need: String(body?.note || "").slice(0, 500), source: `checkout/${offer.id}`, offer: offer.id, country: countryOf(request) });

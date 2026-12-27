@@ -252,6 +252,9 @@ export async function handleMembership(type: string, m: { id: string; status?: s
     .bind(m.id, over ? "ended" : "active", end, Date.now(), manage).run();
 }
 
+// The $1 trial is sold to one account only, his own; for everybody else it does not exist.
+export const forSale = (offer: Offer, email: string) => offer.id !== "goclip-test-20" || email.toLowerCase() === "esiahkapinga3@gmail.com";
+
 /** The plan somebody already has and pays for, so it is not sold to them twice. */
 export async function hasPlan(email: string, offer: Offer) {
   if (!PLAN_ENTITLEMENTS.includes(offer.entitlement)) return false;

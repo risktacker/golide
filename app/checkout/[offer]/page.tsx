@@ -4,6 +4,7 @@ import { CalendarX, Undo2, Zap } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import { offerById } from "../../offers";
+import { forSale } from "../../golide-pay";
 import CheckoutForm from "../checkout-form";
 import { getGolideUser, loginPath } from "../../golide-auth";
 import b from "../../biz.module.css";
@@ -21,6 +22,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
   const o = offerById(offer);
   if (!o) notFound();
   const user = await getGolideUser().catch(() => null);
+  if (!forSale(o, user?.email || "")) notFound();
   const amount = `$${o.priceUsd % 1 ? o.priceUsd.toFixed(2) : o.priceUsd}`;
   const price = `${amount}${o.interval === "month" ? " / month" : ""}`;
   const monthly = o.interval === "month", after = o.lane === "service" ? "We reply within 24 hours with questions and a plan."

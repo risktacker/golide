@@ -28,7 +28,7 @@ const FAQ: QA[] = [
   { q: "What does a minute count?", a: "One minute of the long video you put in. Clip 10 minutes of it and you use 10 minutes, whether 4 clips come out or 8." },
   { q: "What does the edit do?", a: "Zooms on the strong words, big captions, and motion graphics on what is said: prices and numbers, lists, comparisons, the logos and photos of the things you name. Your own footage and voice stay." },
   { q: "Can I change an edit?", a: "Yes. Pick another look for the graphics, set your own caption colour and logo, or use the plain cut. The version before is kept, so you can go back." },
-  { q: "How long can one video be?", a: "Up to 3 hours. You pick the part to clip: up to 20 minutes at a time on Free, 60 on Starter and Pro, 90 on Studio. Only the part you pick uses your minutes." },
+  { q: "How long can one video be?", a: "Up to 3 hours. You pick the part to clip: up to 20 minutes at a time on Free, 60 on Starter, 90 on Pro. Only the part you pick uses your minutes." },
   { q: "What if a video fails?", a: "You get its minutes back by itself." },
   { q: "Do unused minutes expire?", a: "Minutes of a paid month stay for one more month. Extra minutes you buy never expire. The free minutes start again each month." },
   { q: "Which videos can I use?", a: "Your own, or videos you have permission to clip, for example from a clipping campaign. GoClip can check each clip against the campaign's rules before you post." },
@@ -37,15 +37,14 @@ const FAQ: QA[] = [
 ];
 
 // How much of one video is clipped at a time, by plan: the same numbers as PLANS in golide-content-engine worker/goclip-saas.js
-const LONGEST: Record<string, string> = { free: "20 minutes, 1\u00a0GB", "goclip-starter": "60 minutes, 2\u00a0GB", "goclip-pro": "60 minutes, 2\u00a0GB", "goclip-studio": "90 minutes, 2\u00a0GB" };
+const LONGEST: Record<string, string> = { free: "20 minutes, 1\u00a0GB", "goclip-starter": "60 minutes, 2\u00a0GB", "goclip-pro": "90 minutes, 2\u00a0GB" };
 
-const LINKS: Record<string, number> = { free: 2, "goclip-starter": 15, "goclip-pro": 30, "goclip-studio": 90 };
+const LINKS: Record<string, number> = { free: 2, "goclip-starter": 15, "goclip-pro": 30 };
 // What each plan's edit has, shown once the shot library is switched on in Studio (golide-content-engine remotion/library/catalog.json: 11, 21 and 32 shots)
 const EDIT: Record<string, string[]> = {
   free: ["11 graphic styles"],
   "goclip-starter": ["21 graphic styles"],
   "goclip-pro": ["All 32 graphic styles, in your colour with your logo", "Pro captions and glow", "Follows whoever is talking, two frames in one", "Swap a graphic or add your own pictures", "A second version of your 2 best clips"],
-  "goclip-studio": ["Every Pro edit feature"],
 };
 const SOCIAL: Record<string, string> = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok" };
 
@@ -90,6 +89,6 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
       {enter && <Link data-glow className={`${b.offer} ${styles.extra}`} href={`/checkout/${extra.id}`}><h3>100 more minutes</h3><p>For any plan. They never expire.</p><footer><b>${extra.priceUsd}</b><ArrowRight size={19} aria-hidden="true" /></footer></Link>}
       <p className={`${b.fine} ${b.text} ${styles.under}`}>On every plan: all the clips the video holds, every one edited. Plans renew every 30 days, cancel any time. <Link href="/goclip/terms">GoClip&apos;s terms</Link></p>
     </section>
-    <section className={`shell ${b.last} ${styles.ask}`}><Faq items={library ? FAQ.map((f) => f.q === "Can I change an edit?" ? { ...f, a: `${f.a} On Pro and Studio you can also swap or take out one graphic, or put your own picture in its place.` } : f) : FAQ} /></section>
+    <section className={`shell ${b.last} ${styles.ask}`}><Faq items={library ? FAQ.map((f) => f.q === "Can I change an edit?" ? { ...f, a: `${f.a} On Pro you can also swap or take out one graphic, or put your own picture in its place.` } : f) : FAQ} /></section>
     <Footer /></main>;
 }
