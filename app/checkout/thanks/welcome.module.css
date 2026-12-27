@@ -6,7 +6,8 @@
 .count b{color:var(--b-gold); font-weight:600; font-size:1.35em; font-variant-numeric:tabular-nums; --n:var(--to); counter-reset:n var(--n); animation:count 1.3s .25s cubic-bezier(.2,.7,.2,1) backwards}
 .count b::before{content:counter(n)} .count b span{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
 .go{margin-top:26px; min-height:54px; padding-inline:26px; font-size:17px; animation:rise .6s .2s cubic-bezier(.2,.8,.2,1) both}
-.box>*{position:relative; z-index:1} .box>h1,.box>.count,.box>.go{z-index:2}
+.two{display:flex; justify-content:center; gap:12px; flex-wrap:wrap}
+.box>*{position:relative; z-index:1} .box>h1,.box>.count,.box>.go,.box>.two{z-index:2}
 .box:not(:has(.fan)){padding-top:clamp(60px,9vw,110px)}
 .fan{--w:clamp(150px,17vw,186px); display:flex; justify-content:center; align-items:center; margin:calc(var(--w)*.3) 0 22px}
 .fan>div:not(.sparks){width:var(--w); flex:none; margin-inline:calc(var(--w)*-.0484); border-radius:calc(var(--w)*.1075); box-shadow:0 18px 44px rgba(0,0,0,.28); animation:deal .8s calc(.25s + var(--d)) cubic-bezier(.2,.9,.2,1) both}
@@ -24,5 +25,5 @@
 @keyframes deal{from{opacity:0; transform:translateY(90px) scale(.86)}}
 @keyframes shoot{0%{opacity:0; transform:translate(0,0)} 14%{opacity:1} 62%{opacity:1; transform:translate(var(--x),var(--y)) rotate(var(--r))} 100%{opacity:0; transform:translate(calc(var(--x)*1.15),calc(var(--y) + 90px)) rotate(calc(var(--r)*1.4))}}
 @keyframes draw{from{clip-path:inset(-30px 100% -30px -30px)} to{clip-path:inset(-30px)}}
-@media (max-width:720px){.fan>div[data-n="3"],.fan>div[data-n="4"]{display:none} .fan{--w:min(30vw,140px)} .five{display:none} .three{display:block} .count{font-size:17.5px} .go{width:100%}}
+@media (max-width:720px){.fan>div[data-n="3"],.fan>div[data-n="4"]{display:none} .fan{--w:min(30vw,140px)} .five{display:none} .three{display:block} .count{font-size:17.5px} .go{width:100%} .two{gap:0} .two .go+.go{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.box *{animation:none!important} .sparks{display:none}}

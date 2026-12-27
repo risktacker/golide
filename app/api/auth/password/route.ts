@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { createGolideSession, getSupabasePublicConfig, safeRelativePath, toGolideUser } from "../../../golide-auth";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown; mode?: unknown; returnTo?: unknown } | null;
+  const body = await request.json().catch(() => null) as { name?: unknown; email?: unknown; password?: unknown; mode?: unknown; returnTo?: unknown } | null;
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
   const mode = body?.mode === "signup" ? "signup" : "signin";
   const returnTo = safeRelativePath(typeof body?.returnTo === "string" ? body.returnTo : "/");
+  // the name they are greeted by, on the site and in emails (owner 2026-12-27); a sign-up with Google brings its own
+  const name = typeof body?.name === "string" ? body.name.replace(/[<>@\s]+/g, " ").trim().slice(0, 40) : "";
   if (!email || !password) return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
 
   let config: ReturnType<typeof getSupabasePublicConfig>;
@@ -17,7 +19,7 @@ export async function POST(request: Request) {
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { apikey: config.publishableKey, "content-type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, ...(mode === "signup" && name ? { data: { full_name: name } } : {}) }),
     cache: "no-store",
   });
   const payload = await response.json().catch(() => ({})) as Record<string, unknown>;

@@ -10,6 +10,9 @@ export type Offer = {
   accessDays?: number;
 };
 
+/** GoClip's free plan, minutes a month: the same number as PLANS.free in Studio (golide-content-engine worker/goclip-saas.js). */
+export const GOCLIP_FREE_MINUTES = 20;
+
 export const OFFERS: Offer[] = [
   { id: "pro", name: "GOLIDE Pro", lane: "membership", priceUsd: 7, interval: "month", entitlement: "pro",
     summary: "Every prompt, every pack and every premium asset on GOLIDE.",

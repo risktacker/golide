@@ -49,7 +49,7 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
       const response = await fetch("/api/auth/password", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode, email: form.get("email"), password: form.get("password"), returnTo }),
+        body: JSON.stringify({ mode, name: form.get("name"), email: form.get("email"), password: form.get("password"), returnTo }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not sign in.");
@@ -78,6 +78,7 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
           <div className={styles.divider}><span/>or<span/></div>
         </>}
         <form onSubmit={submit} key={mode}>
+          {mode === "signup" && <label>First name<input name="name" type="text" autoComplete="given-name" placeholder="Enter your first name" aria-label="First name" maxLength={40} required/></label>}
           <label>Email<input name="email" type="email" autoComplete="email" inputMode="email" placeholder="Enter your email" aria-label="Email address" required/></label>
           {mode !== "forgot" && <label>Password<input name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signin" ? "Enter your password" : "Create a password (6+ characters)"} aria-label="Password" minLength={6} required/></label>}
           <button className={styles.submit} type="submit" disabled={loading}>{submitLabel}</button>
