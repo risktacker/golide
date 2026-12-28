@@ -28,10 +28,10 @@ export function goclipMail(template: string, d: GoclipMail): { subject: string; 
   const spot = plan === "free" ? " There are only a few free spots, and one is yours when you start your first video." : "";
   switch (template) {
     case "goclip-welcome": return { subject: `Welcome to GoClip${hi}. Your ${month} minutes are ready`, body:
-      h(`Welcome to GoClip${hi}.`) + p(`${month} minutes are ready to use. Paste a YouTube link or upload a video, pick the part you want, and your clips come back edited, with captions.${spot}`) +
+      h(`Welcome to GoClip${hi}.`) + p(`${month} minutes are ready to use. Paste a link or upload a video, pick the part you want, and your clips come back edited, with captions.${spot}`) +
       btn(APP, "Make your first clips") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") + plans(plan, "When you need more", false) };
     case "goclip-live": return { subject: `GoClip is open${hi}`, body:
-      h("GoClip is open.") + p(`You asked to hear it first${hi}. ${plan === "free" ? `The first people in get ${month} minutes free, once, with no card. The spot is yours when you start your first video.` : `Your ${month} minutes are ready.`} Paste a YouTube link or upload a video and your clips come back edited, with captions.`) +
+      h("GoClip is open.") + p(`You asked to hear it first${hi}. ${plan === "free" ? `The first people in get ${month} minutes free, once, with no card. The spot is yours when you start your first video.` : `Your ${month} minutes are ready.`} Paste a link or upload a video and your clips come back edited, with captions.`) +
       btn(APP, "Make your first clips") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") + plans(plan, "When you need more", false) };
     case "goclip-start": return { subject: `Your ${month} minutes are still here${hi}`, body:
       h("Your first clips are one link away.") + p(`You have ${left || month} minutes and have not used them yet. One podcast, stream or talk is enough: paste its link and pick a part.`) + btn(APP, "Make your first clips") + FAN };
