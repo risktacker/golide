@@ -57,6 +57,7 @@ export default async function FilmPage({ params }: Props) {
         <dl className={styles.prices}>{VIDEOS.map((v) => <div key={v.name}><dt>{v.name}<span>{v.length}</span></dt><dd>${v.priceUsd}</dd></div>)}</dl>
         <p>You pay by card before we start, watch it on a private page and get one round of changes. Then the download opens. If we do not deliver by the day we agree, you get all your money back.</p>
         <a className={styles.primary} href={mail}><Mail size={17} aria-hidden="true" /> Get the video</a>
+        <p className={styles.note}>It goes straight to Esiah, the founder, and he answers you himself: <a href={mail}>esiah@golidee.com</a></p>
       </div>}
     </section>
     <Footer />
