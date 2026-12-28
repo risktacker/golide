@@ -22,27 +22,25 @@ function plans(plan: string, title: string, pack: boolean) {
     (pack ? small(`Only need a few? <a href="${SITE}/checkout/${hundred.id}" style="color:#8a6410">100 more minutes for $${hundred.priceUsd}</a>, once. They never expire.`) : "");
 }
 
-export type GoclipMail = { name?: string; plan?: string; left?: number; used?: number; month?: number; next?: string };
+export type GoclipMail = { name?: string; plan?: string; left?: number; used?: number; month?: number };
 export function goclipMail(template: string, d: GoclipMail): { subject: string; body: string } | null {
   const first = firstName(d.name), hi = first ? `, ${first}` : "", plan = ["starter", "pro"].includes(String(d.plan)) ? String(d.plan) : "free", month = Number(d.month) || GOCLIP_FREE_MINUTES, left = Math.max(0, Math.round(Number(d.left) || 0));
-  const next = d.next ? ` Your next ${month} come on ${safe(d.next).replace(/ /g, "&nbsp;")}.` : "";
+  const spot = plan === "free" ? " There are only a few free spots, and one is yours when you start your first video." : "";
   switch (template) {
     case "goclip-welcome": return { subject: `Welcome to GoClip${hi}. Your ${month} minutes are ready`, body:
-      h(`Welcome to GoClip${hi}.`) + p(`${month} minutes are ready to use. Paste a YouTube link or upload a video, pick the part you want, and your clips come back edited, with captions.`) +
+      h(`Welcome to GoClip${hi}.`) + p(`${month} minutes are ready to use. Paste a YouTube link or upload a video, pick the part you want, and your clips come back edited, with captions.${spot}`) +
       btn(APP, "Make your first clips") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") + plans(plan, "When you need more", false) };
     case "goclip-live": return { subject: `GoClip is open${hi}`, body:
-      h("GoClip is open.") + p(`You asked to hear it first${hi}. ${month} minutes are yours every month, free, with no card. Paste a YouTube link or upload a video and your clips come back edited, with captions.`) +
+      h("GoClip is open.") + p(`You asked to hear it first${hi}. ${plan === "free" ? `The first people in get ${month} minutes free, once, with no card. The spot is yours when you start your first video.` : `Your ${month} minutes are ready.`} Paste a YouTube link or upload a video and your clips come back edited, with captions.`) +
       btn(APP, "Make your first clips") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") + plans(plan, "When you need more", false) };
     case "goclip-start": return { subject: `Your ${month} minutes are still here${hi}`, body:
       h("Your first clips are one link away.") + p(`You have ${left || month} minutes and have not used them yet. One podcast, stream or talk is enough: paste its link and pick a part.`) + btn(APP, "Make your first clips") + FAN };
     case "goclip-low": return { subject: `${left} GoClip minutes left`, body:
-      h(`${left} minutes left${hi}.`) + p(`You used ${Number(d.used) || Math.max(0, month - left)} minutes this month.${next}`) + plans(plan, "Keep clipping without a stop", true) };
+      h(`${left} minutes left${hi}.`) + p(`You used ${Number(d.used) || Math.max(0, month - left)} of your ${plan === "free" ? "free minutes" : "minutes this month"}.`) + plans(plan, "Keep clipping without a stop", true) };
     case "goclip-out": return { subject: plan === "free" ? `Your ${month} GoClip minutes are used` : "Your GoClip minutes are used", body:
-      h(plan === "free" ? `That was all ${month} minutes${hi}.` : `Your minutes are used${hi}.`) + p(`Your clips are kept for 3 days, so download the ones you want.${next} To go on now, pick a plan.`) + plans(plan, "Go on today", true) };
+      h(plan === "free" ? `That was all ${month} minutes${hi}.` : `Your minutes are used${hi}.`) + p(`Your clips are kept for 3 days, so download the ones you want. To go on now, pick a plan.`) + plans(plan, "Go on today", true) };
     case "goclip-week": return { subject: "Your clips, without the GoClip tag", body:
       h(`Like your clips${hi}?`) + p("On a paid plan they come without the GoClip tag, in more edit styles, and from longer videos.") + plans(plan, "What each plan adds", false) + btn(APP, "Open GoClip").replace("margin:6px 0 20px", "margin:22px 0 0") };
-    case "goclip-month": return { subject: `${month} new GoClip minutes${hi}`, body:
-      h(`${month} new minutes${hi}.`) + p("A new month, a new video. They are yours until the month ends.") + btn(APP, "Make new clips") + FAN };
     default: return null;
   }
 }
