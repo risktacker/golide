@@ -32,7 +32,7 @@ const FAQ: QA[] = [
   { q: "What if a video fails?", a: "You get its minutes back by itself." },
   { q: "Do unused minutes expire?", a: "Minutes of a paid month stay for one more month. Extra minutes you buy never expire. Free minutes are given once and last 30 days." },
   { q: "Is there a free plan?", a: "There are a few free spots, not a free plan. Each one gives 90 minutes of video once, no card needed. A spot is yours when you start your first video, and when they are taken you start on a paid plan." },
-  { q: "Which links can I paste?", a: "YouTube, Twitch, Vimeo, Facebook and X. A video in your own Google Drive or Dropbox works too, when it is shared with anyone who has the link, and does not count as one of your links. Anything else: upload the file." },
+  { q: "Which links can I paste?", a: "YouTube, TikTok, Vimeo, Facebook and X. A video in your own Google Drive or Dropbox works too, when it is shared with anyone who has the link, and does not count as one of your links. Anything else: upload the file." },
   { q: "Which videos can I use?", a: "Your own, or videos you have permission to clip, for example from a clipping campaign. GoClip can check each clip against the campaign's rules before you post." },
   { q: "How long are my files kept?", a: "3 days, then they are deleted. You can delete everything yourself at any time." },
   { q: "How do I cancel?", a: "From the Whop receipt email or by writing to billing@golidee.com. You keep the plan to the end of the 30 days you paid for. If something does not work as described, write within 7 days of paying and we refund you." },
