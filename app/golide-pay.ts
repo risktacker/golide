@@ -200,7 +200,7 @@ export async function fulfilOrder(order: { id: string; offer_id: string; email: 
       WHERE ?4 = '' OR NOT EXISTS (SELECT 1 FROM golide_entitlements WHERE whop_membership_id = ?4 AND entitlement = ?2)`)
       .bind(email, offer?.entitlement || order.offer_id, order.id, pay.membershipId || "", expires, now),
     env.DB.prepare("INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at) VALUES (?1, 'receipt', ?2, ?3, ?3)")
-      .bind(email, JSON.stringify({ order: order.id, offer: order.offer_id, amount_cents: pay.cents }), now),
+      .bind(email, JSON.stringify({ order: order.id, offer: order.offer_id, amount_cents: pay.cents, paid: now }), now),
     env.DB.prepare("UPDATE golide_leads SET status = 'buyer', score = score + 50, updated_at = ?2 WHERE email = ?1").bind(email, now),
   ]);
 }

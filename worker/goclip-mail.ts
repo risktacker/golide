@@ -1,16 +1,13 @@
 // GoClip's own emails (owner 2026-12-27): the welcome, and the reminders to upgrade. What they say is here; when they go is decided from what
 // somebody has used, never from a calendar alone. Prices and minutes come from app/offers.ts, so an email never names an old price.
 import { GOCLIP_FREE_MINUTES, offerById, type Offer } from "../app/offers";
-import { btn, p } from "./mail-look";
+import { btn, h, p, safe, small } from "./mail-look";
 
 const SITE = "https://golidee.com", APP = `${SITE}/goclip/app`, SOFT = "#5f6470", LINE = "#ece8dc";
-const safe = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** The first name; whoever has none is greeted without one. */
 export const firstName = (name: unknown) => { const n = String(name || ""); return n.includes("@") ? "" : safe(n.trim().split(/\s+/)[0] || "").slice(0, 40); };
 const minutesOf = (o: Offer) => Number(/^\d+/.exec(o.includes[0])?.[0] || 0);
-const h = (t: string) => `<h1 style="margin:0 0 12px;font-size:30px;line-height:1.15;letter-spacing:-.6px;font-weight:600">${t}</h1>`;
-const small = (t: string) => `<p style="margin:0;font-size:13px;line-height:1.6;color:${SOFT}">${t}</p>`;
-const FAN = `<a href="${APP}" style="text-decoration:none"><img src="${SITE}/email/goclip-fan.jpg" width="520" alt="Five clips made by GoClip" style="display:block;border:0;width:100%;max-width:520px;height:auto;margin:4px 0 6px"></a>`;
+export const FAN = `<a href="${APP}" style="text-decoration:none"><img src="${SITE}/email/goclip-fan.jpg" width="520" alt="Five clips made by GoClip" style="display:block;border:0;width:100%;max-width:520px;height:auto;margin:4px 0 6px"></a>`;
 
 // One plan a row: it reads the same on a phone and in every mail program
 const POINTS: Record<string, string> = { "goclip-starter": "No GoClip tag. Up to 60 minutes from one video.", "goclip-pro": "All 32 edit styles, your colour and logo, and it follows whoever is talking." };

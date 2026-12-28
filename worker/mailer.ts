@@ -6,8 +6,9 @@
 //   "send_email": [{ "name": "EMAIL" }]
 // and deploy. Nothing else changes.
 
-import { btn, p, shell } from "./mail-look";
+import { btn, facts, figures, h, p, safe, shell } from "./mail-look";
 import { goclipMail, type GoclipMail } from "./goclip-mail";
+import { receiptMail, type Receipt } from "./receipt-mail";
 import { renderGuideEmail, type GuideRow } from "./newsletter";
 
 type Mail = { to: string; from: string | { email: string; name: string }; subject: string; html: string; text: string; headers?: Record<string, string> };
@@ -72,32 +73,28 @@ function render(template: string, data: Record<string, unknown>): { subject: str
   if (template.startsWith("goclip-")) return goclipMail(template, data as GoclipMail);
   switch (template) {
     case "welcome-pack": return { subject: "Your 12 AI workflow packs are open", body:
-      p("Here they are: every GOLIDE workflow as a printable pack with the steps, the exact prompts and the tools.") + btn(`${SITE}/packs`, "Open the packs") +
+      h("Your 12 workflow packs are open.") + p("Every GOLIDE workflow as a printable pack with the steps, the exact prompts and the tools.") + btn(`${SITE}/packs`, "Open the packs") +
       p("Start with the one closest to what you need this week. Reply to this email and tell me what you are working on; I read every reply.") };
     case "tool-walkthrough": return { subject: tool ? `How to get the most out of ${tool}` : "The one tool to start with", body:
-      p("Most people try a tool once, get an average result and leave. The difference is the prompt and the order of steps.") +
+      h("The prompt makes the tool.") + p("Most people try a tool once, get an average result and leave. The difference is the prompt and the order of steps.") +
       p("The tool page has the features that matter, real prices and the limits nobody mentions.") + btn(toolUrl, "See the tool page") };
     case "second-tool": return { subject: "The tool that pairs with it", body:
-      p("No single AI tool does the whole job. Every GOLIDE workflow pairs 3 to 5 tools so each does what it is best at.") + btn(`${SITE}/workflows`, "See the workflows") };
+      h("One tool is rarely the whole job.") + p("No single AI tool does the whole job. Every GOLIDE workflow pairs 3 to 5 tools so each does what it is best at.") + btn(`${SITE}/workflows`, "See the workflows") };
     case "our-product": return { subject: "Want the premium version?", body:
-      p("GOLIDE Pro gives you the 3D icon video pack, every new block and template as it ships, and premium packs, for $7 a month.") + btn(`${SITE}/pricing`, "See GOLIDE Pro") };
+      h("The premium version is $7 a month.") + p("GOLIDE Pro gives you the 3D icon video pack, every new block and template as it ships, and premium packs, for $7 a month.") + btn(`${SITE}/pricing`, "See GOLIDE Pro") };
     case "case-study": return { subject: "From topic to published in one afternoon", body:
-      p("The faceless video workflow: research with Perplexity, script with Claude, voice with ElevenLabs, visuals in Canva, edit in CapCut. That is how every GOLIDE explainer is made.") +
+      h("From a topic to a finished video in one afternoon.") + p("The faceless video workflow: research with Perplexity, script with Claude, voice with ElevenLabs, visuals in Canva, edit in CapCut. That is how every GOLIDE explainer is made.") +
       btn(`${SITE}/workflows/faceless-youtube-video`, "Follow the workflow") };
     case "done-for-you": return { subject: "Rather have it set up for you?", body:
-      p("If you would rather skip the setup, we do it: one workflow set up in your accounts in 3 days for $49, or three workflows plus an automation for $149.") +
+      h("We can set it up for you.") + p("If you would rather skip the setup, we do it: one workflow set up in your accounts in 3 days for $49, or three workflows plus an automation for $149.") +
       btn(`${SITE}/pricing`, "See the packages") };
     case "whats-new": return { subject: "New on GOLIDE this week", body:
-      p("New tools, price changes and the workflow of the week are all on the site. Comparisons are updated as prices change.") + btn(`${SITE}/compare`, "See the comparisons") };
+      h("New on GOLIDE this week.") + p("New tools, price changes and the workflow of the week are all on the site. Comparisons are updated as prices change.") + btn(`${SITE}/compare`, "See the comparisons") };
     case "weekly-report": return { subject: `GOLIDE week ending ${String(data.week_ending || "")}`, body:
-      p(`Visitors: <b>${data.visitors}</b> · Leads: <b>${data.leads}</b> · Tool clicks: <b>${data.tool_clicks}</b>`) +
-      p(`Sales: <b>${data.sales}</b> ($${data.revenue_usd}) · Outbound sent: <b>${data.outbound_sent}</b>`) +
-      p(`Top tool clicked: ${data.top_tool} · Top page: ${data.top_page}`) + btn(`${SITE}/admin/business?days=7`, "Open the cockpit") };
-    case "pay-alert": { const safe = (v: unknown) => String(v || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-      return { subject: `Payment to check: ${String(data.what || "").slice(0, 90)}`, body: p(`<b>${safe(data.what)}</b>`) + p(safe(data.detail)) }; }
-    case "receipt": return { subject: "Your GOLIDE receipt", body:
-      p(`Thank you. Order <b>${String(data.order || "")}</b> for <b>${String(data.offer || "")}</b> is paid ($${(Number(data.amount_cents || 0) / 100).toFixed(2)}).`) +
-      p("Your access is active on golidee.com. For services and listings we reply within 24 hours with next steps.") + btn(`${SITE}/account`, "Open your account") };
+      h("Your week at GOLIDE") + p(`Up to ${safe(data.week_ending)}.`) + figures([["Visitors", safe(data.visitors)], ["Leads", safe(data.leads)], ["Tool clicks", safe(data.tool_clicks)], ["Sales", safe(data.sales)], ["Money in", `$${safe(data.revenue_usd)}`], ["Messages sent", safe(data.outbound_sent)]]) +
+      facts([["Tool clicked most", safe(data.top_tool)], ["Page read most", safe(data.top_page)]]) + `<div style="height:16px;line-height:16px">&nbsp;</div>` + btn(`${SITE}/admin/business?days=7`, "Open the cockpit") };
+    case "pay-alert": { return { subject: `Payment to check: ${String(data.what || "").slice(0, 90)}`, body: h(safe(data.what)) + p(safe(data.detail)) }; }
+    case "receipt": return receiptMail(data as Receipt);
     default: return null;
   }
 }
