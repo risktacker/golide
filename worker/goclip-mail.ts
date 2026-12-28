@@ -1,27 +1,24 @@
 // GoClip's own emails (owner 2026-12-27): the welcome, and the reminders to upgrade. What they say is here; when they go is decided from what
 // somebody has used, never from a calendar alone. Prices and minutes come from app/offers.ts, so an email never names an old price.
 import { GOCLIP_FREE_MINUTES, offerById, type Offer } from "../app/offers";
-import { btn, p } from "./mail-look";
+import { btn, h, p, safe, small } from "./mail-look";
 
 const SITE = "https://golidee.com", APP = `${SITE}/goclip/app`, SOFT = "#5f6470", LINE = "#ece8dc";
-const safe = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** The first name; whoever has none is greeted without one. */
 export const firstName = (name: unknown) => { const n = String(name || ""); return n.includes("@") ? "" : safe(n.trim().split(/\s+/)[0] || "").slice(0, 40); };
 const minutesOf = (o: Offer) => Number(/^\d+/.exec(o.includes[0])?.[0] || 0);
-const h = (t: string) => `<h1 style="margin:0 0 12px;font-size:30px;line-height:1.15;letter-spacing:-.6px;font-weight:600">${t}</h1>`;
-const small = (t: string) => `<p style="margin:0;font-size:13px;line-height:1.6;color:${SOFT}">${t}</p>`;
-const FAN = `<a href="${APP}" style="text-decoration:none"><img src="${SITE}/email/goclip-fan.jpg" width="520" alt="Five clips made by GoClip" style="display:block;border:0;width:100%;max-width:520px;height:auto;margin:4px 0 6px"></a>`;
+export const FAN = `<a href="${APP}" style="text-decoration:none"><img src="${SITE}/email/goclip-fan.jpg" width="520" alt="Five clips made by GoClip" style="display:block;border:0;width:100%;max-width:520px;height:auto;margin:4px 0 6px"></a>`;
 
 // One plan a row: it reads the same on a phone and in every mail program
 const POINTS: Record<string, string> = { "goclip-starter": "No GoClip tag. Up to 60 minutes from one video.", "goclip-pro": "All 32 edit styles, your colour and logo, and it follows whoever is talking." };
 const row = (o: Offer, main: boolean) => `<tr><td style="padding:16px 0;border-top:1px solid ${LINE}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="middle" style="padding-right:14px"><b style="font-size:17px;font-weight:600">${o.name.replace("GoClip ", "")}, $${o.priceUsd} a month</b><br><span style="font-size:14px;line-height:1.5;color:${SOFT}">${minutesOf(o)} minutes a month. ${POINTS[o.id] || ""}</span></td>
+<td valign="middle" style="padding-right:14px"><b style="font-size:16px;font-weight:600">${o.name.replace("GoClip ", "")}, $${o.priceUsd} a month</b><br><span style="font-size:14px;line-height:1.5;color:${SOFT}">${minutesOf(o)} minutes a month. ${POINTS[o.id] || ""}</span></td>
 <td valign="middle" align="right" width="112"><a href="${SITE}/checkout/${o.id}" style="display:inline-block;padding:11px 14px;border-radius:9px;font-size:14px;line-height:1;font-weight:600;text-decoration:none;white-space:nowrap;${main ? "background:#e9c46a;border:1px solid #e9c46a;color:#1a1407" : "border:1px solid #d9d3c2;color:#16181d"}">Get ${o.name.replace("GoClip ", "")}</a></td></tr></table></td></tr>`;
 /** The plans above theirs, and the 100 minutes for anybody who ran out. */
 function plans(plan: string, title: string, pack: boolean) {
   if (plan === "pro") return "";
   const more = ["goclip-starter", "goclip-pro"].slice(plan === "starter" ? 1 : 0).map((id) => offerById(id)!), hundred = offerById("goclip-minutes-100")!;
-  return `<div style="margin:30px 0 0;font-size:19px;line-height:1.3;font-weight:600">${title}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 0">${more.map((o, i) => row(o, i === 0)).join("")}</table>` +
+  return `<div style="margin:30px 0 0;font-size:16px;line-height:1.4;font-weight:600">${title}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 0">${more.map((o, i) => row(o, i === 0)).join("")}</table>` +
     (pack ? small(`Only need a few? <a href="${SITE}/checkout/${hundred.id}" style="color:#8a6410">100 more minutes for $${hundred.priceUsd}</a>, once. They never expire.`) : "");
 }
 

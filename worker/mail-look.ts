@@ -10,6 +10,17 @@ export const footerRow = (why: string, unsub: string) => `<tr><td class="gp" bgc
   `<a href="${url}" style="display:inline-block;margin:0 6px 7px 0;padding:7px 12px;border:1px solid #e3d6b3;border-radius:8px;background:#ffffff;font-size:13px;line-height:1;font-weight:600;color:${INK};text-decoration:none"><span style="color:#8a6410">&#10003;</span>&nbsp;${name}</a>`).join("")}
 <div style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#6b6552">${why}<br>GOLIDE, Lusaka, Zambia${unsub ? ` &middot; <a href="${unsub}" style="color:#6b6552">Unsubscribe</a>` : ""}</div></td></tr>`;
 
+const SOFT = "#5f6470", LINE = "#ece8dc";
+export const safe = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+/** The big line an email opens with. */
+export const h = (t: string) => `<h1 style="margin:0 0 12px;font-size:23px;line-height:1.3;letter-spacing:-.2px;font-weight:500">${t}</h1>`;
+export const small = (t: string) => `<p style="margin:0;font-size:13px;line-height:1.6;color:${SOFT}">${t}</p>`;
+/** Facts in two columns, a line between them; `total` makes the last one the sum. */
+export const facts = (rows: [string, string][], total = false) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.map(([k, v], i) => { const sum = total && i === rows.length - 1;
+  return `<tr><td style="padding:12px 14px 12px 0;${i ? `border-top:1px ${sum ? "solid #cfc3a0" : `solid ${LINE}`};` : ""}font-size:${sum ? 17 : 15}px;line-height:1.5;color:${sum ? INK : SOFT};${sum ? "font-weight:600" : ""}">${k}</td><td align="right" style="padding:12px 0;${i ? `border-top:1px ${sum ? "solid #cfc3a0" : `solid ${LINE}`};` : ""}font-size:${sum ? 17 : 15}px;line-height:1.5;font-weight:${sum ? 600 : 500}">${v}</td></tr>`; }).join("")}</table>`;
+/** Numbers in a grid, 3 a row. */
+export const figures = (list: [string, string][]) => { const rows: [string, string][][] = []; for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 22px;border-top:1px solid ${LINE}">${rows.map((r) => `<tr>${r.map(([k, v]) => `<td width="33%" valign="top" style="padding:16px 8px 16px 0;border-bottom:1px solid ${LINE}"><div style="font-size:21px;line-height:1.25;font-weight:500;letter-spacing:-.2px">${v}</div><div style="margin-top:3px;font-size:13px;line-height:1.4;color:${SOFT}">${k}</div></td>`).join("")}</tr>`).join("")}</table>`; };
 export const p = (t: string) => `<p style="line-height:1.6;margin:0 0 16px">${t}</p>`;
 export const btn = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 20px"><tr><td bgcolor="#e9c46a" style="background:#e9c46a;border-radius:10px"><a href="${href}" style="display:inline-block;padding:14px 22px;font-size:15px;line-height:1;font-weight:600;color:#1a1407;text-decoration:none">${label}</a></td></tr></table>`;
 

@@ -71,11 +71,12 @@
 /* tool logo: the real icon over a letter, so a missing icon never leaves a hole */
 .logo{position:relative; flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:14px; overflow:hidden;
   background:#fff; border:1px solid var(--edge); box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.logo b{position:absolute; color:#0b0c10; font-size:20px; font-weight:700}
-.logo img{position:relative; width:72%; height:72%; object-fit:contain}
+.logo b{position:absolute; inset:0; display:grid; place-items:center; line-height:1; color:#0b0c10; font-size:20px; font-weight:700}
+.logo img{position:absolute; inset:0; margin:auto; width:72%; height:72%; object-fit:contain}
 .logo.small{width:30px; height:30px; border-radius:50%; border:2px solid #0e1015; box-shadow:none}
 :global([data-theme="light"]) .logo.small{border-color:#fff}
 .logo.small b{font-size:12px}
+.logo.row{width:44px; height:44px; border-radius:12px; box-shadow:none}
 .logo.big{width:96px; height:96px; border-radius:24px}
 .logo.big b{font-size:38px}
 .stack{display:flex; align-items:center}

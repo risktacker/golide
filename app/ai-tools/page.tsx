@@ -1,15 +1,14 @@
 import { seo, thisYear } from "../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GitCompare, Wrench } from "lucide-react";
 import { Footer, Header } from "../shared";
 import ToolsBrowser from "../ai/tools-browser";
-import AiHead from "../ai/head";
+import { Top } from "../ai/ask";
+import { PRICES_CHECKED } from "../ai/profiles";
 import { TOOLS, partnersFirst } from "../ai/data";
 import { partnerIds } from "../golide-growth";
-import { HUBS } from "../best/hubs";
 import LeadCapture from "../upsell";
-import styles from "../ai/ai.module.css";
+import styles from "../ai/front.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -22,12 +21,9 @@ export default async function AiToolsPage() {
   return <main className={`neo-site ${styles.page}`}>
     <Header />
     <div className="shell">
-      <AiHead on="tools" icon={<Wrench size={24} aria-hidden="true" />} title="AI Tools"
-        text="Hand-picked tools with real prices, what each is best for, and the workflows they belong in. Save the ones you like or compare up to three."
-        action={<Link className={styles.ghost} href="/compare"><GitCompare size={16} aria-hidden="true" />Compare tools</Link>} />
-      <nav aria-label="Best tools by job" style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "0 0 18px" }}>{HUBS.map((h) => <Link key={h.slug} className={styles.ghost} href={`/best/${h.slug}`}>{h.title.replace("Best ", "")}</Link>)}</nav>
+      <Top on="tools" title="AI tools" text={`${TOOLS.length} tools that do real work. Prices checked ${PRICES_CHECKED}.`} />
       <ToolsBrowser partners={partners} />
-      {partners.length > 0 && <p style={{ opacity: .6, fontSize: ".9rem" }}>Tools marked Partner are listed first and may pay us a commission. <Link href="/affiliate-disclosure">How we earn money</Link>.</p>}
+      {partners.length > 0 && <p className={styles.third}>Tools marked Partner are listed first and may pay us a commission. <Link href="/affiliate-disclosure">How we earn money</Link>.</p>}
       <LeadCapture source="ai-tools" />
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />

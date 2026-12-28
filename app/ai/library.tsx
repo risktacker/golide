@@ -27,22 +27,22 @@ export function useList(key: Key): [string[], (next: string[]) => void] {
   return [list, (next) => { setList(next); write(key, next); }];
 }
 
-export function SaveButton({ id, kind = "tool", label = false }: { id: string; kind?: "tool" | "flow"; label?: boolean }) {
+export function SaveButton({ id, kind = "tool", label = false, bare = false }: { id: string; kind?: "tool" | "flow"; label?: boolean; bare?: boolean }) {
   const [list, set] = useList(kind === "tool" ? "golide-saved-tools" : "golide-saved-flows");
   const on = list.includes(id);
   const Icon = on ? BookmarkCheck : Bookmark;
-  return <button type="button" className={label ? `${styles.ghost} ${styles.wide}` : `${styles.iconBtn} ${on ? styles.on : ""}`}
+  return <button type="button" className={bare ? undefined : label ? `${styles.ghost} ${styles.wide}` : `${styles.iconBtn} ${on ? styles.on : ""}`}
     aria-pressed={on} aria-label={on ? "Remove from saved" : "Save"} title={on ? "Saved: tap to remove" : "Save for later"}
     onClick={(e) => { e.preventDefault(); e.stopPropagation(); set(on ? list.filter((x) => x !== id) : [...list, id]); }}>
     <Icon size={label ? 17 : 16} aria-hidden="true" />{label && (on ? "Saved" : "Save tool")}
   </button>;
 }
 
-export function CompareButton({ id, label = false }: { id: string; label?: boolean }) {
+export function CompareButton({ id, label = false, bare = false }: { id: string; label?: boolean; bare?: boolean }) {
   const [list, set] = useList("golide-compare");
   const on = list.includes(id);
   const full = !on && list.length >= 3;
-  return <button type="button" className={label ? `${styles.ghost} ${styles.wide}` : `${styles.iconBtn} ${on ? styles.on : ""}`}
+  return <button type="button" className={bare ? undefined : label ? `${styles.ghost} ${styles.wide}` : `${styles.iconBtn} ${on ? styles.on : ""}`}
     aria-pressed={on} disabled={full} title={full ? "Compare holds 3 tools" : on ? "In compare: tap to remove" : "Add to compare"}
     aria-label={on ? "Remove from compare" : "Add to compare"}
     onClick={(e) => { e.preventDefault(); e.stopPropagation(); set(on ? list.filter((x) => x !== id) : [...list, id]); }}>
