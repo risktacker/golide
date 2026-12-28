@@ -1,115 +1,95 @@
-/* The front pages of tools, workflows and compare (owner 2026-12-28: "take a leap and be unique", no longer Futurepedia's card wall).
-   One idea on all three: the page asks a sentence, you change its words, and the answers stand in one aligned list.
-   One moving thing: the gold dot of our own mark. */
-.page{--ln:rgba(255,255,255,.1); --ln2:rgba(255,255,255,.2); --soft:#a3a7b1; --dot:#e9c46a; --goldtext:#e9c46a; --edge:rgba(255,255,255,.12); --ground:var(--neo-bg); --lift:rgba(255,255,255,.035); padding-bottom:110px}
-:global([data-theme="light"]) .page{--ln:rgba(16,17,19,.13); --ln2:rgba(16,17,19,.28); --soft:#565b66; --goldtext:#8a6410; --edge:rgba(16,17,19,.14); --lift:rgba(16,17,19,.03)}
+/* The front pages of tools, workflows and compare (owner 2026-12-28: "elegancy in font and cards is a key", not big bold titles).
+   A calm title, plain filters, soft cards. One moving thing: the gold dot of our own mark, on the line between tools. */
+.page{--ln:rgba(255,255,255,.075); --ln2:rgba(255,255,255,.15); --soft:#a0a4ae; --dot:#e9c46a; --goldtext:#e9c46a; --edge:var(--ln2); --ground:#15171c; --card:#111318; --lit:#1a1d23; --grid:rgba(255,255,255,.07); --shine:inset 0 1px 0 rgba(255,255,255,.045); padding-bottom:110px}
+:global([data-theme="light"]) .page{--ln:rgba(16,17,19,.09); --ln2:rgba(16,17,19,.17); --soft:#5b606b; --goldtext:#8a6410; --ground:#faf9f6; --card:#fff; --lit:#f5f4f0; --grid:rgba(16,17,19,.1); --shine:0 1px 2px rgba(16,17,19,.04)}
 
-/* the top: what the page is, its two neighbours, the sentence */
-.top{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px 28px; padding:46px 0 0}
-.top h1{margin:0; font-family:var(--font-body); font-size:16px; line-height:1.5; font-weight:500; letter-spacing:0; color:var(--soft)}
-.sib{display:flex; gap:22px; font-size:15px}
-.sib a{position:relative; padding:6px 0; color:var(--soft); text-decoration:none}
+.top{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px 32px; padding:60px 0 0}
+.top h1{margin:0; font-size:clamp(29px,2.9vw,38px); line-height:1.18; font-weight:500; letter-spacing:-.024em}
+.top p{margin:9px 0 0; color:var(--soft); font-size:16.5px; line-height:1.55}
+.sib{display:flex; gap:24px; font-size:15px}
+.sib a{padding:8px 0; color:var(--soft); text-decoration:none; border-bottom:1px solid transparent; transition:color .15s}
 .sib a:hover{color:var(--text)}
-.sib [aria-current]{color:var(--text)}
-.sib [aria-current]::after{content:""; position:absolute; left:50%; bottom:-5px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--dot)}
-.ask{margin:26px 0 0; font-size:clamp(37px,4.9vw,70px); line-height:1.12; letter-spacing:-.045em; font-weight:600; text-wrap:balance}
-.word{position:relative; display:inline-block; max-width:100%; color:var(--goldtext); cursor:pointer}
-.word>span{display:inline; background:linear-gradient(currentColor,currentColor) 0 96%/100% .045em no-repeat}
-.word svg{display:inline-block; width:.42em; height:.42em; margin-left:.14em; stroke-width:2.6; vertical-align:.04em}
-.word select{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; color:#16181d; background:#fff}
-.word:focus-within{outline:2px solid var(--dot); outline-offset:6px; border-radius:8px}
-.under{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 28px; margin:34px 0 0; padding:0 0 18px; border-bottom:1px solid var(--ln2)}
-.under p{margin:0; color:var(--soft); font-size:15px}
-.find{display:flex; align-items:center; gap:10px; width:min(100%,330px); color:var(--soft)}
+.sib [aria-current]{color:var(--text); border-color:var(--dot)}
+
+.bar{display:flex; flex-wrap:wrap; gap:10px; margin:32px 0 28px}
+.pick,.find{position:relative; display:flex; align-items:center; gap:9px; height:46px; padding:0 15px; border:1px solid var(--ln2); border-radius:11px; background:var(--card); font-size:15px; transition:border-color .15s}
+.pick:hover,.find:hover{border-color:color-mix(in srgb,var(--dot) 45%,var(--ln2))}
+.pick small{font-size:15px; color:var(--soft)}
+.pick b{font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pick svg{flex:none; margin-left:3px; color:var(--soft)}
+.pick select{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; color:#16181d; background:#fff}
+.pick:focus-within,.find:focus-within{outline:2px solid var(--dot); outline-offset:2px}
+.find{flex:1 1 230px; max-width:340px; margin-left:auto; color:var(--soft)}
 .find svg{flex:none}
-.find input{flex:1; min-width:0; height:44px; border:0; border-bottom:1px solid var(--ln2); outline:0; background:none; color:var(--text); font:inherit; font-size:16px}
-.find input:focus{border-color:var(--dot)}
+.find input{flex:1; min-width:0; height:100%; padding:0; border:0; outline:0; background:none; color:var(--text); font:inherit; font-size:16px}
+.sr{position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%)}
+.none{margin:0; padding:36px 0; color:var(--soft); font-size:16px}
+.third{margin:26px 0 0; color:var(--soft); font-size:15px}
+.head{margin:56px 0 18px; font-size:21px; line-height:1.3; font-weight:500; letter-spacing:-.015em}
 
-/* tools: a job on the left, its tools on the right; every column starts on the same line all the way down */
-.job{display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 40px; border-bottom:1px solid var(--ln2)}
-.jobName{padding:26px 0}
-.jobName h2{position:sticky; top:96px; margin:0; font-family:var(--font-body); font-size:21px; line-height:1.25; font-weight:600; letter-spacing:-.02em}
-.jobName h2 a{color:inherit; text-decoration:none}
-.jobName h2 a:hover{color:var(--goldtext)}
-.jobName h2 small{display:block; margin-top:5px; font-size:14px; font-weight:400; letter-spacing:0; color:var(--soft)}
-.list{list-style:none; margin:0; padding:0}
-.tool{position:relative; display:grid; grid-template-columns:44px minmax(130px,.8fr) minmax(0,1.5fr) 118px 116px; align-items:center; gap:0 20px; min-height:76px; border-top:1px solid var(--ln)}
-.tool:first-child{border-top:0}
-.tool h3{margin:0; font-family:var(--font-body); font-size:18px; line-height:1.3; font-weight:600; letter-spacing:-.01em}
+.card{position:relative; border:1px solid var(--ln); border-radius:18px; background:var(--card); box-shadow:var(--shine)}
+
+/* tools: two columns of cards, a card a job */
+.jobs{columns:2; column-gap:20px}
+.job{break-inside:avoid; margin:0 0 20px; padding:21px 10px 10px}
+.job h2{margin:0 0 9px; padding:0 14px; font-size:18px; line-height:1.35; font-weight:500; letter-spacing:-.012em}
+.job h2 a{color:inherit; text-decoration:none}
+.job h2 a:hover{color:var(--goldtext)}
+.job ul{list-style:none; margin:0; padding:0}
+.tool{position:relative; display:grid; grid-template-columns:44px minmax(0,1fr) auto auto; align-items:center; gap:0 14px; min-height:68px; padding:8px 4px 8px 14px; border-radius:12px; transition:background .15s}
+.tool:hover{background:var(--lit)}
+.tool h3{margin:0; font-size:16px; line-height:1.4; font-weight:500; letter-spacing:-.006em}
 .tool h3 a{color:inherit; text-decoration:none}
-.tool h3 a::after{content:""; position:absolute; inset:0}
+.tool h3 a::after{content:""; position:absolute; inset:0; border-radius:12px}
 .tool h3 em{margin-left:8px; font-style:normal; font-size:13px; font-weight:400; color:var(--goldtext)}
-.for{margin:0; color:var(--soft); font-size:15.5px; line-height:1.45}
-.cost{margin:0; text-align:right; font-size:17px; font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap}
-.cost small{display:block; font-size:13px; font-weight:400; color:var(--soft)}
-.acts{position:relative; z-index:2; display:flex; justify-content:flex-end; gap:2px}
-.acts button,.acts a{display:grid; place-items:center; width:38px; height:44px; padding:0; border:0; border-radius:8px; background:none; color:var(--soft); cursor:pointer; transition:color .15s}
-.acts button:hover,.acts a:hover{color:var(--goldtext)}
-.acts button[aria-pressed="true"]{color:var(--goldtext)}
-.acts button:disabled{opacity:.35; cursor:default}
-/* the dot of the mark goes to the tool you are looking at */
-.stage{position:relative}
-.dot{position:absolute; z-index:3; left:-24px; top:0; width:10px; height:10px; margin-top:-5px; border-radius:50%; background:var(--dot); opacity:0; pointer-events:none;
-  transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
-.none{padding:44px 0; color:var(--soft); font-size:17px}
+.tool div>p{margin:1px 0 0; color:var(--soft); font-size:14.5px; line-height:1.45}
+.cost{margin:0; text-align:right; font-size:15px; line-height:1.4; font-variant-numeric:tabular-nums; white-space:nowrap}
+.cost small{display:block; font-size:13px; color:var(--soft)}
+.acts{position:relative; z-index:2; display:flex}
+.acts button,.acts a{display:grid; place-items:center; width:32px; height:44px; padding:0; border:0; border-radius:8px; background:none; color:var(--soft); cursor:pointer; opacity:.75; transition:color .15s,opacity .15s}
+.acts button:hover,.acts a:hover,.acts button[aria-pressed="true"]{color:var(--goldtext); opacity:1}
+.acts button:disabled{opacity:.3; cursor:default}
 
-/* workflows: one job a row, drawn as the line it is; the stops of every row stand under each other */
-.flow{display:block; position:relative; padding:34px 0 36px; border-bottom:1px solid var(--ln)}
-.flowHead{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 28px; align-items:baseline}
-.flowHead h2{margin:0; font-family:var(--font-body); font-size:clamp(22px,2.3vw,30px); line-height:1.2; font-weight:600; letter-spacing:-.028em; text-wrap:balance}
-.flowHead h2 a{color:inherit; text-decoration:none}
-.flowHead h2 a::after{content:""; position:absolute; inset:0}
-.flowHead p{margin:0; color:var(--soft); font-size:16px; line-height:1.5}
-.time{grid-column:2; font-size:17px!important; font-weight:500; color:var(--text)!important; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
-.level{grid-column:2; display:flex; align-items:center; justify-content:flex-end; gap:10px; text-align:right}
-.level .acts{margin:-8px -11px -8px 0}
-.line{--n:6; position:relative; list-style:none; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin:28px 0 0; padding:0}
-.track,.gone{position:absolute; left:20px; top:21px; height:2px; width:calc((100% / 6) * (var(--n) - 1)); border-radius:2px; background:var(--ln2); list-style:none}
-.gone{background:var(--dot); transform:scaleX(0); transform-origin:0 50%}
-.runner{position:absolute; z-index:0; left:20px; top:22px; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--dot); opacity:0; list-style:none; box-shadow:0 0 0 5px color-mix(in srgb,var(--dot) 25%,transparent)}
-.stop{position:relative; z-index:2; padding-right:14px; font-size:15px; line-height:1.4}
-.stop>b{display:block; margin-top:12px; font-weight:500; text-wrap:balance}
-.stop small{display:block; margin-top:2px; font-size:14px; color:var(--soft)}
-.stop :global(img){background:none}
-.mark{display:block; width:44px; border-radius:12px; background:var(--ground); box-shadow:0 0 0 7px var(--ground)}
-.ride .gone{animation:gone 1.9s cubic-bezier(.45,0,.2,1) forwards}
-.ride .runner{animation:run 1.9s cubic-bezier(.45,0,.2,1) forwards}
-@keyframes gone{to{transform:scaleX(1)}}
-@keyframes run{0%{left:20px; opacity:1} 92%{opacity:1} 100%{left:calc(20px + (100% / 6) * (var(--n) - 1)); opacity:0}}
+/* workflows: a board with the tools on it, joined by one line */
+.two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px}
+.flow{display:flex; flex-direction:column; padding:9px; transition:border-color .2s}
+.flow:hover{border-color:var(--ln2)}
+.board{position:relative; list-style:none; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); margin:0; padding:36px 10px 26px; border-radius:11px; background:radial-gradient(circle,var(--grid) 1px,transparent 1.4px) 0 0/18px 18px,var(--ground)}
+.track{--in:calc((100% - 20px) / var(--n) / 2 + 10px); position:absolute; left:var(--in); right:var(--in); top:55px; height:2px; background:var(--ln2); list-style:none}
+.track i{position:absolute; inset:0; background:var(--dot); transform:scaleX(0); transform-origin:0 50%}
+.track u{position:absolute; left:0; top:-4px; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:var(--dot); opacity:0}
+.node{position:relative; display:grid; justify-items:center; gap:11px; min-width:0}
+.node small{max-width:100%; padding:0 3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; line-height:1.3; color:var(--soft)}
+.about{display:flex; flex:1; flex-direction:column; padding:19px 14px 8px}
+.about h2{margin:0; font-size:19px; line-height:1.35; font-weight:500; letter-spacing:-.014em; text-wrap:balance}
+.about h2 a{color:inherit; text-decoration:none}
+.about h2 a::after{content:""; position:absolute; inset:0; border-radius:18px}
+.about p{margin:4px 0 0; color:var(--soft); font-size:15px; line-height:1.5}
+.about .meta{display:flex; align-items:center; gap:18px; margin:auto 0 0; padding-top:9px; font-size:14px}
+.meta .acts{margin:0 -7px 0 auto}
+.ride .track i{animation:fill 1.8s cubic-bezier(.45,0,.2,1) forwards}
+.ride .track u{animation:run 1.8s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+@keyframes run{0%{left:0; opacity:1} 92%{opacity:1} 100%{left:100%; opacity:0}}
 
-/* compare: two names facing each other over one middle line */
-.vs{list-style:none; margin:0; padding:0; position:relative}
-.vs::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--ln2)}
-.vs li{position:relative; border-bottom:1px solid var(--ln)}
-.vs a{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); min-height:86px; align-items:center; color:var(--text); text-decoration:none}
-.side{display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:0 18px; padding-right:34px; text-align:right}
-.side+.side{grid-template-columns:auto auto minmax(0,1fr); padding:0 0 0 34px; text-align:left}
-.side b{font-size:clamp(17px,1.7vw,22px); font-weight:600; letter-spacing:-.018em; line-height:1.25}
-.side small{font-size:15px; color:var(--soft); font-variant-numeric:tabular-nums; white-space:nowrap}
-.mid{position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:var(--ground); border:2px solid var(--ln2); transition:background .2s,border-color .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
-.vs a:hover .mid,.vs a:focus-visible .mid{background:var(--dot); border-color:var(--dot); transform:scale(1.5)}
-.vsHead{margin:64px 0 0; padding:0 0 18px; border-bottom:1px solid var(--ln2); font-family:var(--font-body); font-size:24px; font-weight:600; letter-spacing:-.02em; text-align:center}
-.third{margin:22px 0 0; color:var(--soft); font-size:17px}
-.third .word{color:var(--text)}
+/* compare: a card a pair */
+.three{list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin:0; padding:0}
+.pair{padding:22px 24px 20px; transition:border-color .2s}
+.pair:hover{border-color:var(--ln2)}
+.link{display:flex; align-items:center}
+.link i{position:relative; width:46px; height:2px; background:var(--ln2)}
+.link i::after{content:""; position:absolute; left:50%; top:-4px; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:var(--dot); transform:scale(.6); transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.pair:hover .link i::after{transform:scale(1)}
+.pair h3{margin:18px 0 0; font-size:17px; line-height:1.4; font-weight:500; letter-spacing:-.01em}
+.pair h3 a{color:inherit; text-decoration:none}
+.pair h3 a::after{content:""; position:absolute; inset:0; border-radius:18px}
+.pair p{margin:3px 0 0; color:var(--soft); font-size:15px; font-variant-numeric:tabular-nums}
 
-@media (max-width:1280px){ .dot{left:-14px} }
-@media (max-width:980px){
-  .job{grid-template-columns:1fr} .jobName{padding:26px 0 6px} .jobName h2{position:static} .jobName h2 small{display:inline; margin-left:10px}
-  .tool{grid-template-columns:44px minmax(0,1fr) auto; gap:2px 14px; padding:16px 0}
-  .for{grid-column:2; grid-row:2} .cost{grid-column:3; grid-row:1} .tool .acts{grid-column:3; grid-row:2; margin:0 -10px -6px 0; align-self:start} .tool>:first-child{grid-row:1; align-self:center}
-  .cost small{display:none} .dot{display:none}
+@media (max-width:980px){ .jobs{columns:1} .two{grid-template-columns:1fr} .three{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:620px){
+  .top{padding-top:34px} .bar{margin:24px 0 20px} .pick{flex:1 1 40%; min-width:0; padding:0 13px} .pick svg{margin-left:auto} .find{flex-basis:100%; max-width:none; margin:0}
+  .job{padding:18px 4px 6px} .tool{gap:0 12px; padding:9px 4px 9px 12px} .tool .acts>:not([aria-label*="aved"],[aria-label="Save"]){display:none} .acts button{width:34px} .tool h3 a span{display:none}
+  .board{padding:28px 4px 20px} .track{--in:calc((100% - 8px) / var(--n) / 2 + 4px); top:49px} .node small{font-size:12px; padding:0 1px} .many small{display:none} .many{padding:26px 4px} .many .track{top:47px}
+  .three{grid-template-columns:1fr; gap:14px}
 }
-@media (max-width:760px){
-  .top{padding-top:28px}
-  /* the line turns and runs down */
-  .line{grid-template-columns:1fr; gap:20px; margin-top:24px}
-  .stop{display:grid; grid-template-columns:44px minmax(0,1fr); gap:0 16px; align-items:center; min-height:44px; padding:0} .stop>b{margin:0} .stop small{grid-column:2} .mark{grid-row:1 / span 2}
-  .track,.gone{left:21px; top:22px; bottom:22px; width:2px; height:auto} .gone{transform:scaleY(0); transform-origin:50% 0}
-  .runner{left:22px; top:22px; margin:-6px 0 0 -6px}
-  @keyframes gone{to{transform:none}}
-  @keyframes run{0%{top:22px; opacity:1} 92%{opacity:1} 100%{top:calc(100% - 22px); opacity:0}}
-  .level>span:first-child{display:none}
-  .side,.side+.side{grid-template-columns:1fr; justify-items:end; gap:8px; padding:18px 20px 18px 0} .side+.side{justify-items:start; padding:18px 0 18px 20px}
-  .side>span{order:-1} .side small{order:2}
-}
-@media (prefers-reduced-motion:reduce){ .ride .runner{animation:none} .ride .gone{animation:none; transform:none} .dot,.mid{transition:none} }
+@media (prefers-reduced-motion:reduce){ .ride .track u{animation:none} .ride .track i{animation:none; transform:none} .link i::after{transition:none} }

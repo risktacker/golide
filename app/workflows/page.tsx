@@ -11,7 +11,7 @@ export default function WorkflowsPage() {
   return <main className={`neo-site ${styles.page}`}>
     <Header />
     <div className="shell">
-      <Top on="workflows" title="AI workflows: each step, its tool and a ready prompt" />
+      <Top on="workflows" title="AI workflows" text="The steps in order, the tool for each one, and a ready prompt to copy." />
       <WorkflowsBrowser />
     </div>
     <Footer />

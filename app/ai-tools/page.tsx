@@ -21,7 +21,7 @@ export default async function AiToolsPage() {
   return <main className={`neo-site ${styles.page}`}>
     <Header />
     <div className="shell">
-      <Top on="tools" title={`AI tools with real prices, checked ${PRICES_CHECKED}`} />
+      <Top on="tools" title="AI tools" text={`${TOOLS.length} tools that do real work. Prices checked ${PRICES_CHECKED}.`} />
       <ToolsBrowser partners={partners} />
       {partners.length > 0 && <p className={styles.third}>Tools marked Partner are listed first and may pay us a commission. <Link href="/affiliate-disclosure">How we earn money</Link>.</p>}
       <LeadCapture source="ai-tools" />

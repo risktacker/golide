@@ -19,14 +19,13 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   return <main className={`neo-site ${f.page}`}>
     <Header />
     <div className="shell">
-      <Top on="compare" title="Compare AI tools: prices, plans, pros and cons side by side" />
+      <Top on="compare" title="Compare AI tools" text="Prices, plans, pros and cons, side by side." />
       <Suspense><ComparePicker /></Suspense>
       {ids.length >= 2 && <div style={{ marginTop: 44 }}><CompareView ids={ids} /></div>}
-      <h2 className={f.vsHead}>What people compare most</h2>
-      <ul className={f.vs}>{PAIRS.map((pr) => <li key={pairSlug(pr)}><Link href={`/compare/${pairSlug(pr)}`}>
-        {pr.map((id, i) => { const t = toolById(id)!, name = <b key="n">{t.name}</b>, cost = <small key="c">{startingPrice(PROFILES[id])}</small>, logo = <ToolLogo key="l" tool={t} size="row" />;
-          return <span key={id} className={f.side}>{i ? [logo, cost, name] : [name, cost, logo]}</span>; })}
-        <i className={f.mid} aria-hidden="true" /></Link></li>)}</ul>
+      <h2 className={f.head}>What people compare most</h2>
+      <ul className={f.three}>{PAIRS.map((pr) => { const [a, z] = pr.map((id) => toolById(id)!), cost = (id: string) => startingPrice(PROFILES[id]); return <li key={pairSlug(pr)} className={`${f.card} ${f.pair}`}>
+        <span className={f.link}><ToolLogo tool={a} size="row" /><i aria-hidden="true" /><ToolLogo tool={z} size="row" /></span>
+        <h3><Link href={`/compare/${pairSlug(pr)}`}>{a.name} or {z.name}</Link></h3><p>{cost(a.id)} against {cost(z.id)}</p></li>; })}</ul>
     </div>
     <Footer />
   </main>;
