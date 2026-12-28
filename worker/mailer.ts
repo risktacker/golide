@@ -116,6 +116,9 @@ export async function drainOutbox(env: MailEnv) {
   const guides = new Map<string, GuideRow | null>();
   for (const row of due.results || []) {
     const unsub = `${SITE}/api/unsubscribe?e=${encodeURIComponent(row.to_email)}&t=${await unsubToken(row.to_email)}`;
+    // taken by one sender only: a welcome goes at once, and the 10-minute round may run in the same second
+    const mine = await env.DB.prepare("UPDATE golide_outbox SET send_after = ?2 WHERE id = ?1 AND status = 'queued' AND send_after <= ?3").bind(row.id, now + 600000, now).run();
+    if (!mine.meta?.changes) continue;
     let mail: { subject: string; html: string; text: string } | null = null;
     if (row.template === "guide") {   // a newsletter issue: the guide itself, laid out (worker/newsletter.ts)
       const slug = String(JSON.parse(row.payload || "{}").slug || "");

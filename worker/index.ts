@@ -197,6 +197,10 @@ const worker = {
       return env.STUDIO.fetch(new Request(target, request), { redirect: "manual" });
     }
 
+    // the first visit to GoClip: its welcome email leaves now, not with the next 10-minute round (owner 2026-12-29)
+    if (url.pathname === "/goclip/welcome" && request.method === "GET")
+      ctx.waitUntil(queueGoclip(env as never).then(() => drainOutbox(env as never)).catch((e) => console.log("welcome", String(e))));
+
     const film = url.pathname.match(/^\/films\/([a-z0-9-]{1,60})\.(mp4|jpg|srt)$/);
     if (film) return filmFile(request, env, film[1], film[2]);
 

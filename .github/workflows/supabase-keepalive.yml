@@ -14,6 +14,8 @@ on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      mail_test: { description: "send a real password email to this account, to see that the sender works", required: false }
 
 permissions:
   contents: read
@@ -25,6 +27,7 @@ jobs:
     steps:
       - name: Ping auth and database APIs
         env:
+          MAIL_TEST: ${{ inputs.mail_test }}
           URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: |
@@ -40,6 +43,9 @@ jobs:
           echo "auth health: $auth, sign-in lookup: $login (400 = reached the database), database API: $rest"
           # how a new account starts (public settings, no secrets): autoconfirm false = a confirmation email must arrive first
           curl -s -H "apikey: $KEY" "$URL/auth/v1/settings" | jq -c '{autoconfirm: .mailer_autoconfirm, signups_closed: .disable_signup, email: .external.email, google: .external.google}'
+          if [ -n "$MAIL_TEST" ]; then
+            curl -s -w ' HTTP %{http_code}\n' -X POST -H "apikey: $KEY" -H "Content-Type: application/json" -d "$(jq -nc --arg e "$MAIL_TEST" '{email:$e}')" "$URL/auth/v1/recover?redirect_to=https://golidee.com/auth/reset-password"
+          fi
           if [ "$auth" != "200" ]; then
             echo "::error::Supabase did not answer (HTTP $auth). The project may be paused: unpause it in the dashboard."
             exit 1

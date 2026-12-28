@@ -8,7 +8,7 @@ const raw = new DatabaseSync(":memory:");
 raw.exec(`CREATE TABLE golide_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, to_email TEXT, template TEXT, payload TEXT, status TEXT DEFAULT 'queued', send_after INTEGER, created_at INTEGER, sent_at INTEGER, error TEXT);
   CREATE TABLE golide_leads (email TEXT, status TEXT, name TEXT, offer TEXT, first_source TEXT, created_at INTEGER); CREATE TABLE golide_newsletter (email TEXT, status TEXT);`);
 const args = (sql, a) => [Object.fromEntries(a.map((v, i) => [`?${i + 1}`, v]).filter(([k]) => new RegExp(`\\${k}(?!\\d)`).test(sql)))];
-const stmt = (sql, a = []) => ({ bind: (...b) => stmt(sql, b), run: async () => raw.prepare(sql).run(...args(sql, a)), first: async () => raw.prepare(sql).get(...args(sql, a)) ?? null, all: async () => ({ results: raw.prepare(sql).all(...args(sql, a)) }) });
+const stmt = (sql, a = []) => ({ bind: (...b) => stmt(sql, b), run: async () => ({ meta: { changes: Number(raw.prepare(sql).run(...args(sql, a)).changes) } }), first: async () => raw.prepare(sql).get(...args(sql, a)) ?? null, all: async () => ({ results: raw.prepare(sql).all(...args(sql, a)) }) });
 const sent = []; globalThis.fetch = async (_u, init) => { sent.push(JSON.parse(init.body)); return Response.json({ id: "1" }); };
 let opened = "";
 const due = [{ id: "u1:welcome:once", email: "ann@test", template: "goclip-welcome", data: { name: "Ann Banda", plan: "free", month: 20 } }], taken = [];
@@ -37,4 +37,11 @@ test("the waiting list hears that GoClip is open, once, and nobody before it is"
   await m.queueGoclip(env); await m.drainOutbox(env); assert.equal(sent.length, 0);
   opened = new Date().toISOString(); await m.queueGoclip(env); await m.queueGoclip(env); await m.drainOutbox(env);
   assert.deepEqual(sent.map((s) => [s.to[0], s.subject]), [["w@test", "GoClip is open, Wena"]]);
+});
+
+test("two senders in the same second send one email", async () => {
+  raw.exec("DELETE FROM golide_outbox"); sent.length = 0;
+  raw.exec("INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at) VALUES ('once@test','goclip-welcome','{}',1,1)");
+  await Promise.all([m.drainOutbox(env), m.drainOutbox(env)]);
+  assert.equal(sent.length, 1);
 });

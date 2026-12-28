@@ -16,7 +16,9 @@ type Props = { searchParams: Promise<{ returnTo?: string | string[]; new?: strin
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
   const rawReturn = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo;
-  const returnTo = safeRelativePath(rawReturn || "/");
+  const asked = safeRelativePath(rawReturn || "/");
+  // who signs in from GoClip's sales page wants GoClip, not the sales page again (owner 2026-12-29)
+  const returnTo = /^\/goclip\/?([?#]|$)/.test(asked) ? "/goclip/app" : asked;
   const user = await getGolideUser();
   return <LoginClient returnTo={returnTo} alreadySignedIn={Boolean(user)} startNew={params.new === "1"} pressedSignIn={params.signin === "1"} known={(await cookies()).has("golide-known")}/>;
 }

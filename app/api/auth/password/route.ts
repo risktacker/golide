@@ -34,10 +34,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: response.status >= 400 && response.status < 500 ? response.status : 502 });
   }
 
+  // Supabase sends nothing to an address that already has an account and answers as if it had; the only sign is an empty list of sign-in ways
+  // (owner 2026-12-29: he waited for an email that was never sent)
+  const made = (payload.user || payload) as { identities?: unknown[] };
+  if (mode === "signup" && Array.isArray(made.identities) && !made.identities.length)
+    return NextResponse.json({ exists: true, error: "This email already has an account. Sign in with its password or with Google. No password yet? Press Forgot your password." }, { status: 409 });
+
   const user = toGolideUser(payload.user as Parameters<typeof toGolideUser>[0]);
   const accessToken = typeof payload.access_token === "string" ? payload.access_token : "";
   if (mode === "signup" && (!user || !accessToken)) {
-    return NextResponse.json({ ok: true, confirmationRequired: true, message: "Check your email and tap the button in it: that opens your account. Not there in a minute? Look in spam." });
+    return NextResponse.json({ ok: true, confirmationRequired: true, message: "Tap the button in it and your account opens. Not there in a minute? Look in spam." });
   }
   if (!user) return NextResponse.json({ error: "Supabase did not return a usable user account." }, { status: 502 });
 

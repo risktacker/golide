@@ -24,11 +24,12 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
   const to = goal(returnTo), sent = returnTo !== "/" && returnTo !== "/account";
   const [mode, setMode] = useState<Mode>(startNew || (!known && sent && !pressedSignIn) ? "signup" : "signin");
   const [message, setMessage] = useState("");
+  const [mailed, setMailed] = useState("");      // an email is on its way to this address: only that shows, the form is gone (owner 2026-12-29)
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => { if (alreadySignedIn) remember(); }, [alreadySignedIn]);
-  function switchMode(next: Mode) { setMode(next); setMessage(""); }
+  function switchMode(next: Mode) { setMode(next); setMessage(""); setMailed(""); }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +45,7 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Could not send the reset email.");
         setMessage(data.message || "If an account exists for that email, a reset link is on its way.");
+        setMailed(String(form.get("email")));
         return;
       }
       const response = await fetch("/api/auth/password", {
@@ -52,8 +54,9 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
         body: JSON.stringify({ mode, name: form.get("name"), email: form.get("email"), password: form.get("password"), returnTo }),
       });
       const data = await response.json();
+      if (data.exists) { switchMode("signin"); setMessage(data.error); return; }
       if (!response.ok) throw new Error(data.error || "Could not sign in.");
-      if (data.confirmationRequired) { setMessage(data.message || "Check your email to confirm your account."); return; }
+      if (data.confirmationRequired) { setMessage(data.message || "Check your email to confirm your account."); setMailed(String(form.get("email"))); return; }
       remember(); setLeaving(true);
       window.location.replace(data.returnTo || returnTo || "/");
     } catch (error) {
@@ -65,6 +68,13 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
   const googleUrl = `/api/auth/oauth/google?returnTo=${encodeURIComponent(returnTo)}`;
   const submitLabel = loading ? "Working…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link";
 
+  if (mailed) return <main className={styles.page}><section className={styles.card}>
+    <a className={styles.brand} href="https://golidee.com/" aria-label="GOLIDE home"><BrandLockup/></a>
+    <h1>Check your email</h1>
+    <p className={styles.lead} role="status">{mode === "signup" && <>We sent it to <strong>{mailed}</strong>. </>}{message}</p>
+    <button className={styles.switch} type="button" onClick={() => switchMode(mode === "signup" ? "signup" : "signin")}>{mode === "signup" ? "Use another email" : "Back to sign in"}</button>
+  </section></main>;
+
   return <main className={styles.page}>
     {(leaving || (loading && mode !== "forgot")) && <GolideLoader label={mode === "signup" ? "Creating your account" : "Signing you in"}/>}
     <section className={styles.card}>
@@ -72,6 +82,7 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
       <h1>{heading}</h1>
       {!alreadySignedIn && <p className={styles.lead}>{mode === "forgot" ? "Enter your GOLIDE email and we send you a link to set a new one." : mode === "signup" ? to.up : to.in}</p>}
 
+      {message && <p className={styles.message} role="status" style={{ margin: "0 0 18px" }}>{message}</p>}
       {alreadySignedIn ? <a className={styles.continueButton} href={returnTo} style={{ marginTop: 22 }}>{to.go}</a> : <>
         {mode !== "forgot" && <>
           <a className={styles.googleButton} href={googleUrl} onClick={() => setLeaving(true)}><img className={styles.googleLogo} src="/brand/google-g.svg" alt="" aria-hidden="true"/> Continue with Google</a>
@@ -88,7 +99,6 @@ export default function LoginClient({ returnTo, alreadySignedIn, startNew = fals
           ? <button className={styles.switch} type="button" onClick={() => switchMode("signin")}>Back to sign in</button>
           : <button className={styles.switch} type="button" onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}>{mode === "signin" ? "New to GOLIDE? Create an account" : "Already have an account? Sign in"}</button>}
       </>}
-      {message && <p className={styles.message}>{message}</p>}
       {!alreadySignedIn && mode === "signup" && <p className={styles.fine}>No card needed.</p>}
     </section>
   </main>;
