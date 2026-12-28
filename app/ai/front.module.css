@@ -11,6 +11,17 @@
 .sib a:hover{color:var(--text)}
 .sib [aria-current]{color:var(--text); border-color:var(--dot)}
 
+/* the top of one workflow, tool or comparison */
+.one{--soft:#a0a4ae; align-items:flex-end; margin-bottom:30px; padding-top:44px}
+:global([data-theme="light"]) .one{--soft:#5b606b}
+.one>div{flex:1 1 420px; min-width:0}
+.one nav a{display:inline-block; padding:6px 0; margin-bottom:10px; color:var(--soft); font-size:15px; text-decoration:none}
+.one nav a:hover{color:var(--goldtext)}
+.one p{max-width:64ch}
+.one .facts{display:flex; flex-wrap:wrap; gap:4px 22px; margin-top:12px; font-size:15px}
+.save{display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 17px; border:1px solid var(--ln2); border-radius:11px; background:var(--card); color:var(--text); font:inherit; font-size:15px; text-decoration:none; cursor:pointer}
+.save:hover{border-color:color-mix(in srgb,var(--dot) 60%,var(--ln2))}
+
 .bar{display:flex; flex-wrap:wrap; gap:10px; margin:32px 0 28px}
 .pick,.find{position:relative; display:flex; align-items:center; gap:9px; height:46px; padding:0 15px; border:1px solid var(--ln2); border-radius:11px; background:var(--card); font-size:15px; transition:border-color .15s}
 .pick:hover,.find:hover{border-color:color-mix(in srgb,var(--dot) 45%,var(--ln2))}
@@ -87,7 +98,7 @@
 
 @media (max-width:980px){ .jobs{columns:1} .two{grid-template-columns:1fr} .three{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:620px){
-  .top{padding-top:34px} .bar{margin:24px 0 20px} .pick{flex:1 1 40%; min-width:0; padding:0 13px} .pick svg{margin-left:auto} .find{flex-basis:100%; max-width:none; margin:0}
+  .top{padding-top:34px} .one{padding-top:22px; margin-bottom:24px} .bar{margin:24px 0 20px} .pick{flex:1 1 40%; min-width:0; padding:0 13px} .pick svg{margin-left:auto} .find{flex-basis:100%; max-width:none; margin:0}
   .job{padding:18px 4px 6px} .tool{gap:0 12px; padding:9px 4px 9px 12px} .tool .acts>:not([aria-label*="aved"],[aria-label="Save"]){display:none} .acts button{width:34px} .tool h3 a span{display:none}
   .board{padding:28px 4px 20px} .track{--in:calc((100% - 8px) / var(--n) / 2 + 4px); top:49px} .node small{font-size:12px; padding:0 1px} .many small{display:none} .many{padding:26px 4px} .many .track{top:47px}
   .three{grid-template-columns:1fr; gap:14px}

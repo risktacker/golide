@@ -2,7 +2,6 @@ import { seo } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Clock, Gauge, Sparkles, Workflow as Flow } from "lucide-react";
 import { Footer, Header } from "../../shared";
 import { WORKFLOWS, minutes, toolById } from "../../ai/data";
 import { PROFILES } from "../../ai/profiles";
@@ -14,7 +13,8 @@ import { SaveButton } from "../../ai/library";
 import GoclipNote from "../../ai/goclip-note";
 import LeadCapture from "../../upsell";
 import { atLeast, getAccess } from "../../access";
-import styles from "../../ai/ai.module.css";
+import f from "../../ai/front.module.css";
+import r from "../../ai/run.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -40,30 +40,18 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
   const ld = { "@context": "https://schema.org", "@type": "HowTo", name: w.title, description: w.summary, totalTime: `PT${w.minutes}M`,
     tool: tools.map((t) => ({ "@type": "HowToTool", name: t.name })),
     step: w.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.how })) };
-  return <main className={`neo-site ${styles.page}`}>
+  return <main className={`neo-site ${f.page}`}>
     <Header />
     <div className="shell">
-      <AiHead on="workflows" icon={<Flow size={24} aria-hidden="true" />} title={w.title} text={w.summary}
+      <AiHead on="workflows" title={w.title} text={w.summary} facts={[minutes(w.minutes), `${w.steps.length} steps`, w.level, `For ${w.role === "Operations" ? "operations" : `${w.role.toLowerCase()}s`}`]}
         action={<SaveButton id={w.slug} kind="flow" label />} />
-      <div className={styles.pills} style={{ marginBottom: 18 }}>
-        <span className={`${styles.pill} ${styles.gold}`}>{w.role}</span>
-        <span className={styles.pill}><Clock size={12} aria-hidden="true" />{minutes(w.minutes)}</span>
-        <span className={styles.pill}><Gauge size={12} aria-hidden="true" />{w.level}</span>
-        <span className={`${styles.pill} ${styles.blue}`}><Sparkles size={12} aria-hidden="true" />{w.outcome}</span>
-      </div>
-      <WorkflowRun w={shown} locked={!pro} signedIn={!!access.user} />
-      <section className={styles.section}>
-        <h2>Tools in this workflow</h2>
-        <div className={styles.grid}>
-          {tools.map((t) => <article data-glow key={t.id} className={styles.card}>
-            <div className={styles.cardTop}><ToolLogo tool={t} /><div><h2><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h2>
-              <div className={styles.pills}><span className={styles.pill}>{PROFILES[t.id]?.pricing.model}</span></div></div></div>
-            <p className={styles.desc}>{PROFILES[t.id]?.tagline || t.does}</p>
-          </article>)}
-        </div>
-      </section>
+      <WorkflowRun w={shown} asks={w.steps.flatMap((s, i) => (s.prompt ? [i] : []))} signedIn={!!access.user} />
+      <h2 className={f.head}>Tools you use here</h2>
+      <ul className={r.tools}>
+        {tools.map((t) => <li key={t.id}><ToolLogo tool={t} size="row" /><div><h3><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h3><p>{PROFILES[t.id]?.tagline || t.does}</p></div></li>)}
+      </ul>
       {w.slug === "long-video-to-shorts" && <GoclipNote />}
-      <LeadCapture source={`workflows/${w.slug}`} next={`/packs/${w.slug}`} title={`Get the ${w.title.toLowerCase()} pack, free`} />
+      <LeadCapture source={`workflows/${w.slug}`} />
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     <Footer />

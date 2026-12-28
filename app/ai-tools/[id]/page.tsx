@@ -2,8 +2,7 @@ import { seo, thisYear } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowUpRight, BadgeDollarSign, Blocks, CheckCircle2, CircleHelp, Compass, Layers, ListChecks,
-  Rocket, Sparkles, Target, ThumbsUp, Users, Workflow as Flow } from "lucide-react";
+import { ArrowUpRight, Workflow as Flow } from "lucide-react";
 import { Footer, Header } from "../../shared";
 import { TOOLS, WORKFLOWS, partnersFirst, toolById, toolLink } from "../../ai/data";
 import { partnerIds } from "../../golide-growth";
@@ -84,19 +83,19 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
                   {live.includes(t.id) && <Link href="/affiliate-disclosure" className={`${styles.pill} ${styles.gold}`}>Partner</Link>}
                   <span className={styles.pill}>{t.category}</span>
                   <span className={styles.pill}>{p.pricing.model}</span>
-                  {flows.length > 0 && <span className={`${styles.pill} ${styles.blue}`}><Flow size={12} aria-hidden="true" />In {flows.length} workflow{flows.length > 1 ? "s" : ""}</span>}
+                  {flows.length > 0 && <span className={`${styles.pill}`}>In {flows.length} workflow{flows.length > 1 ? "s" : ""}</span>}
                 </div>
               </div>
             </div>
           </section>
 
           <section className={styles.panel}>
-            <h2><ListChecks size={22} aria-hidden="true" />Key takeaways</h2>
+            <h2>Key takeaways</h2>
             <div className={styles.takeaways}>
-              <div className={styles.take}><small><Sparkles size={13} aria-hidden="true" />What it is</small><p>{t.does}</p></div>
-              <div className={styles.take}><small><BadgeDollarSign size={13} aria-hidden="true" />Pricing</small><p>{p.pricing.model} · {plans.map((x) => x[1]).filter((x) => x !== "$0").slice(0, 3).join(" · ")}</p></div>
-              <div className={styles.take}><small><Target size={13} aria-hidden="true" />Best for</small><ul>{p.features.slice(0, 3).map(([n]) => <li key={n}>{n}</li>)}</ul></div>
-              <div className={styles.take}><small><Users size={13} aria-hidden="true" />Who it suits</small><ul>{p.users.map(([w]) => <li key={w}>{w}</li>)}</ul></div>
+              <div className={styles.take}><small>What it is</small><p>{t.does}</p></div>
+              <div className={styles.take}><small>Pricing</small><p>{p.pricing.model} · {plans.map((x) => x[1]).filter((x) => x !== "$0").slice(0, 3).join(" · ")}</p></div>
+              <div className={styles.take}><small>Best for</small><ul>{p.features.slice(0, 3).map(([n]) => <li key={n}>{n}</li>)}</ul></div>
+              <div className={styles.take}><small>Who it suits</small><ul>{p.users.map(([w]) => <li key={w}>{w}</li>)}</ul></div>
             </div>
           </section>
 
@@ -108,41 +107,41 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </section>
 
           <section className={styles.panel}>
-            <h2><Users size={22} aria-hidden="true" />Who is using {t.name}?</h2>
+            <h2>Who is using {t.name}?</h2>
             <div className={styles.rows}>
-              {p.users.map(([who, how]) => <div key={who} className={styles.row}><span className={styles.rowIcon}><Users size={20} aria-hidden="true" /></span><div><h3>{who}</h3><p>{how}</p></div></div>)}
-              <div className={styles.row}><span className={styles.rowIcon}><Compass size={20} aria-hidden="true" /></span><div><h3>A less common use</h3><p>{p.tip}</p></div></div>
+              {p.users.map(([who, how]) => <div key={who} className={styles.row}><div><h3>{who}</h3><p>{how}</p></div></div>)}
+              <div className={styles.row}><div><h3>A less common use</h3><p>{p.tip}</p></div></div>
             </div>
           </section>
 
           <section className={styles.panel}>
-            <h2><Blocks size={22} aria-hidden="true" />Key features</h2>
+            <h2>Key features</h2>
             <div className={styles.rows}>
-              {p.features.map(([n, x]) => <div key={n} className={styles.row}><span className={styles.rowIcon}><CheckCircle2 size={20} aria-hidden="true" /></span><div><h3>{n}</h3><p>{x}</p></div></div>)}
+              {p.features.map(([n, x]) => <div key={n} className={styles.row}><div><h3>{n}</h3><p>{x}</p></div></div>)}
             </div>
           </section>
 
           <section className={styles.panel} id="pricing">
-            <h2><BadgeDollarSign size={22} aria-hidden="true" />Pricing plans</h2>
+            <h2>Pricing plans</h2>
             <div className={styles.plans}>
               {plans.map(([n, price, what]) => <div key={n} className={styles.plan}><h3>{n}</h3><strong>{price}</strong><p>{what}</p></div>)}
             </div>
             <p className={styles.note} style={{ marginTop: 14 }}>Checked {PRICES_CHECKED} on <a href={p.pricing.source} target="_blank" rel="noopener">{t.name}&apos;s pricing page</a>. Prices change; the official page has the latest.</p>
             {pick.length > 1 && <>
               <h2 style={{ marginTop: 24 }}>Which {t.name} plan should you pick?</h2>
-              <div className={styles.rows}>{pick.map(([n, why]) => <div key={n} className={styles.row}><span className={styles.rowIcon}><Target size={20} aria-hidden="true" /></span><div><h3>{n}</h3><p>{why}</p></div></div>)}</div>
+              <div className={styles.rows}>{pick.map(([n, why]) => <div key={n} className={styles.row}><div><h3>{n}</h3><p>{why}</p></div></div>)}</div>
             </>}
           </section>
 
           <section className={styles.panel}>
-            <h2><Rocket size={22} aria-hidden="true" />{t.name} use cases</h2>
+            <h2>{t.name} use cases</h2>
             <div className={styles.uses}>
               {p.uses.map(([title, how, out]) => <div key={title} className={styles.use}><h3>{title}</h3><p>{how}</p><span className={styles.outcome}>Outcome: {out}</span></div>)}
             </div>
           </section>
 
           {flows.length > 0 && <section className={styles.panel}>
-            <h2><Flow size={22} aria-hidden="true" />Workflows with {t.name}</h2>
+            <h2>Workflows with {t.name}</h2>
             <div className={styles.uses}>
               {flows.slice(0, 6).map((w) => <Link key={w.slug} className={styles.use} href={`/workflows/${w.slug}`} style={{ textDecoration: "none", color: "inherit" }}>
                 <h3>{w.title}</h3>
@@ -153,16 +152,16 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </section>}
 
           <section className={styles.panel}>
-            <h2><Layers size={22} aria-hidden="true" />How {t.name} fits into your stack</h2>
+            <h2>How {t.name} fits into your stack</h2>
             <div className={styles.rows}>
-              <div className={styles.row}><span className={styles.rowIcon}><Layers size={20} aria-hidden="true" /></span><div><h3>Where it runs</h3><p>{p.platforms.join(", ")}.</p></div></div>
-              {partners.length > 0 && <div className={styles.row}><span className={styles.rowIcon}><Flow size={20} aria-hidden="true" /></span><div><h3>Works well with</h3>
+              <div className={styles.row}><div><h3>Where it runs</h3><p>{p.platforms.join(", ")}.</p></div></div>
+              {partners.length > 0 && <div className={styles.row}><div><h3>Works well with</h3>
                 <p>{partners.map((x, i) => <span key={x.id}>{i ? ", " : ""}<Link href={`/ai-tools/${x.id}`} style={{ color: "var(--gold)" }}>{x.name}</Link></span>)}, in our workflows.</p></div></div>}
             </div>
           </section>
 
           <section className={styles.panel}>
-            <h2><ThumbsUp size={22} aria-hidden="true" />Pros and cons</h2>
+            <h2>Pros and cons</h2>
             <div className={styles.twoCol}>
               <ul className={styles.pros}>{p.pros.map((x) => <li key={x}>{x}</li>)}</ul>
               <ul className={styles.cons}>{p.cons.map((x) => <li key={x}>{x}</li>)}</ul>
@@ -170,18 +169,18 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </section>
 
           <section className={styles.panel}>
-            <h2><AlertTriangle size={22} aria-hidden="true" />Limitations and when to look elsewhere</h2>
+            <h2>Limitations and when to look elsewhere</h2>
             <ul className={styles.cons}>{p.limits.map((x) => <li key={x}>{x}</li>)}</ul>
             {alts.length > 0 && <p style={{ marginTop: 12 }}>Look at {alts.slice(0, 3).map((a, i) => <span key={a.id}>{i ? (i === Math.min(alts.length, 3) - 1 ? " or " : ", ") : ""}<Link href={`/ai-tools/${a.id}`} style={{ color: "var(--gold)" }}>{a.name}</Link></span>)} when you need {alts.slice(0, 3).map((a) => a.bestFor.toLowerCase()).join("; ")}.</p>}
           </section>
 
           <section className={styles.panel}>
-            <h2><ListChecks size={22} aria-hidden="true" />How to use {t.name}</h2>
+            <h2>How to use {t.name}</h2>
             <ol className={styles.steps}>{howTo.map(([h, x]) => <li key={h}><div><h3>{h}</h3><p>{x}</p></div></li>)}</ol>
           </section>
 
           <section className={`${styles.panel} ${styles.faq}`}>
-            <h2><CircleHelp size={22} aria-hidden="true" />Frequently asked questions</h2>
+            <h2>Frequently asked questions</h2>
             {faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </section>
         </div>

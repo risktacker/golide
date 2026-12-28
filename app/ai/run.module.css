@@ -1,0 +1,52 @@
+/* One workflow (owner 2026-12-28: "kindly align the design well in different viewports"). The same board as on the front page, now live: its line
+   fills as steps are done. Under it every step is one card on one grid: what to do on the left, what to paste on the right. */
+.board{position:relative; list-style:none; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); margin:0; padding:40px 20px 30px; border:1px solid var(--ln); border-radius:18px; background:radial-gradient(circle,var(--grid) 1px,transparent 1.4px) 0 0/18px 18px,var(--ground)}
+.track{--in:calc((100% - 40px) / var(--n) / 2 + 20px); position:absolute; left:var(--in); right:var(--in); top:61px; height:2px; background:var(--ln2); list-style:none}
+.track i{position:absolute; inset:0; background:var(--dot); transform-origin:0 50%; transition:transform .5s cubic-bezier(.3,0,.2,1)}
+.track u{position:absolute; top:-4px; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:var(--dot); transition:left .5s cubic-bezier(.3,0,.2,1)}
+.node{position:relative; min-width:0}
+.node a{display:grid; justify-items:center; gap:10px; padding:0 6px; border-radius:10px; color:inherit; text-decoration:none; text-align:center}
+.node b{font-size:15px; line-height:1.4; font-weight:500; text-wrap:balance}
+.node small{display:block; margin-top:1px; font-size:13.5px; font-weight:400; color:var(--soft)}
+.node [aria-current] >span{outline:2px solid var(--dot); outline-offset:3px}
+.node a:hover b{color:var(--goldtext)}
+.count{display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 20px; margin:14px 2px 34px; color:var(--soft); font-size:15px}
+.count button{padding:0; border:0; background:none; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+
+.steps{list-style:none; display:grid; gap:20px; margin:0; padding:0}
+.step{scroll-margin-top:96px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border:1px solid var(--ln); border-radius:18px; background:var(--card); box-shadow:var(--shine); overflow:hidden}
+.do{display:flex; flex-direction:column; align-items:flex-start; padding:26px 28px 24px}
+.by{display:flex; align-items:center; gap:12px; margin:0; color:var(--soft); font-size:15px}
+.do h2{margin:16px 0 0; font-size:21px; line-height:1.32; font-weight:500; letter-spacing:-.016em; text-wrap:balance}
+.do>p{margin:8px 0 0; font-size:16.5px; line-height:1.6; max-width:56ch}
+.do .hint{color:var(--soft); font-size:15.5px}
+.acts{display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:22px}
+.acts button,.acts a{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; white-space:nowrap; border:1px solid var(--ln2); border-radius:11px; background:none; color:var(--text); font:inherit; font-size:15px; text-decoration:none; cursor:pointer; transition:border-color .15s,background .15s}
+.acts button:hover,.acts a:hover{border-color:color-mix(in srgb,var(--dot) 60%,var(--ln2))}
+.acts [aria-pressed="true"]{border-color:var(--dot); background:var(--dot); color:#1a1407}
+.side{display:flex; flex-direction:column; padding:24px 28px; border-left:1px solid var(--ln); background:var(--ground)}
+.side header{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; color:var(--soft); font-size:15px}
+.side header button{display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 13px; border:1px solid var(--ln2); border-radius:9px; background:var(--card); color:var(--text); font:inherit; font-size:14.5px; cursor:pointer}
+.side header button:hover{border-color:var(--dot)}
+.side pre{margin:12px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:16px; line-height:1.65}
+.side pre mark{padding:1px 5px; border-radius:5px; background:color-mix(in srgb,var(--dot) 24%,transparent); color:inherit}
+.side>p{margin:12px 0 0; font-size:16.5px; line-height:1.6}
+.side>p a{color:var(--goldtext); text-underline-offset:3px}
+.step.on .do h2,.step.on .do>p{opacity:.6}
+
+.tools{list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; margin:0; padding:0}
+.tools li{position:relative; display:grid; grid-template-columns:44px minmax(0,1fr); gap:0 14px; align-items:start; padding:18px 20px; border:1px solid var(--ln); border-radius:18px; background:var(--card); box-shadow:var(--shine); transition:border-color .2s}
+.tools li:hover{border-color:var(--ln2)}
+.tools h3{margin:0; font-size:17px; line-height:1.4; font-weight:500; letter-spacing:-.008em}
+.tools h3 a{color:inherit; text-decoration:none}
+.tools h3 a::after{content:""; position:absolute; inset:0; border-radius:18px}
+.tools p{margin:2px 0 0; color:var(--soft); font-size:15px; line-height:1.5}
+
+@media (max-width:980px){ .tools{grid-template-columns:repeat(2,minmax(0,1fr))} .do,.side{padding:22px 22px 20px} }
+@media (max-width:760px){
+  .board{display:block; padding:20px 18px} .track{left:39px; right:auto; top:42px; bottom:42px; width:2px; height:auto} .track i{transform:scaleY(var(--at))!important; transform-origin:50% 0} .track u{left:-4px!important; top:calc(var(--at) * 100%); margin:-5px 0 0; transition:top .5s}
+  .node a{grid-template-columns:44px minmax(0,1fr); justify-items:start; align-items:center; gap:14px; min-height:60px; padding:0; text-align:left}
+  .count{margin:12px 2px 24px} .steps{gap:14px} .step{grid-template-columns:minmax(0,1fr)} .do{padding:20px 18px} .side{padding:16px 18px 20px; border-left:0; border-top:1px solid var(--ln)} .do h2{font-size:20px} .acts{width:100%} .acts>*{flex:1 1 auto; justify-content:center; padding:0 10px}
+  .tools{grid-template-columns:minmax(0,1fr); gap:12px}
+}
+@media (prefers-reduced-motion:reduce){ .track i,.track u{transition:none} }

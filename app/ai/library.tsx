@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bookmark, BookmarkCheck, Check, GitCompare, Link2, Share2, X } from "lucide-react";
 import { toolById } from "./data";
 import styles from "./ai.module.css";
+import f from "./front.module.css";
 
 // Saved tools and the compare list live in this browser (owner 2026-12-10: every button does something real).
 type Key = "golide-saved-tools" | "golide-compare" | "golide-saved-flows";
@@ -31,10 +32,10 @@ export function SaveButton({ id, kind = "tool", label = false, bare = false }: {
   const [list, set] = useList(kind === "tool" ? "golide-saved-tools" : "golide-saved-flows");
   const on = list.includes(id);
   const Icon = on ? BookmarkCheck : Bookmark;
-  return <button type="button" className={bare ? undefined : label ? `${styles.ghost} ${styles.wide}` : `${styles.iconBtn} ${on ? styles.on : ""}`}
+  return <button type="button" className={bare ? undefined : label ? f.save : `${styles.iconBtn} ${on ? styles.on : ""}`}
     aria-pressed={on} aria-label={on ? "Remove from saved" : "Save"} title={on ? "Saved: tap to remove" : "Save for later"}
     onClick={(e) => { e.preventDefault(); e.stopPropagation(); set(on ? list.filter((x) => x !== id) : [...list, id]); }}>
-    <Icon size={label ? 17 : 16} aria-hidden="true" />{label && (on ? "Saved" : "Save tool")}
+    <Icon size={label ? 17 : 16} aria-hidden="true" />{label && (on ? "Saved" : "Save")}
   </button>;
 }
 

@@ -2,12 +2,12 @@ import { seo, thisYear } from "../../seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GitCompare } from "lucide-react";
 import { Footer, Header } from "../../shared";
 import AiHead from "../../ai/head";
 import CompareView, { PAIRS, pairSlug } from "../../ai/compare-view";
 import { toolById } from "../../ai/data";
 import LeadCapture from "../../upsell";
+import f from "../../ai/front.module.css";
 import styles from "../../ai/ai.module.css";
 
 export const dynamic = "force-dynamic";
@@ -31,9 +31,9 @@ export default async function PairPage({ params }: { params: Promise<{ pair: str
   return <main className={`neo-site ${styles.page}`}>
     <Header />
     <div className="shell">
-      <AiHead on="compare" icon={<GitCompare size={24} aria-hidden="true" />} title={`${a?.name} vs ${b?.name}`}
+      <AiHead on="compare" title={`${a?.name} vs ${b?.name}`}
         text={`Prices, plans, features, platforms, pros and cons side by side, so you can pick the right one for the job.`}
-        action={<Link className={styles.ghost} href={`/compare?t=${pr.join(",")}`}>Add a third tool</Link>} />
+        action={<Link className={f.save} href={`/compare?t=${pr.join(",")}`}>Add a third tool</Link>} />
       <CompareView ids={pr} />
       <LeadCapture source={`compare/${pairSlug(pr)}`} />
     </div>

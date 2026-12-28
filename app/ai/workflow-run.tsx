@@ -1,58 +1,62 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, Copy, Lightbulb, Sparkles } from "lucide-react";
-import { toolById, toolLink, type Workflow } from "./data";
+import { useEffect, useState, type CSSProperties } from "react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { toolById, toolLink, type Step, type Workflow } from "./data";
 import ToolLogo from "./logo";
-import styles from "./ai.module.css";
+import r from "./run.module.css";
+
+const short = (n = "") => n.replace(/ \(.*/, "");
 
 function CopyText({ text }: { text: string }) {
   const [done, setDone] = useState(false);
-  return <button type="button" className={styles.copy} onClick={async () => {
+  return <button type="button" onClick={async () => {
     try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1600); } catch { /* blocked */ }
-  }}>{done ? <><Check size={14} aria-hidden="true" />Copied</> : <><Copy size={14} aria-hidden="true" />Copy</>}</button>;
+  }}>{done ? <><Check size={15} aria-hidden="true" />Copied</> : <><Copy size={15} aria-hidden="true" />Copy</>}</button>;
 }
 
-// Run a workflow: tick each step as you finish it (kept in this browser), with its tip and a prompt to copy.
-// locked: prompts were stripped on the server (not Pro); each step shows where its prompt would be, with the way in.
-export default function WorkflowRun({ w, locked = false, signedIn = false }: { w: Workflow; locked?: boolean; signedIn?: boolean }) {
-  const key = `golide-run-${w.slug}`;
+/** The words they put their own in stand out. */
+const filled = (t: string) => t.split(/(\[[^\]]+\])/).map((x, i) => (x.startsWith("[") ? <mark key={i}>{x}</mark> : x));
+
+// Run a workflow: mark each step as you finish it (kept in this browser). `asks` = the steps that have a prompt, also when the prompt itself
+// was left out on the server because it is Pro: only those say so.
+export default function WorkflowRun({ w, asks, signedIn = false }: { w: Workflow; asks: number[]; signedIn?: boolean }) {
+  const key = `golide-run-${w.slug}`, all = w.steps.length;
   const [done, setDone] = useState<number[]>([]);
   useEffect(() => {
     let saved: number[] = [];
     try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch { /* ignore */ }
-    const frame = requestAnimationFrame(() => setDone(Array.isArray(saved) ? saved : []));
+    const frame = requestAnimationFrame(() => setDone(Array.isArray(saved) ? saved.filter((x) => x < all) : []));
     return () => cancelAnimationFrame(frame);
-  }, [key]);
-  const toggle = (i: number) => {
-    const next = done.includes(i) ? done.filter((x) => x !== i) : [...done, i];
-    setDone(next);
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* ignore */ }
+  }, [key, all]);
+  const keep = (next: number[]) => { setDone(next); try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* ignore */ } };
+  const first = w.steps.findIndex((_, i) => !done.includes(i)), at = (first < 0 ? all - 1 : first) / (all - 1);
+  const unlock = signedIn ? "/checkout/pro" : `/login?returnTo=${encodeURIComponent("/checkout/pro")}`;
+  const side = (s: Step, i: number) => {
+    if (s.prompt) return <div className={r.side}><header><span>Paste this into {short(toolById(s.tool)?.name)}</span><CopyText text={s.prompt} /></header><pre>{filled(s.prompt)}</pre></div>;
+    if (asks.includes(i)) return <div className={r.side}><header>Prompt</header><p>This step comes with a prompt to paste into {short(toolById(s.tool)?.name)}. <a href={unlock}>Get it with Pro</a></p></div>;
+    return s.tip ? <div className={r.side}><header>Good to know</header><p>{s.tip}</p></div> : null;
   };
-  const pct = Math.round((done.length / w.steps.length) * 100);
   return <>
-    <p className={styles.count}>{done.length} of {w.steps.length} steps done{done.length === w.steps.length ? ". Workflow complete." : ""}</p>
-    <div className={styles.progress} aria-hidden="true"><i style={{ width: `${pct}%` }} /></div>
-    <ol className={styles.flow}>
-      {w.steps.map((s, i) => { const t = toolById(s.tool); const on = done.includes(i);
-        return <li key={s.title} className={`${styles.step} ${on ? styles.done : ""}`}>
-          <div className={styles.stepHead}>
-            <input className={styles.check} type="checkbox" checked={on} onChange={() => toggle(i)} aria-label={`Mark step ${i + 1} done`} />
-            <span className={styles.num}>{i + 1}</span>
-            {t && <ToolLogo tool={t} size="small" />}
+    <ol className={r.board} style={{ "--n": all, "--at": at } as CSSProperties}>
+      <li className={r.track} aria-hidden="true"><i style={{ transform: `scaleX(${at})` }} /><u style={{ left: `${at * 100}%` }} /></li>
+      {w.steps.map((s, i) => { const t = toolById(s.tool); return <li key={s.title} className={r.node}><a href={`#step-${i + 1}`} aria-current={i === first ? "step" : undefined}>{t && <ToolLogo tool={t} size="row" />}<b>{s.title}<small>{short(t?.name)}</small></b></a></li>; })}
+    </ol>
+    <p className={r.count} aria-live="polite"><span>{done.length === all ? "All steps done" : `${done.length} of ${all} steps done`}</span>{done.length > 0 && <button type="button" onClick={() => keep([])}>Start over</button>}</p>
+    <ol className={r.steps}>
+      {w.steps.map((s, i) => { const t = toolById(s.tool), on = done.includes(i);
+        return <li key={s.title} id={`step-${i + 1}`} className={`${r.step} ${on ? r.on : ""}`}>
+          <div className={r.do}>
+            <p className={r.by}>{t && <ToolLogo tool={t} size="row" />}<span>Step {i + 1} with {short(t?.name)}</span></p>
             <h2>{s.title}</h2>
-          </div>
-          {s.tip && <p className={styles.tip}><Lightbulb size={16} aria-hidden="true" />{s.tip}</p>}
-          <p className={styles.how}>{s.how}</p>
-          {locked && <p className={styles.tip}><Sparkles size={16} aria-hidden="true" />The AI prompt for this step is in Pro. <a href={signedIn ? "/checkout/pro" : `/login?returnTo=${encodeURIComponent("/checkout/pro")}`}><b>Unlock all prompts</b></a></p>}
-          {s.prompt && <details className={styles.prompt} open={i === w.steps.findIndex((x) => x.prompt)}>
-            <summary><Sparkles size={16} aria-hidden="true" />AI prompt{t ? `: use with ${t.name}` : ""}</summary>
-            <div className={styles.promptBody}>
-              <div className={styles.promptTop}><span>Starter template, fill in the [BRACKETS]</span><CopyText text={s.prompt} /></div>
-              <pre>{s.prompt}</pre>
+            <p>{s.how}</p>
+            {asks.includes(i) && s.tip && <p className={r.hint}>{s.tip}</p>}
+            <div className={r.acts}>
+              {t && <a href={toolLink(t)} target="_blank" rel={t.ref ? "sponsored noopener" : "noopener"}>Open {short(t.name)}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+              <button type="button" aria-pressed={on} onClick={() => keep(on ? done.filter((x) => x !== i) : [...done, i])}>{on && <Check size={16} aria-hidden="true" />}{on ? "Done" : "Mark as done"}</button>
             </div>
-          </details>}
-          {t && <a className={styles.use2} href={toolLink(t)} target="_blank" rel={t.ref ? "sponsored noopener" : "noopener"}>Open {t.name} <ArrowUpRight size={14} aria-hidden="true" /></a>}
+          </div>
+          {side(s, i)}
         </li>; })}
     </ol>
   </>;
