@@ -9,6 +9,7 @@
 import { btn, facts, figures, h, p, safe, shell } from "./mail-look";
 import { goclipMail, type GoclipMail } from "./goclip-mail";
 import { receiptMail, type Receipt } from "./receipt-mail";
+import { toolById } from "../app/ai/data";
 import { renderGuideEmail, type GuideRow } from "./newsletter";
 
 type Mail = { to: string; from: string | { email: string; name: string }; subject: string; html: string; text: string; headers?: Record<string, string> };
@@ -91,8 +92,8 @@ function render(template: string, data: Record<string, unknown>): { subject: str
     case "whats-new": return { subject: "New on GOLIDE this week", body:
       h("New on GOLIDE this week.") + p("New tools, price changes and the workflow of the week are all on the site. Comparisons are updated as prices change.") + btn(`${SITE}/compare`, "See the comparisons") };
     case "weekly-report": return { subject: `GOLIDE week ending ${String(data.week_ending || "")}`, body:
-      h("Your week at GOLIDE") + p(`Up to ${safe(data.week_ending)}.`) + figures([["Visitors", safe(data.visitors)], ["Leads", safe(data.leads)], ["Tool clicks", safe(data.tool_clicks)], ["Sales", safe(data.sales)], ["Money in", `$${safe(data.revenue_usd)}`], ["Messages sent", safe(data.outbound_sent)]]) +
-      facts([["Tool clicked most", safe(data.top_tool)], ["Page read most", safe(data.top_page)]]) + `<div style="height:16px;line-height:16px">&nbsp;</div>` + btn(`${SITE}/admin/business?days=7`, "Open the cockpit") };
+      h("Your week at GOLIDE") + p(`The 7 days to ${new Date(String(data.week_ending) + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`) + figures([["Visitors", safe(data.visitors)], ["Leads", safe(data.leads)], ["Tool clicks", safe(data.tool_clicks)], ["Sales", safe(data.sales)], ["Money in", `$${safe(data.revenue_usd)}`], ["Messages sent", safe(data.outbound_sent)]]) +
+      facts([["Tool clicked most", safe(toolById(String(data.top_tool))?.name || data.top_tool)], ["Page read most", data.top_page === "/" ? "Home page" : safe(data.top_page)]]) + `<div style="height:16px;line-height:16px">&nbsp;</div>` + btn(`${SITE}/admin/business?days=7`, "Open the cockpit") };
     case "pay-alert": { return { subject: `Payment to check: ${String(data.what || "").slice(0, 90)}`, body: h(safe(data.what)) + p(safe(data.detail)) }; }
     case "receipt": return receiptMail(data as Receipt);
     default: return null;
