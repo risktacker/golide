@@ -6,7 +6,7 @@ import ClipPlayer from "../clips/clip-player";
 import { SOURCE, studio } from "../clips/clips";
 import { newTab } from "../new-tab";
 import FilmGrid from "../films/film-grid";
-import { FILMS } from "../films/films";
+import { FILMS, VIDEOS } from "../films/films";
 import b from "../biz.module.css";
 import s from "./work.module.css";
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const SERVICES = [
-  { id: "explainers", title: "Explainer video", price: "Price on request", image: "/studio-work/explainer.webp", text: "60 seconds on your product: your real screens, 3D motion and a presenter." },
+  { id: "explainers", title: "Explainer video", price: VIDEOS.map((v) => `${v.name} $${v.priceUsd}`).join(", "), image: "/studio-work/explainer.webp", text: "Your product explained on your own screens, with an AI voice, music and sound effects. A Short is about 1 minute, a full video up to 5 minutes." },
   { id: "shorts", title: "Shorts from your long video", price: "From $15", image: "/studio-work/shorts.webp", text: "The best moments, cut vertical, with word-by-word captions and motion graphics." },
   { id: "thumbnails", title: "YouTube thumbnails", price: "From $10", image: "/studio-work/gig3-1-start-here.webp", text: "A 3D character, the real logos and one clear headline." },
 ];
@@ -44,7 +44,7 @@ export default async function StudioWorkPage() {
     </header>
 
     <section className={`shell ${s.block}`} id="films">
-      <h2>Product films, 20 seconds each</h2>
+      <h2>Product films, 20-second samples</h2>
       <FilmGrid films={FILMS.slice(0, 4)} />
       <div className={b.row} style={{ marginTop: 28 }}><a className={b.ghost} href="/films">See all the films</a></div>
       <p className={s.credit}>Made on our own to show what we do. GOLIDE is not affiliated with these companies.</p>

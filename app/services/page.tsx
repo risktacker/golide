@@ -4,10 +4,11 @@ import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import b from "../biz.module.css";
 import { newTab, opensNewTab } from "../new-tab";
 
-type Service = { id: string; title: string; image: string; alt: string; text: string; price?: string; proof: string; proofLabel: string };
+type Service = { id: string; title: string; image: string; alt: string; text: string; price?: string; priceHref?: string; proof: string; proofLabel: string };
 import { Footer, Header } from "../shared";
 import { OFFERS } from "../offers";
 import { whatsappLink } from "../contact-config";
+import { VIDEOS } from "../films/films";
 import Faq, { SERVICES_FAQ } from "../faq";
 import TestimonialsBlock from "../testimonials-block";
 
@@ -19,6 +20,7 @@ const DESCRIPTION = "Explainer videos, websites, web apps and data dashboards, m
 const services: Service[] = [
   { id: "videos", title: "Videos", image: "/services/videos.webp", alt: "Scenes from videos made by GOLIDE: an explainer, a clip on a phone and our 3D studio",
     text: "Your product or idea explained in a short animated video, with real screens, 3D and captions. Ready for YouTube, Instagram and TikTok.",
+    price: `Short $${VIDEOS[0].priceUsd}, full video up to 5 minutes $${VIDEOS[1].priceUsd}`, priceHref: "/studio-work#order",
     proof: "/films", proofLabel: "Watch our product films" },
   { id: "web", title: "Websites and web apps", image: "/services/websites.webp", alt: "Pages of golidee.com on a computer and a phone, built by GOLIDE",
     text: "A fast site, store or app that shows up on Google. We build it, host it and keep it running. You are on one now.",
@@ -60,7 +62,7 @@ export default function ServicesPage() {
       </div>
     </header>
     <section className={`shell ${b.rows}`} id="services">{services.map((s) => <article className={b.lane} id={s.id} key={s.id}>
-      <div><h2>{s.title}</h2><p>{s.text}</p>{s.price && <p className={b.from}><Link href="/checkout/custom-build">{s.price}</Link></p>}
+      <div><h2>{s.title}</h2><p>{s.text}</p>{s.price && <p className={b.from}><Link href={s.priceHref || "/checkout/custom-build"}>{s.price}</Link></p>}
         <Link className={b.ghost} href={s.proof} {...newTab(s.proof)}>{s.proofLabel} {opensNewTab(s.proof) ? <ArrowUpRight size={15} aria-hidden="true"/> : <ArrowRight size={15} aria-hidden="true"/>}</Link></div>
       <Link className={b.cover} href={s.proof} {...newTab(s.proof)} tabIndex={-1} aria-hidden="true"><img src={s.image} alt={s.alt} width={1600} height={900} loading="lazy"/></Link>
     </article>)}</section>

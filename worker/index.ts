@@ -211,6 +211,12 @@ async function filmFile(request: Request, env: Env, name: string, kind: string):
   const key = `films/${name}.${kind}`;
   const head = await env.PAID?.head(key);
   if (!env.PAID || !head) return new Response("Not found", { status: 404 });
+  // A 20-second sample is watched, never handed out (owner 2026-12-27): no download, and its address typed in a browser opens its page. A full
+  // video (its own facts say so) keeps its download. Players, our own workflows and Studio read the file as before.
+  if (kind === "mp4" && (new URL(request.url).searchParams.has("download") || request.headers.get("sec-fetch-dest") === "document")) {
+    const facts = await (await env.PAID.get(`films/${name}.json`))?.json<{ format?: string }>().catch(() => null);
+    if (facts?.format !== "full" && facts?.format !== "own") return new Response(null, { status: 302, headers: { location: `/films/${name}`, "cache-control": "no-store" } });
+  }
   const size = head.size;
   const headers = new Headers({ "content-type": ({ mp4: "video/mp4", srt: "application/x-subrip" } as Record<string, string>)[kind] || "image/jpeg", "accept-ranges": "bytes", etag: head.httpEtag,
     "cache-control": `public, max-age=${kind === "jpg" ? 300 : 3600}`, "x-robots-tag": "noindex" });
