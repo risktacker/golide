@@ -11,7 +11,7 @@ export default function GoclipNote() {
     <article data-glow className={styles.card}>
       <div className={styles.pills}><span className={`${styles.pill} ${styles.gold}`}>Made by us</span></div>
       <h2 style={{ margin: 0 }}><Link href="/goclip">GoClip</Link>: the clips come out already edited</h2>
-      <p style={{ margin: 0, opacity: .8 }}>GoClip is our own tool, so it is not ranked with the others. It finds the moments in a long video, cuts them to vertical and edits every clip with captions and motion graphics. Free for {GOCLIP_FREE_MINUTES} minutes of video a month, Starter ${starter?.priceUsd} for 150 minutes, Pro ${pro?.priceUsd} for 300.{Date.now() < OPENS ? " It opens on 1 January 2027." : ""}</p>
+      <p style={{ margin: 0, opacity: .8 }}>GoClip is our own tool, so it is not ranked with the others. It finds the moments in a long video, cuts them to vertical and edits every clip with captions and motion graphics. A few free spots give {GOCLIP_FREE_MINUTES} minutes once. Starter ${starter?.priceUsd} for 150 minutes of video a month, Pro ${pro?.priceUsd} for 300.{Date.now() < OPENS ? " It opens on 1 January 2027." : ""}</p>
       <div><Link className={styles.btn} href="/goclip">See GoClip</Link></div>
     </article>
   </aside>;

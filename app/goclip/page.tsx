@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer, Header } from "../shared";
-import { OFFERS } from "../offers";
+import { GOCLIP_FREE_MINUTES, OFFERS } from "../offers";
 import { goclipMode } from "../golide-goclip";
 import LeadCapture from "../lead-capture";
 import Faq, { type QA } from "../faq";
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { mode } = await goclipMode();
   return {
     title: "GoClip: turn long videos into edited short clips",
-    description: "Upload a long video. GoClip finds the best moments, cuts them to vertical with captions and edits them with motion graphics. Free plan, no card needed.",
+    description: "Upload a long video. GoClip finds the best moments, cuts them to vertical with captions and edits them with motion graphics. Plans from $15 a month.",
     alternates: { canonical: "/goclip" },
     ...(mode === "open" ? {} : { robots: { index: false, follow: false } }),       // not in Google before it is open
   };
@@ -30,7 +30,8 @@ const FAQ: QA[] = [
   { q: "Can I change an edit?", a: "Yes. Pick another look for the graphics, set your own caption colour and logo, or use the plain cut. The version before is kept, so you can go back. On Pro you can also swap or take out one graphic, or put your own picture in its place." },
   { q: "How long can one video be?", a: "Up to 3 hours. You pick the part to clip: up to 20 minutes at a time on Free, 60 on Starter, 90 on Pro. Only the part you pick uses your minutes." },
   { q: "What if a video fails?", a: "You get its minutes back by itself." },
-  { q: "Do unused minutes expire?", a: "Minutes of a paid month stay for one more month. Extra minutes you buy never expire. The free minutes start again each month." },
+  { q: "Do unused minutes expire?", a: "Minutes of a paid month stay for one more month. Extra minutes you buy never expire. Free minutes are given once and last 30 days." },
+  { q: "Is there a free plan?", a: "There are a few free spots, not a free plan. Each one gives 90 minutes of video once, no card needed. A spot is yours when you start your first video, and when they are taken you start on a paid plan." },
   { q: "Which videos can I use?", a: "Your own, or videos you have permission to clip, for example from a clipping campaign. GoClip can check each clip against the campaign's rules before you post." },
   { q: "How long are my files kept?", a: "3 days, then they are deleted. You can delete everything yourself at any time." },
   { q: "How do I cancel?", a: "From the Whop receipt email or by writing to billing@golidee.com. You keep the plan to the end of the 30 days you paid for. If something does not work as described, write within 7 days of paying and we refund you." },
@@ -50,17 +51,17 @@ const SOCIAL: Record<string, string> = { youtube: "YouTube", instagram: "Instagr
 
 export default async function GoClip({ searchParams }: { searchParams: Promise<{ listed?: string }> }) {
   const listed = (await searchParams).listed === "1";
-  const { mode, links, socials = [], enter } = await goclipMode((await headers()).get("cookie") || "");
+  const { mode, links, socials = [], free_left: spots = 0, enter } = await goclipMode((await headers()).get("cookie") || "");
   const plans = OFFERS.filter((o) => o.lane === "goclip" && o.interval === "month"), extra = OFFERS.find((o) => o.id === "goclip-minutes-100")!;
   const clips = ready();
-  const board = [{ id: "free", name: "Free", price: 0, minutes: "20", at: "1 video at a time", tag: "Small GoClip tag on your clips", href: "/goclip/app", cta: "Start free" },
+  const board = [...(spots > 0 ? [{ id: "free", name: "Free start", price: 0, minutes: String(GOCLIP_FREE_MINUTES), at: "1 video at a time", tag: "Small GoClip tag on your clips", href: "/goclip/app", cta: "Take a free spot" }] : []),
     ...plans.map((o) => ({ id: o.id, name: o.name.replace("GoClip ", ""), price: o.priceUsd, minutes: o.includes[0].split(" ")[0], at: o.includes[3].replace("the same time", "a time"), tag: "No tag", href: `/checkout/${o.id}`, cta: `Get ${o.name.replace("GoClip ", "")}` }))];
   return <main className={`neo-site ${b.page}`}><Header />
     <section className={`shell ${styles.hero}`}>
       <p className={styles.word}>Go<span>Clip</span></p>
       <h1>One long video in. Edited clips out.</h1>
       <p className={styles.lead}>It finds the best moments, cuts them for Shorts, Reels and TikTok, and edits every one with captions and motion graphics.</p>
-      {enter ? <><div className={styles.go}><Link className={b.btn} href="/goclip/app" prefetch={false}>{mode === "open" ? "Start free" : "Open GoClip"} <ArrowRight size={17} aria-hidden="true" /></Link><a className={b.ghost} href="#plans">See plans</a></div>{mode !== "open" && <p className={styles.date}>Opens to everyone on 1 January 2027</p>}</>
+      {enter ? <><div className={styles.go}><Link className={b.btn} href="/goclip/app" prefetch={false}>{mode === "open" && spots > 0 ? "Start free" : "Open GoClip"} <ArrowRight size={17} aria-hidden="true" /></Link><a className={b.ghost} href="#plans">See plans</a></div>{mode !== "open" && <p className={styles.date}>Opens to everyone on 1 January 2027</p>}</>
         : listed ? <p className={styles.lead}><strong>You are on the list.</strong> We email you when GoClip opens.</p>
         : <div className={styles.soon}><LeadCapture source="goclip" offer="goclip" title="GoClip opens on 1 January 2027" text="Leave your email and you get in first." next="/goclip?listed=1" compact /></div>}
     </section>
@@ -82,7 +83,7 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
       <div className={styles.plans}>{board.map((o) => <div data-glow key={o.id} className={`${styles.plan} ${o.id === "goclip-pro" ? styles.hot : ""}`}>
         <h3>{o.name}</h3>
         <div className={b.cost}>${o.price}{o.price > 0 && <small>/month</small>}</div>
-        <p className={styles.min}><b>{o.minutes}</b> minutes of video a month</p>
+        <p className={styles.min}><b>{o.minutes}</b> {o.price ? "minutes of video a month" : `minutes of video, once. ${spots} spot${spots === 1 ? "" : "s"} left`}</p>
         <ul className={b.ticks}><li>Up to {LONGEST[o.id].split(",")[0]} from one video, files up to {LONGEST[o.id].split(", ")[1]}</li>{links && <li>{LINKS[o.id]} YouTube links a month</li>}{socials.length > 0 && o.price > 0 && <li>Post to {socials.map((s) => SOCIAL[s]).join(", ")}</li>}<li>{o.at}</li><li>{o.tag}</li>{EDIT[o.id].map((t) => <li key={t}>{t}</li>)}</ul>
         {enter && <Link className={o.id === "goclip-pro" ? b.btn : b.ghost} href={o.href} prefetch={false}>{o.cta}</Link>}
       </div>)}</div>
