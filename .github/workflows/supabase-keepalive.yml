@@ -38,6 +38,8 @@ jobs:
           # a database API query (publishable key goes in the apikey header only)
           rest=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $KEY" "$URL/rest/v1/keepalive?select=*&limit=1")
           echo "auth health: $auth, sign-in lookup: $login (400 = reached the database), database API: $rest"
+          # how a new account starts (public settings, no secrets): autoconfirm false = a confirmation email must arrive first
+          curl -s -H "apikey: $KEY" "$URL/auth/v1/settings" | jq -c '{autoconfirm: .mailer_autoconfirm, signups_closed: .disable_signup, email: .external.email, google: .external.google}'
           if [ "$auth" != "200" ]; then
             echo "::error::Supabase did not answer (HTTP $auth). The project may be paused: unpause it in the dashboard."
             exit 1
