@@ -1,7 +1,7 @@
 // Google Analytics, Google Ads and the Meta pixel (owner 2026-12-29: "we need google analytics, meta pixels and ad tracker").
 // They measure; they show no ads (an ad needs its own box in a page, and there is none). Nothing of theirs loads before "Accept".
 // The ids are public (they stand in every page's source), not keys. An empty id = that one is off; all empty = no cookie question.
-export const TRACKING = { ga: "", ads: "", meta: "" };
+export const TRACKING = { ga: "G-M964W103R4", ads: "", meta: "" };
 export const TRACKING_ON = Object.values(TRACKING).some(Boolean);
 
 const COOKIE = "golide-consent", DAYS = 180;

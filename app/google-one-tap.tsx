@@ -7,7 +7,7 @@ import { readConsent, TRACKING_ON } from "./tracking";
 // Google's own small box, "Continue as (their name)" (owner 2026-12-29): it comes up by itself for a visitor who is signed in to Google; one tap and the
 // account is open. The id is public (Google Cloud, Credentials, the Web client Supabase uses); empty = off. In Google Cloud that client must list
 // https://golidee.com under Authorized JavaScript origins.
-const CLIENT_ID = "";
+const CLIENT_ID = "1044241752428-nee6gv8uip6cjullfaotth9qg967h1sa.apps.googleusercontent.com";
 type Google = { accounts: { id: { initialize(o: Record<string, unknown>): void; prompt(): void; cancel(): void } } };
 const hex = async (v: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 
