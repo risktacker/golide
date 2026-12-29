@@ -220,3 +220,6 @@ export const PAIRS: [string, string][] = [["chatgpt", "claude"], ["claude", "gem
   ["elevenlabs", "murf"], ["claude-code", "cursor"], ["lovable", "bolt"], ["bolt", "v0"], ["replit", "lovable"],
   ["zapier", "make"], ["make", "n8n"], ["otter", "fireflies"], ["gamma", "beautiful-ai"], ["notion", "motion"], ["copilot-gh", "cursor"]];
 export const pairSlug = ([a, b]: [string, string]) => `${a}-vs-${b}`;
+
+/** The workflow a free account gets whole, prompts too, as the taste of Pro (owner 2026-12-29). */
+export const FREE_FLOW = "build-an-app-with-claude-code";

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { toolById, toolLink, type Step, type Workflow } from "./data";
+import { FREE_FLOW, toolById, toolLink, type Step, type Workflow } from "./data";
 import ToolLogo from "./logo";
 import r from "./run.module.css";
+import g from "../gate.module.css";
 
 const short = (n = "") => n.replace(/ \(.*/, "");
 
@@ -20,7 +21,7 @@ const filled = (t: string) => t.split(/(\[[^\]]+\])/).map((x, i) => (x.startsWit
 
 // Run a workflow: mark each step as you finish it (kept in this browser). `asks` = the steps that have a prompt, also when the prompt itself
 // was left out on the server because it is Pro: only those say so.
-export default function WorkflowRun({ w, asks, signedIn = false }: { w: Workflow; asks: number[]; signedIn?: boolean }) {
+export default function WorkflowRun({ w, asks, signedIn = false, gate }: { w: Workflow; asks: number[]; signedIn?: boolean; gate?: ReactNode }) {
   const key = `golide-run-${w.slug}`, all = w.steps.length;
   const [done, setDone] = useState<number[]>([]);
   useEffect(() => {
@@ -34,17 +35,10 @@ export default function WorkflowRun({ w, asks, signedIn = false }: { w: Workflow
   const unlock = signedIn ? "/checkout/pro" : `/login?returnTo=${encodeURIComponent("/checkout/pro")}`;
   const side = (s: Step, i: number) => {
     if (s.prompt) return <div className={r.side}><header><span>Paste this into {short(toolById(s.tool)?.name)}</span><CopyText text={s.prompt} /></header><pre>{filled(s.prompt)}</pre></div>;
-    if (asks.includes(i)) return <div className={r.side}><header>Prompt</header><p>This step comes with a prompt to paste into {short(toolById(s.tool)?.name)}. <a href={unlock}>Get it with Pro</a></p></div>;
+    if (asks.includes(i)) return <div className={r.side}><header>Prompt</header><p>This step comes with a prompt to paste into {short(toolById(s.tool)?.name)}. {w.slug === FREE_FLOW ? <a href={`/login?new=1&returnTo=${encodeURIComponent(`/workflows/${w.slug}`)}`}>Get it with a free account</a> : <a href={unlock}>Get it with Pro</a>}</p></div>;
     return s.tip ? <div className={r.side}><header>Good to know</header><p>{s.tip}</p></div> : null;
   };
-  return <>
-    <ol className={r.board} style={{ "--n": all, "--at": at } as CSSProperties}>
-      <li className={r.track} aria-hidden="true"><i style={{ transform: `scaleX(${at})` }} /><u style={{ left: `${at * 100}%` }} /></li>
-      {w.steps.map((s, i) => { const t = toolById(s.tool); return <li key={s.title} className={r.node}><a href={`#step-${i + 1}`} aria-current={i === first ? "step" : undefined}>{t && <ToolLogo tool={t} size="row" />}<b>{s.title}<small>{short(t?.name)}</small></b></a></li>; })}
-    </ol>
-    <p className={r.count} aria-live="polite"><span>{done.length === all ? "All steps done" : `${done.length} of ${all} steps done`}</span>{done.length > 0 && <button type="button" onClick={() => keep([])}>Start over</button>}</p>
-    <ol className={r.steps}>
-      {w.steps.map((s, i) => { const t = toolById(s.tool), on = done.includes(i);
+  const step = (s: Step, i: number) => { const t = toolById(s.tool), on = done.includes(i);
         return <li key={s.title} id={`step-${i + 1}`} className={`${r.step} ${on ? r.on : ""}`}>
           <div className={r.do}>
             <p className={r.by}>{t && <ToolLogo tool={t} size="row" />}<span>Step {i + 1} with {short(t?.name)}</span></p>
@@ -57,7 +51,15 @@ export default function WorkflowRun({ w, asks, signedIn = false }: { w: Workflow
             </div>
           </div>
           {side(s, i)}
-        </li>; })}
+        </li>; };
+  return <>
+    <ol className={r.board} style={{ "--n": all, "--at": at } as CSSProperties}>
+      <li className={r.track} aria-hidden="true"><i style={{ transform: `scaleX(${at})` }} /><u style={{ left: `${at * 100}%` }} /></li>
+      {w.steps.map((s, i) => { const t = toolById(s.tool); return <li key={s.title} className={r.node}><a href={`#step-${i + 1}`} aria-current={i === first ? "step" : undefined}>{t && <ToolLogo tool={t} size="row" />}<b>{s.title}<small>{short(t?.name)}</small></b></a></li>; })}
     </ol>
+    <p className={r.count} aria-live="polite"><span>{done.length === all ? "All steps done" : `${done.length} of ${all} steps done`}</span>{done.length > 0 && <button type="button" onClick={() => keep([])}>Start over</button>}</p>
+    <ol className={r.steps}>{w.steps.slice(0, gate ? 1 : all).map((s, i) => step(s, i))}</ol>
+    {/* a visitor opens step 1; the rest takes a free account */}
+    {gate && <div className={g.box} style={{ marginTop: 20 }}><div className={`golide-member ${g.shut}`} style={{ maxHeight: 340 }} inert><ol className={r.steps} start={2}>{w.steps.slice(1).map((s, i) => step(s, i + 1))}</ol></div>{gate}</div>}
   </>;
 }

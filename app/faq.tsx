@@ -13,7 +13,7 @@ export default function Faq({ items, title = "Questions" }: { items: QA[]; title
 }
 
 export const PRICING_FAQ: QA[] = [
-  { q: "What is free on GOLIDE?", a: "The AI tool directory with real prices, every comparison and guide, the steps of all 12 workflows and the 3D icon kit. You only need a free account to download the kit." },
+  { q: "What is free on GOLIDE?", a: "The AI tool directory with real prices, every comparison and guide, the steps of all 12 workflows and the 3D icon kit. A free account opens all of it, takes a few seconds and needs no card." },
   { q: "What do I get with Pro?", a: "The exact AI prompt for every workflow step, the 12 printable workflow packs, the 3D icon video pack and every new block and template as it ships. $7 a month." },
   { q: "What do I get with Premium?", a: "Everything in Pro, plus we set up one workflow in your own accounts every month, a commercial licence for every GOLIDE 3D asset and answers from Esiah within 24 hours. $19 a month." },
   { q: "How do I cancel?", a: "Cancel any time from the Whop receipt email or by emailing billing@golidee.com. You keep access until the end of the 30 days you paid for." },

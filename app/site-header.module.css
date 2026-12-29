@@ -23,12 +23,14 @@
 .icon:hover{border-color:var(--bar-gold)}
 .cta{display:inline-flex; align-items:center; gap:8px; flex:none; min-height:44px; padding:0 16px; border:1px solid var(--bar-line); border-radius:12px; color:var(--bar-text); font-size:13.5px; font-weight:500; text-decoration:none}
 .cta:hover{border-color:var(--bar-gold); color:var(--bar-gold)}
+.cta.gold{border-color:transparent; background:#e9c46a; color:#17130a; font-weight:600} .cta.gold:hover{filter:brightness(1.06); color:#17130a}
 .bar a:focus-visible,.bar button:focus-visible{outline:2px solid var(--bar-gold); outline-offset:2px}
 
 @media (max-width:900px){
   .bar{height:68px}
   .inner{gap:10px; width:calc(100% - 30px)}
-  .links,.cta{display:none}
+  .links,.cta:not(.gold){display:none}
+  .cta.gold{min-height:40px; padding:0 13px}
   .icon{margin-left:auto; width:42px; height:42px}
   .inner :global(.mobile-menu){margin-left:0}
 }

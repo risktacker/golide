@@ -10,6 +10,8 @@ import { PRICES_CHECKED, PROFILES, startingPrice } from "../../ai/profiles";
 import ToolLogo from "../../ai/logo";
 import { CompareButton, CompareTray, SaveButton, ShareButton } from "../../ai/library";
 import LeadCapture from "../../upsell";
+import Gate, { memberOnly } from "../../gate";
+import { getGolideUser } from "../../golide-auth";
 import styles from "../../ai/ai.module.css";
 
 // One tool in depth (owner 2026-12-10: "depth is value", the Futurepedia tool page as the model; every word is ours).
@@ -33,6 +35,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
   const p = t ? PROFILES[t.id] : undefined;
   if (!t || !p) notFound();
   const flows = WORKFLOWS.filter((w) => w.steps.some((s) => s.tool === t.id));
+  const member = await getGolideUser();
   const live = await partnerIds();      // approved affiliate tools: first among the alternatives, labelled
   const alts = partnersFirst(TOOLS.filter((x) => x.category === t.category && x.id !== t.id), live);
   const partners = [...new Set(flows.flatMap((w) => w.steps.map((s) => s.tool)))].filter((x) => x !== t.id).map(toolById).filter((x) => x !== undefined).slice(0, 6);
@@ -61,7 +64,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
     [`Where can I use ${t.name}?`, p.platforms.join(", ") + "."],
     ...(alts.length ? [[`What are the alternatives to ${t.name}?`, alts.slice(0, 4).map((a) => `${a.name} (${a.bestFor.toLowerCase()})`).join(", ") + "."] as [string, string]] : []),
   ];
-  const ld = [{ "@context": "https://schema.org", "@type": "SoftwareApplication", name: t.name, url: t.url, applicationCategory: t.category,
+  const ld = [{ "@context": "https://schema.org", "@type": "SoftwareApplication", ...memberOnly, name: t.name, url: t.url, applicationCategory: t.category,
     operatingSystem: p.platforms.join(", "), description: p.tagline,
     offers: plans.filter(([, price]) => /\d/.test(price)).slice(0, 4).map(([name, price]) => ({ "@type": "Offer", name, price: (price.match(/[\d.]+/) || ["0"])[0], priceCurrency: price.includes("€") ? "EUR" : "USD" })) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
@@ -99,6 +102,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
             </div>
           </section>
 
+          <Gate back={`/ai-tools/${t.id}`} title={`Read the full ${t.name} page`}>
           <section className={styles.panel}>
             <h2>What is {t.name}?</h2>
             <p>{t.does} It is at its best for {t.bestFor.toLowerCase()}, and people mostly use it to {p.uses.map((u) => u[0].toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p>
@@ -179,6 +183,8 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
             <ol className={styles.steps}>{howTo.map(([h, x]) => <li key={h}><div><h3>{h}</h3><p>{x}</p></div></li>)}</ol>
           </section>
 
+          </Gate>
+
           <section className={`${styles.panel} ${styles.faq}`}>
             <h2>Frequently asked questions</h2>
             {faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
@@ -201,7 +207,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </div>}
         </aside>
       </div>
-      <LeadCapture source={`ai-tools/${t.id}`} tool={t.id} />
+      {member && <LeadCapture source={`ai-tools/${t.id}`} tool={t.id} />}
     </div>
     <CompareTray />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />

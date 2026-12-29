@@ -16,7 +16,7 @@ export default function CookieChoice() {
     return () => { window.removeEventListener("golide-cookies", ask); window.clearTimeout(wait); };
   }, []);
   if (!open) return null;
-  const answer = (a: "yes" | "no") => { setOpen(false); saveConsent(a); };
+  const answer = (a: "yes" | "no") => { setOpen(false); saveConsent(a); window.dispatchEvent(new Event("golide-cookies-answered")); };
   return <section className={styles.card} role="region" aria-label="Cookies">
     <h2>Can we use cookies?</h2>
     <p>They show us which pages and ads bring people here. Google and Meta receive that too. Signing in works either way. <a href="/privacy#cookies">Read more</a></p>

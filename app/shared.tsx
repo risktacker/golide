@@ -6,6 +6,7 @@ import MobileNav from "./mobile-nav";
 import ScrollState from "./scroll-state";
 import CardGlow from "./card-glow";
 import { newTab } from "./new-tab";
+import StartFree from "./start-free";
 import ThemeToggle from "./theme-toggle";
 import { BrandLockup } from "./brand-mark";
 import headerStyles from "./site-header.module.css";
@@ -33,7 +34,7 @@ export function Header({ utility }: { utility?: ReactNode } = {}) {
       </nav>
       {utility}
       <ThemeToggle className={headerStyles.icon}/>
-      <a className={headerStyles.cta} href="https://golidee.com/pricing">Get Pro</a>
+      <StartFree className={headerStyles.cta} gold={headerStyles.gold}/>
       <MobileNav/>
     </div>
     <ScrollState/><CardGlow/>

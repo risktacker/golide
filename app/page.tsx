@@ -6,6 +6,7 @@ import { TOOLS, WORKFLOWS } from "./ai/data";
 import { Footer, Header } from "./shared";
 import { listPublishedProducts } from "./ventures/market-systems/market-data";
 import styles from "./home.module.css";
+import StartLine from "./start-line";
 import BlocksGrid from "./free/blocks-grid";
 import { loadBlocks } from "./free/blocks";
 import freeStyles from "./free/free.module.css";
@@ -84,6 +85,7 @@ export default async function Home() {
           <input name="q" type="search" placeholder="What do you want to do? e.g. edit video, write, build an app" aria-label="Search AI tools" />
           <button type="submit">Search</button>
         </form>
+        <p className={styles.heroFree}><StartLine /></p>
         <div className={styles.heroLinks}>
           <Link href="/workflows">Workflows</Link>
           <Link href="/compare">Compare tools</Link>

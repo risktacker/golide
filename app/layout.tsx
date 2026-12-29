@@ -5,6 +5,7 @@ import { EntrySplash } from "./golide-loader";
 import PageTracker from "./page-tracker";
 import ContactPanel from "./contact-panel";
 import CookieChoice from "./cookie-choice";
+import GoogleOneTap from "./google-one-tap";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://golidee.com"),
@@ -53,6 +54,7 @@ export default function RootLayout({
         {children}
         <ContactPanel/>
         <CookieChoice/>
+        <GoogleOneTap/>
       </body>
     </html>
   );

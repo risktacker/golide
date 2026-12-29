@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
-import { WORKFLOWS, minutes, toolById } from "../../ai/data";
+import { FREE_FLOW, WORKFLOWS, minutes, toolById } from "../../ai/data";
 import { PROFILES } from "../../ai/profiles";
 import AiHead from "../../ai/head";
 import ToolLogo from "../../ai/logo";
@@ -12,6 +12,7 @@ import WorkflowRun from "../../ai/workflow-run";
 import { SaveButton } from "../../ai/library";
 import GoclipNote from "../../ai/goclip-note";
 import LeadCapture from "../../upsell";
+import { GatePanel, memberOnly } from "../../gate";
 import { atLeast, getAccess } from "../../access";
 import f from "../../ai/front.module.css";
 import r from "../../ai/run.module.css";
@@ -34,10 +35,10 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
   if (!w) notFound();
   // Prompts are Pro (owner, 15 Dec). Strip them on the server so they never reach a free browser.
   const access = await getAccess();
-  const pro = atLeast(access.tier, "pro");
+  const pro = atLeast(access.tier, "pro") || (!!access.user && w.slug === FREE_FLOW);
   const shown = pro ? w : { ...w, steps: w.steps.map(({ prompt: _p, ...rest }) => rest) };
   const tools = [...new Set(w.steps.map((s) => s.tool))].map(toolById).filter((t) => t !== undefined);
-  const ld = { "@context": "https://schema.org", "@type": "HowTo", name: w.title, description: w.summary, totalTime: `PT${w.minutes}M`,
+  const ld = { "@context": "https://schema.org", "@type": "HowTo", ...memberOnly, name: w.title, description: w.summary, totalTime: `PT${w.minutes}M`,
     tool: tools.map((t) => ({ "@type": "HowToTool", name: t.name })),
     step: w.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.how })) };
   return <main className={`neo-site ${f.page}`}>
@@ -45,13 +46,13 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
     <div className="shell">
       <AiHead on="workflows" title={w.title} text={w.summary} facts={[minutes(w.minutes), `${w.steps.length} steps`, w.level, `For ${w.role === "Operations" ? "operations" : `${w.role.toLowerCase()}s`}`]}
         action={<SaveButton id={w.slug} kind="flow" label />} />
-      <WorkflowRun w={shown} asks={w.steps.flatMap((s, i) => (s.prompt ? [i] : []))} signedIn={!!access.user} />
+      <WorkflowRun w={shown} asks={w.steps.flatMap((s, i) => (s.prompt ? [i] : []))} signedIn={!!access.user} gate={access.user ? undefined : <GatePanel back={`/workflows/${w.slug}`} title={`Open the other ${w.steps.length - 1} steps`} />} />
       <h2 className={f.head}>Tools you use here</h2>
       <ul className={r.tools}>
         {tools.map((t) => <li key={t.id}><ToolLogo tool={t} size="row" /><div><h3><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h3><p>{PROFILES[t.id]?.tagline || t.does}</p></div></li>)}
       </ul>
       {w.slug === "long-video-to-shorts" && <GoclipNote />}
-      <LeadCapture source={`workflows/${w.slug}`} />
+      {access.user && <LeadCapture source={`workflows/${w.slug}`} />}
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     <Footer />

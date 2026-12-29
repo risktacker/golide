@@ -7,6 +7,8 @@ import AiHead from "../../ai/head";
 import CompareView, { PAIRS, pairSlug } from "../../ai/compare-view";
 import { toolById } from "../../ai/data";
 import LeadCapture from "../../upsell";
+import Gate from "../../gate";
+import { getGolideUser } from "../../golide-auth";
 import f from "../../ai/front.module.css";
 import styles from "../../ai/ai.module.css";
 
@@ -34,8 +36,8 @@ export default async function PairPage({ params }: { params: Promise<{ pair: str
       <AiHead on="compare" title={`${a?.name} vs ${b?.name}`}
         text={`Prices, plans, features, platforms, pros and cons side by side, so you can pick the right one for the job.`}
         action={<Link className={f.save} href={`/compare?t=${pr.join(",")}`}>Add a third tool</Link>} />
-      <CompareView ids={pr} />
-      <LeadCapture source={`compare/${pairSlug(pr)}`} />
+      <Gate back={`/compare/${pairSlug(pr)}`} title="See the full comparison" room={420}><CompareView ids={pr} /></Gate>
+      {await getGolideUser() && <LeadCapture source={`compare/${pairSlug(pr)}`} />}
     </div>
     <Footer />
   </main>;
