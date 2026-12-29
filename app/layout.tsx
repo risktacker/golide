@@ -5,6 +5,7 @@ import { EntrySplash } from "./golide-loader";
 import PageTracker from "./page-tracker";
 import ContactPanel from "./contact-panel";
 import CookieChoice from "./cookie-choice";
+import LibrarySync from "./library-sync";
 import GoogleOneTap from "./google-one-tap";
 
 export const metadata: Metadata = {
@@ -55,6 +56,7 @@ export default function RootLayout({
         <ContactPanel/>
         <CookieChoice/>
         <GoogleOneTap/>
+        <LibrarySync/>
       </body>
     </html>
   );

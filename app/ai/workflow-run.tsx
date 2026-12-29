@@ -25,12 +25,12 @@ export default function WorkflowRun({ w, asks, signedIn = false, gate }: { w: Wo
   const key = `golide-run-${w.slug}`, all = w.steps.length;
   const [done, setDone] = useState<number[]>([]);
   useEffect(() => {
-    let saved: number[] = [];
-    try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch { /* ignore */ }
-    const frame = requestAnimationFrame(() => setDone(Array.isArray(saved) ? saved.filter((x) => x < all) : []));
-    return () => cancelAnimationFrame(frame);
+    const load = () => { let saved: number[] = []; try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch { /* ignore */ } setDone(Array.isArray(saved) ? saved.filter((x) => x < all) : []); };
+    const frame = requestAnimationFrame(load);
+    window.addEventListener("golide-library", load);      // the account's own progress arrives (library-sync.tsx)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("golide-library", load); };
   }, [key, all]);
-  const keep = (next: number[]) => { setDone(next); try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* ignore */ } };
+  const keep = (next: number[]) => { setDone(next); try { localStorage.setItem(key, JSON.stringify(next)); window.dispatchEvent(new Event("golide-library")); } catch { /* ignore */ } };
   const first = w.steps.findIndex((_, i) => !done.includes(i)), at = (first < 0 ? all - 1 : first) / (all - 1);
   const unlock = signedIn ? "/checkout/pro" : `/login?returnTo=${encodeURIComponent("/checkout/pro")}`;
   const side = (s: Step, i: number) => {

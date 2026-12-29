@@ -15,7 +15,7 @@ function read(key: Key): string[] {
 }
 function write(key: Key, list: string[]) {
   try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* private mode: the button still works for this page */ }
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: { key, list } }));
+  window.dispatchEvent(new Event(EVENT));
 }
 export function useList(key: Key): [string[], (next: string[]) => void] {
   const [list, setList] = useState<string[]>([]);

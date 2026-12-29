@@ -20,6 +20,7 @@ const ROWS: [string, number][] = [
   ["Side-by-side comparisons and best-tool guides", 0],
   ["12 workflows: the steps and which tool for each step", 0],
   ["Free 3D icon kit download (needs a free account)", 0],
+  ["Saved tools and workflow progress on every device", 0],
   ["One full workflow with every prompt: build an app with Claude Code", 0],
   ["The exact AI prompt for every step of all 12 workflows", 1],
   ["12 printable workflow packs (steps, prompts, checklist)", 1],
