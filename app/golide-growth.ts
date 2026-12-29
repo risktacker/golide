@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { ADMIN_EMAILS } from "./golide-auth";
 
 // The money and lead layer (operating plan, 15 Dec 2026). Four small D1 tables, created on first use like golide-records:
 //   golide_leads       one row per email; every capture after the first updates it (source, tool, role, need).
@@ -133,6 +134,22 @@ export async function bumpLeadForClick(leadId: number, toolId: string) {
   await ensureTables();
   await env.DB.prepare("UPDATE golide_leads SET score = score + 3, tool = ?2, status = CASE WHEN status = 'new' THEN 'engaged' ELSE status END, updated_at = ?3 WHERE id = ?1")
     .bind(leadId, toolId, Date.now()).run();
+}
+
+/** The way from a visit to a sale between two moments (created_at in ms). */
+export async function getPath(from: number, to: number) {
+  await ensureTables();
+  // the owner's own accounts and test checkouts are not customers
+  const his = `lower(email) NOT IN (${[...ADMIN_EMAILS].map((e) => `'${e}'`).join(",")})`;
+  const n = (sql: string) => env.DB.prepare(sql).bind(from, to).first<{ n: number | null }>().then((r) => r?.n || 0, () => 0);
+  const [visits, accounts, checkouts, paid, cents] = await Promise.all([
+    n("SELECT COUNT(DISTINCT visitor) AS n FROM golide_events WHERE kind = 'view' AND created_at >= ?1 AND created_at < ?2"),
+    n(`SELECT COUNT(*) AS n FROM golide_users WHERE first_seen_at >= ?1 AND first_seen_at < ?2 AND ${his}`),
+    n(`SELECT COUNT(*) AS n FROM golide_orders WHERE created_at >= ?1 AND created_at < ?2 AND ${his}`),
+    n(`SELECT COUNT(*) AS n FROM golide_orders WHERE status = 'paid' AND paid_at >= ?1 AND paid_at < ?2 AND ${his}`),
+    n("SELECT SUM(amount_cents) AS n FROM golide_sales WHERE created_at >= ?1 AND created_at < ?2"),
+  ]);
+  return { visits, accounts, checkouts, paid, cents };
 }
 
 // Everything /admin/business shows.

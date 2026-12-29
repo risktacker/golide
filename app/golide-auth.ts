@@ -11,7 +11,7 @@ const AUTH_RETURN_COOKIE = "golide-auth-return-v1";
 const AUTH_ORIGIN_COOKIE = "golide-auth-origin-v1";
 const AUTH_VERIFIER_COOKIE = "golide-auth-verifier-v1";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
-const ADMIN_EMAILS = new Set(["esiahkapinga@gmail.com", "esiahsbusiness@gmail.com"]);
+export const ADMIN_EMAILS = new Set(["esiahkapinga@gmail.com", "esiahsbusiness@gmail.com"]);
 
 export function getSupabasePublicConfig() {
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
