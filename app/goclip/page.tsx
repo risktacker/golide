@@ -31,7 +31,7 @@ const FAQ: QA[] = [
   { q: "How long can one video be?", a: "Up to 3 hours. You pick the part to clip: up to 20 minutes at a time on Free, 60 on Starter, 90 on Pro. Only the part you pick uses your minutes." },
   { q: "What if a video fails?", a: "You get its minutes back by itself." },
   { q: "Do unused minutes expire?", a: "Minutes of a paid month stay for one more month. Extra minutes you buy never expire. Free minutes are given once and last 30 days." },
-  { q: "Is there a free plan?", a: "There are a few free spots, not a free plan. Each one gives 90 minutes of video once, no card needed. A spot is yours when you start your first video, and when they are taken you start on a paid plan." },
+  { q: "Is there a free plan?", a: `There are a few free spots, not a free plan. Each one gives ${GOCLIP_FREE_MINUTES} minutes of video once, no card needed. A spot is yours when you start your first video, and when they are taken you start on a paid plan.` },
   { q: "Which links can I paste?", a: "YouTube, TikTok, Instagram, Vimeo, Facebook and X. Pro also takes Twitch streams of up to 12 hours: you pick the part to clip. A video in your own Google Drive or Dropbox works too, when it is shared with anyone who has the link, and does not count as one of your links. Anything else: upload the file." },
   { q: "Which videos can I use?", a: "Your own, or videos you have permission to clip, for example from a clipping campaign. GoClip can check each clip against the campaign's rules before you post." },
   { q: "How long are my files kept?", a: "3 days, then they are deleted. You can delete everything yourself at any time." },

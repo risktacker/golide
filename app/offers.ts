@@ -11,7 +11,7 @@ export type Offer = {
 };
 
 /** GoClip's free start, minutes a person gets once while a free spot is open (owner 2026-12-28): the same number as PLANS.free in Studio (golide-content-engine worker/goclip-saas.js). */
-export const GOCLIP_FREE_MINUTES = 90;
+export const GOCLIP_FREE_MINUTES = 30;
 
 export const OFFERS: Offer[] = [
   { id: "pro", name: "GOLIDE Pro", lane: "membership", priceUsd: 7, interval: "month", entitlement: "pro",
