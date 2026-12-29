@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import styles from "./lead-capture.module.css";
+import { tell } from "./tracking";
 
 // The one email form used across the site (operating plan, step 3). One offer everywhere: all 12 AI workflow packs,
 // free. On success the browser holds the lead cookie and is sent to `next` (the packs, or the 3D kit download).
@@ -28,6 +29,7 @@ export default function LeadCapture({ source, tool = "", offer = "packs", title,
     const data = await response?.json().catch(() => null) as { ok?: boolean; error?: string } | null;
     if (!response?.ok || !data?.ok) { setState("error"); setError(data?.error || "That did not go through. Try again."); return; }
     setState("done");
+    tell("lead", { item: offer });
     window.location.href = goTo;
   }
 

@@ -7,6 +7,7 @@ import { offerById } from "../../offers";
 import { companyId, paymentsConfigured } from "../../golide-pay";
 import CheckoutForm from "../checkout-form";
 import { getGolideUser, loginPath } from "../../golide-auth";
+import { Tell } from "../../cookie-choice";
 import b from "../../biz.module.css";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ offer
   const monthly = o.interval === "month", after = o.lane === "service" ? "We reply within 24 hours with questions and a plan."
     : o.lane === "listing" ? "We write your page within 24 hours. You check it before it goes live."
     : o.lane === "goclip" ? "Your minutes are in GoClip straight away." : "It opens on your GOLIDE account straight away.";
-  return <main className={`neo-site ${b.page}`}><Header />
+  return <main className={`neo-site ${b.page}`}><Header /><Tell what="checkout" item={o.id} usd={o.priceUsd} />
     <section className={`shell ${b.buy}`}>
       <div>
         <Link className={b.back} href={o.lane === "goclip" ? "/goclip#plans" : o.lane === "listing" ? "/list-your-tool" : o.lane === "service" ? "/services#packages" : "/pricing"}>Back</Link>

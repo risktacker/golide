@@ -6,6 +6,7 @@ import { getOrder } from "../../golide-pay";
 import { offerById } from "../../offers";
 import r from "../../read.module.css";
 import b from "../../biz.module.css";
+import { Tell } from "../../cookie-choice";
 import Welcome from "./welcome";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
   // the owner may look at any product's welcome without buying it: /checkout/thanks?see=goclip-starter
   const shown = see && isAdminUser(user) ? offerById(see) : undefined;
   if (shown) return <main className={`neo-site ${b.page}`}><Header /><Welcome offer={shown} name={user?.displayName || ""} email={user?.email || ""} order="preview" /><Footer /></main>;
-  if (order && offer && paid && !failed) return <main className={`neo-site ${b.page}`}><Header /><Welcome offer={offer} name={mine ? user?.displayName || "" : ""} email={mine ? order.email : "your email"} order={order.id} /><Footer /></main>;
+  if (order && offer && paid && !failed) return <main className={`neo-site ${b.page}`}><Header /><Tell what="purchase" item={offer.id} usd={offer.priceUsd} once={order.id} /><Welcome offer={offer} name={mine ? user?.displayName || "" : ""} email={mine ? order.email : "your email"} order={order.id} /><Footer /></main>;
   return <main className={`neo-site ${r.page}`}><Header />
     {/* the webhook takes a few seconds: the page looks again by itself, 10 times at most */}
     {!failed && !!order && !paid && looked < 10 && <meta httpEquiv="refresh" content={`4;url=/checkout/thanks?order=${order.id}&look=${looked + 1}`} />}
