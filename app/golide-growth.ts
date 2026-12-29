@@ -135,6 +135,20 @@ export async function bumpLeadForClick(leadId: number, toolId: string) {
     .bind(leadId, toolId, Date.now()).run();
 }
 
+/** The way from a visit to a sale between two moments (created_at in ms). */
+export async function getPath(from: number, to: number) {
+  await ensureTables();
+  const n = (sql: string) => env.DB.prepare(sql).bind(from, to).first<{ n: number | null }>().then((r) => r?.n || 0, () => 0);
+  const [visits, accounts, checkouts, paid, cents] = await Promise.all([
+    n("SELECT COUNT(DISTINCT visitor) AS n FROM golide_events WHERE kind = 'view' AND created_at >= ?1 AND created_at < ?2"),
+    n("SELECT COUNT(*) AS n FROM golide_users WHERE first_seen_at >= ?1 AND first_seen_at < ?2"),
+    n("SELECT COUNT(*) AS n FROM golide_orders WHERE created_at >= ?1 AND created_at < ?2"),
+    n("SELECT COUNT(*) AS n FROM golide_orders WHERE status = 'paid' AND paid_at >= ?1 AND paid_at < ?2"),
+    n("SELECT SUM(amount_cents) AS n FROM golide_sales WHERE created_at >= ?1 AND created_at < ?2"),
+  ]);
+  return { visits, accounts, checkouts, paid, cents };
+}
+
 // Everything /admin/business shows.
 const DAY = "date(created_at / 1000, 'unixepoch', '+2 hours')";
 export async function getBusiness(days = 30) {
