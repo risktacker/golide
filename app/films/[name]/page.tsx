@@ -5,10 +5,9 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "../../shared";
 import styles from "../films.module.css";
 import Share from "./share";
-import { VIDEOS } from "../films";
 
 // A film's own page (owner 2026-12-23): what a founder opens from our email. Unlisted: reached only by its link, never indexed.
-// The 20-second film is a sample (owner 2026-12-27): watch only, no download and no caption, then what they can buy. A full video keeps its download.
+// The 20-second film is a sample (owner 2026-12-27): watch only, no download and no caption, then how to ask for the real one, with no price (owner 2026-12-30: the price comes when they write back). A full video keeps its download.
 // The engine writes films/<name>.json, .mp4 and .jpg to golide-paid, so a new film needs no deploy here.
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ name: string }> };
@@ -54,8 +53,7 @@ export default async function FilmPage({ params }: Props) {
       {full ? <Share name={name} caption={captionOf(f)} details={details} captions={f.captions} /> : <div className={styles.ask}>
         <h2>The real video has a voice</h2>
         <p>It explains your product to people who have never heard of it, in your colours, on your own screens. AI voice, music and sound effects included.</p>
-        <dl className={styles.prices}>{VIDEOS.map((v) => <div key={v.name}><dt>{v.name}<span>{v.length}</span></dt><dd>${v.priceUsd}</dd></div>)}</dl>
-        <p>You pay by card before we start, watch it on a private page and get one round of changes. Then the download opens. If we do not deliver by the day we agree, you get all your money back.</p>
+        <p>Tell us what you want it to show and how long you are thinking, and we can talk about the price from there. You watch it on a private page and get one round of changes before it is final.</p>
         <a className={styles.primary} href={mail}><Mail size={17} aria-hidden="true" /> Get the video</a>
         <p className={styles.note}>It goes straight to Esiah, the founder, and he answers you himself: <a href={mail}>esiah@golidee.com</a></p>
       </div>}
