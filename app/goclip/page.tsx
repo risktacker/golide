@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const FAQ: QA[] = [
   { q: "How many clips do I get?", a: "As many good moments as the video holds: about 10 from 15 minutes, about 20 from 40 minutes. You pay for the minutes you put in, never for the clips that come out." },
   { q: "What does a minute count?", a: "One minute of the long video you put in. Clip 10 minutes of it and you use 10 minutes, whether 4 clips come out or 8." },
-  { q: "What does the edit do?", a: "Zooms on the strong words, big captions, and motion graphics on what is said: prices and numbers, lists, comparisons, the logos and photos of the things you name. Your own footage and voice stay." },
+  { q: "What does the edit do?", a: "Zooms on the strong words, big captions, and motion graphics on what is said: prices and numbers, lists, comparisons, the logos and photos of the things you name. You stay on screen while they play, and you can change the caption style on a finished clip." },
   { q: "Can I change an edit?", a: "Yes. Pick another look for the graphics, set your own caption colour and logo, or use the plain cut. The version before is kept, so you can go back. On Pro you can also swap or take out one graphic, or put your own picture in its place." },
   { q: "How long can one video be?", a: "Up to 3 hours. You pick the part to clip: up to 20 minutes at a time on Free, 60 on Starter, 90 on Pro. Only the part you pick uses your minutes." },
   { q: "What if a video fails?", a: "You get its minutes back by itself." },
@@ -44,9 +44,9 @@ const LONGEST: Record<string, string> = { free: "20 minutes, 1\u00a0GB", "goclip
 const LINKS: Record<string, number> = { free: 2, "goclip-starter": 15, "goclip-pro": 30 };
 // What each plan's edit has (golide-content-engine remotion/library/catalog.json: 11, 21 and 32 shots)
 const EDIT: Record<string, string[]> = {
-  free: ["11 graphic styles"],
-  "goclip-starter": ["21 graphic styles"],
-  "goclip-pro": ["All 32 graphic styles, in your colour with your logo", "Pro captions and glow", "Follows whoever is talking, two frames in one", "Swap a graphic or add your own pictures", "A second version of your 2 best clips"],
+  free: ["You stay on screen with every graphic", "11 graphic styles", "2 caption styles, any colour"],
+  "goclip-starter": ["Follows whoever is talking", "21 graphic styles", "4 caption styles, any colour"],
+  "goclip-pro": ["Follows whoever is talking, with the other person or the screen below", "All 32 graphic styles, in your colour with your logo", "All 7 caption styles, any colour", "Swap a graphic or add your own pictures", "A second version of your 2 best clips"],
 };
 const SOCIAL: Record<string, string> = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok" };
 
