@@ -50,10 +50,14 @@ type Studio = { opened(): Promise<string>; due(): Promise<{ id: string; email: s
 export async function queueGoclip(env: { DB: D1Database; GOCLIP_MAIL?: Studio }) {
   if (!env.GOCLIP_MAIL) return 0;
   const due = await env.GOCLIP_MAIL.due(), now = Date.now(), opened = Date.parse(await env.GOCLIP_MAIL.opened());
+  // before it opens, whoever leaves an email or signs up for GoClip hears at once that he is on the list (owner 2026-12-31: "no email was received, not even the sign up email")
+  if (Number.isNaN(opened) && now < Date.parse("2027-01-01T00:00:00+02:00")) await env.DB.prepare(`INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at)
+    SELECT l.email, 'goclip-listed', json_object('name', l.name, 'plan', 'free', 'account', l.first_source LIKE 'signup/%'), ?1, ?1 FROM golide_leads l WHERE l.offer = 'goclip' AND COALESCE(l.status, '') <> 'unsubscribed'
+      AND NOT EXISTS (SELECT 1 FROM golide_outbox o WHERE o.to_email = l.email AND o.template IN ('goclip-listed', 'goclip-welcome'))`).bind(now).run();
   // the waiting list hears it the moment GoClip opens (1 January 2027, 00:00 in Lusaka)
   if (now - opened < 2 * 86400000) await env.DB.prepare(`INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at)
-    SELECT l.email, 'goclip-live', json_object('name', l.name, 'plan', 'free'), ?1, ?1 FROM golide_leads l WHERE l.offer = 'goclip' AND l.first_source NOT LIKE 'signup/%' AND COALESCE(l.status, '') <> 'unsubscribed'
-      AND l.created_at < ?2 AND NOT EXISTS (SELECT 1 FROM golide_outbox o WHERE o.to_email = l.email AND o.template = 'goclip-live')`).bind(now, opened).run();
+    SELECT l.email, 'goclip-live', json_object('name', l.name, 'plan', 'free'), ?1, ?1 FROM golide_leads l WHERE l.offer = 'goclip' AND COALESCE(l.status, '') <> 'unsubscribed'
+      AND l.created_at < ?2 AND NOT EXISTS (SELECT 1 FROM golide_outbox o WHERE o.to_email = l.email AND o.template IN ('goclip-live', 'goclip-welcome'))`).bind(now, opened).run();
   if (!due.length) return 0;
   await env.DB.batch(due.map((m) => env.DB.prepare(`INSERT INTO golide_outbox (to_email, template, payload, send_after, created_at)
     SELECT ?1, ?2, ?3, ?4, ?4 WHERE NOT EXISTS (SELECT 1 FROM golide_outbox WHERE to_email = ?1 AND template = ?2 AND (json_extract(payload, '$.id') = ?5 OR ?2 = 'goclip-live'))`)

@@ -22,7 +22,7 @@ function plans(plan: string, title: string, pack: boolean) {
     (pack ? small(`Only need a few? <a href="${SITE}/checkout/${hundred.id}" style="color:#8a6410">100 more minutes for $${hundred.priceUsd}</a>, once. They never expire.`) : "");
 }
 
-export type GoclipMail = { name?: string; plan?: string; left?: number; used?: number; month?: number };
+export type GoclipMail = { account?: number; name?: string; plan?: string; left?: number; used?: number; month?: number };
 export function goclipMail(template: string, d: GoclipMail): { subject: string; body: string } | null {
   const first = firstName(d.name), hi = first ? `, ${first}` : "", plan = ["starter", "pro"].includes(String(d.plan)) ? String(d.plan) : "free", month = Number(d.month) || GOCLIP_FREE_MINUTES, left = Math.max(0, Math.round(Number(d.left) || 0));
   const spot = plan === "free" ? " There are only a few free spots, and one is yours when you start your first video." : "";
@@ -30,6 +30,9 @@ export function goclipMail(template: string, d: GoclipMail): { subject: string; 
     case "goclip-welcome": return { subject: `Welcome to GoClip${hi}. Your ${month} minutes are ready`, body:
       h(`Welcome to GoClip${hi}.`) + p(`${month} minutes are ready to use. Paste a link or upload a video, pick the part you want, and your clips come back edited, with captions.${spot}`) +
       btn(APP, "Make your first clips") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") + plans(plan, "When you need more", false) };
+    case "goclip-listed": return { subject: `You are on the GoClip list${hi}`, body:
+      h(`You are on the list${hi}.`) + p(`${d.account ? "Your GOLIDE account is ready too. " : ""}GoClip opens on 1 January 2027, and we email you the moment it does. The first people in get ${month} minutes free, once, with no card.`) +
+      p("Have a long video ready: a podcast, a talk or a stream. You upload it, and it comes back as short clips, edited, with captions.") + btn(`${SITE}/goclip`, "See what it makes") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") };
     case "goclip-live": return { subject: `GoClip is open${hi}`, body:
       h("GoClip is open.") + p(`You asked to hear it first${hi}. ${plan === "free" ? `The first people in get ${month} minutes free, once, with no card. The spot is yours when you start your first video.` : `Your ${month} minutes are ready.`} Paste a link or upload a video and your clips come back edited, with captions.`) +
       btn(APP, "Make your first clips") + FAN + small("Clips made by GoClip, cut from videos by Marques Brownlee.") + plans(plan, "When you need more", false) };

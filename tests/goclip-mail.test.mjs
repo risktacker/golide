@@ -34,9 +34,11 @@ test("a full day: receipts still go, the rest waits; unsubscribed gets nothing",
 });
 test("the waiting list hears that GoClip is open, once, and nobody before it is", async () => {
   sent.length = 0; due.length = 0; raw.prepare("INSERT INTO golide_leads (email,status,name,offer,first_source,created_at) VALUES ('w@test','','Wena','goclip','goclip',5), ('s@test','','Sam','goclip','signup/google',5), ('u@test','unsubscribed','','goclip','goclip',5)").run();
-  await m.queueGoclip(env); await m.drainOutbox(env); assert.equal(sent.length, 0);
+  const real = Date.now; Date.now = () => Date.parse("2026-12-31T10:00:00+02:00");      // before it opens: he is told at once that he is on the list, once
+  await m.queueGoclip(env); await m.queueGoclip(env); await m.drainOutbox(env); Date.now = real;
+  assert.deepEqual(sent.map((s) => s.to[0]).sort(), ["s@test", "w@test"]); assert.match(sent.find((s) => s.to[0] === "s@test").html, /account is ready/); assert.doesNotMatch(sent.find((s) => s.to[0] === "w@test").html, /account is ready/); sent.length = 0;
   opened = new Date().toISOString(); await m.queueGoclip(env); await m.queueGoclip(env); await m.drainOutbox(env);
-  assert.deepEqual(sent.map((s) => [s.to[0], s.subject]), [["w@test", "GoClip is open, Wena"]]);
+  assert.deepEqual(sent.map((s) => [s.to[0], s.subject]).sort(), [["s@test", "GoClip is open, Sam"], ["w@test", "GoClip is open, Wena"]]);
 });
 
 test("two senders in the same second send one email", async () => {
