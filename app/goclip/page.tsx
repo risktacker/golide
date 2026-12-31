@@ -73,7 +73,7 @@ export default async function GoClip({ searchParams }: { searchParams: Promise<{
       {/* the film says GoClip is coming: it leaves by itself the day the switch is on open */}
       {mode !== "open" && <video className={styles.how} src="/films/goclip-full.mp4" poster="/films/goclip-full.jpg" controls playsInline preload="none" />}
       <ol className={styles.steps}>
-        <li><b>{links ? "Paste a link or upload" : "Upload your video"}</b><span>Clipping for a campaign? Add its rules and every clip is checked against them.</span></li>
+        <li><b>{links ? "Upload your video, or paste a link" : "Upload your video"}</b><span>Clipping for a campaign? Add its rules and every clip is checked against them.</span></li>
         <li><b>Get scored clips</b><span>Each with a title, a description and hashtags ready to copy.</span></li>
         <li><b>Download and post</b><span>Change a clip&apos;s look, caption colour or logo first if you want.</span></li>
       </ol>
