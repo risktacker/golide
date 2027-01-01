@@ -43,7 +43,7 @@ export default function ToolsBrowser({ partners = [] }: { partners?: string[] })
       <h2>{hub ? <Link href={`/best/${hub.slug}`} title={hub.title}>{c}</Link> : c}</h2>
       <ul>{tools.map((t) => { const from = startingPrice(PROFILES[t.id]), priced = /\d/.test(from) && from !== "$0"; return <li key={t.id} id={t.id} className={f.tool}>
         <ToolLogo tool={t} size="row" />
-        <div><h3><Link href={`/ai-tools/${t.id}`}>{t.name.replace(/ \(.*/, "")}<span>{/ \(.*/.exec(t.name)?.[0]}</span></Link>{partners.includes(t.id) && <em>Partner</em>}</h3><p>{t.bestFor}</p></div>
+        <div><h3><Link href={`/ai-tools/${t.id}`}>{t.name.replace(/ \(.*/, "")}<span>{/ \(.*/.exec(t.name)?.[0]}</span></Link>{t.ours ? <em>Made by us</em> : partners.includes(t.id) && <em>Partner</em>}</h3><p>{t.bestFor}</p></div>
         <p className={f.cost}>{priced ? from : "Free"}{t.free && priced && <small>or free</small>}</p>
         <div className={f.acts}><CompareButton id={t.id} bare /><SaveButton id={t.id} bare /><a href={toolLink(t, "ai-tools")} target="_blank" rel="sponsored nofollow noopener" aria-label={`Open ${t.name}`} title={`Open ${t.name}`}><ArrowUpRight size={17} aria-hidden="true" /></a></div>
       </li>; })}</ul></section>; })}</div>

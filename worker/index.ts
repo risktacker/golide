@@ -111,6 +111,8 @@ const worker = {
       return Response.redirect(new URL(/^[a-z0-9-]{1,60}$/.test(id) ? `/free/${id}` : "/free", request.url), 308);
     }
 
+    if (/^\/ai-tools\/opusclip\/?$/.test(url.pathname)) return Response.redirect("https://golidee.com/ai-tools/goclip", 301);      // GoClip took its place (owner 1 Jan 2027)
+
     if (!marketplaceHost && ["/studio", "/studio/", "/content-engine", "/content-engine/"].includes(url.pathname)) {
       return Response.redirect("https://studio.golidee.com/", 308);
     }

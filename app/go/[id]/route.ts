@@ -19,7 +19,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const tool = toolById(id);
   const url = new URL(request.url);
-  if (!tool) return Response.redirect(new URL("/ai-tools", url), 302);
+  if (!tool) {        // a tool we no longer list (OpusClip, owner 1 Jan 2027): a partner link already shared still goes there
+    const old = /^[a-z0-9-]{1,40}$/.test(id) ? await affiliateUrl(id).catch(() => null) : null;
+    return old ? new Response(null, { status: 302, headers: { location: old, "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } }) : Response.redirect(new URL("/ai-tools", url), 302);
+  }
 
   const target = (await affiliateUrl(tool.id).catch(() => null)) || tool.ref || tool.url;
   const ua = request.headers.get("user-agent") || "";

@@ -10,7 +10,7 @@ export const profileOf = (id: string): Profile | undefined => PROFILES[id];
 
 // The real logo of a tool: the site's own icon, served by Google's favicon service (the page shows a letter behind it,
 // so a missing icon never leaves a hole).
-export const logoOf = (t: Tool) => `https://www.google.com/s2/favicons?domain=${new URL(t.url).hostname}&sz=128`;
+export const logoOf = (t: Tool) => t.ours ? "/brand/favicon.png" : `https://www.google.com/s2/favicons?domain=${new URL(t.url).hostname}&sz=128`;
 
 // "from $20/mo" or "Free": the cheapest paid plan, else free.
 export function startingPrice(p: Profile | undefined): string {

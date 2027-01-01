@@ -6,6 +6,7 @@
 export type Tool = {
   id: string; name: string; url: string; ref?: string;
   category: Category; does: string; bestFor: string; free: boolean;
+  ours?: boolean;      // made by GOLIDE: said so wherever it stands beside other tools
 };
 export type Category = "Chat & research" | "Writing" | "Images & design" | "Video" | "Voice & audio" | "Building & code"
   | "Automation" | "Productivity" | "Presentations";
@@ -33,8 +34,9 @@ export const TOOLS: Tool[] = [
     does: "A video editor for phone and desktop with auto captions, templates and quick cuts for Shorts and Reels.", bestFor: "Short vertical videos" },
   { id: "descript", name: "Descript", url: "https://www.descript.com", category: "Video", free: true,
     does: "Edit video and podcasts by editing the transcript, like a document.", bestFor: "Talking videos and podcasts" },
-  { id: "opusclip", name: "OpusClip", url: "https://www.opus.pro", category: "Video", free: true,
-    does: "Finds the strongest moments in a long video and cuts them into captioned Shorts.", bestFor: "Turning long videos into clips" },
+  // owner 1 Jan 2027: GoClip is open and takes OpusClip's place. /go/opusclip still works (app/go), the links already shared keep earning
+  { id: "goclip", name: "GoClip", url: "https://golidee.com/goclip", category: "Video", free: false, ours: true,
+    does: "Finds the strongest moments in a long video, cuts them to vertical and edits every clip with captions and motion graphics.", bestFor: "Long videos into clips that are already edited" },
   { id: "runway", name: "Runway", url: "https://runwayml.com", category: "Video", free: true,
     does: "Generates and edits video with AI: new shots from text or images, and effects on your own footage.", bestFor: "AI video shots and effects" },
   { id: "heygen", name: "HeyGen", url: "https://www.heygen.com", category: "Video", free: true,
@@ -118,9 +120,9 @@ export const WORKFLOWS: Workflow[] = [
   { slug: "long-video-to-shorts", title: "Turn one long video into ten Shorts", role: "Creator", minutes: 45, level: "Beginner",
     summary: "Cut the best moments of a long video into vertical clips with captions for Shorts, Reels and TikTok.",
     outcome: "A week of Shorts from one video", steps: [
-      { title: "Find the clips", tool: "opusclip", how: "Upload the long video and let it suggest the strongest 30-60 second moments.", tip: "Pick clips that make sense with no context; viewers on Shorts never saw the long video." },
+      { title: "Find the clips", tool: "goclip", how: "Upload the long video or paste its Google Drive link. GoClip picks the strongest moments and gives them back vertical, with captions and motion graphics.", tip: "Pick clips that make sense with no context; viewers on Shorts never saw the long video." },
       { title: "Check each hook", tool: "claude", how: "Paste each clip's first line and ask for a sharper opening line that matches what is said.", tip: "The first two seconds decide the view. Start with the result, not the setup.", prompt: "Here is the first line of a Short: [line]. Write 5 sharper openings that promise the same payoff in under 10 words." },
-      { title: "Polish and caption", tool: "capcut", how: "Reframe to 9:16, fix captions and add the new hook as on-screen text.", tip: "Keep captions in the middle third so the app's buttons never cover them." },
+      { title: "Add the hook", tool: "capcut", how: "Add the new hook as on-screen text and trim anything you do not want. The captions are already on the clip.", tip: "Keep captions in the middle third so the app's buttons never cover them." },
       { title: "Plan the posting", tool: "notion", how: "Put each clip on a board with its caption, platform and date.", tip: "Post the strongest clip first; it brings viewers for the rest." },
     ] },
   { slug: "research-report-with-sources", title: "Research a topic and write a sourced report", role: "Student", minutes: 60, level: "Beginner",

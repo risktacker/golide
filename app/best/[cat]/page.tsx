@@ -6,7 +6,6 @@ import { Footer, Header } from "../../shared";
 import { PAIRS, TOOLS, WORKFLOWS, pairSlug, partnersFirst, toolLink } from "../../ai/data";
 import { partnerIds } from "../../golide-growth";
 import { PROFILES, PRICES_CHECKED, startingPrice } from "../../ai/profiles";
-import GoclipNote from "../../ai/goclip-note";
 import LeadCapture from "../../upsell";
 import { HUBS, hubBySlug, inHub } from "../hubs";
 import Gate, { memberOnly } from "../../gate";
@@ -36,7 +35,7 @@ export default async function Hub({ params }: { params: Promise<{ cat: string }>
   const flows = WORKFLOWS.filter((w) => w.steps.some((s) => ids.has(s.tool)));
   const member = await getGolideUser(), OPEN = 3; // the first 3 picks are open
   const pick = (t: (typeof tools)[number]) => { const p = PROFILES[t.id]; const from = startingPrice(p); return <li key={t.id}>
-          <h2 style={{ margin: "0 0 4px" }}><Link href={`/ai-tools/${t.id}`}>{t.name}</Link>{partners.includes(t.id) && <span className={`${styles.pill} ${styles.gold}`} style={{ marginLeft: 10, verticalAlign: "middle" }}>Partner</span>}</h2>
+          <h2 style={{ margin: "0 0 4px" }}><Link href={`/ai-tools/${t.id}`}>{t.name}</Link>{(t.ours || partners.includes(t.id)) && <span className={`${styles.pill} ${styles.gold}`} style={{ marginLeft: 10, verticalAlign: "middle" }}>{t.ours ? "Made by us" : "Partner"}</span>}</h2>
           <p style={{ margin: "0 0 6px", opacity: .8 }}>{p?.tagline || t.does}{from ? ` · ${p?.pricing.model}, from ${from}` : ""}</p>
           {p && <p style={{ margin: "0 0 6px" }}><b>Best for:</b> {p.pros.slice(0, 2).join("; ")}. <b>Watch out:</b> {p.cons[0]}</p>}
           <a className={styles.btn} href={toolLink(t, `best/${h.slug}`)} target="_blank" rel="sponsored nofollow noopener">Try {t.name}</a>
@@ -51,11 +50,10 @@ export default async function Hub({ params }: { params: Promise<{ cat: string }>
         {tools.slice(0, OPEN).map(pick)}
       </ol>
       {tools.length > OPEN && <Gate back={`/best/${h.slug}`} title={`See the other ${tools.length - OPEN} picks`}><ol start={OPEN + 1} style={{ display: "grid", gap: 22, paddingLeft: 20 }}>{tools.slice(OPEN).map(pick)}</ol></Gate>}
-      {h.slug === "ai-video-tools" && <GoclipNote />}
       {pairs.length > 0 && <><h2>Head to head</h2><ul>{pairs.map((p) => <li key={pairSlug(p)}><Link href={`/compare/${pairSlug(p)}`}>{p.map((id) => TOOLS.find((t) => t.id === id)?.name).join(" vs ")}</Link></li>)}</ul></>}
       {flows.length > 0 && <><h2>Workflows that use these tools</h2><ul>{flows.map((w) => <li key={w.slug}><Link href={`/workflows/${w.slug}`}>{w.title}</Link></li>)}</ul></>}
       {member && <LeadCapture source={`best/${h.slug}`} />}
-      <p style={{ opacity: .6, fontSize: ".9rem" }}>Some links are affiliate links, and tools marked Partner are listed first. <Link href="/affiliate-disclosure">How we earn money</Link>.</p>
+      <p style={{ opacity: .6, fontSize: ".9rem" }}>Some links are affiliate links, and tools marked Partner are listed first. A tool marked Made by us is our own. <Link href="/affiliate-disclosure">How we earn money</Link>.</p>
     </article>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     <Footer /></main>;

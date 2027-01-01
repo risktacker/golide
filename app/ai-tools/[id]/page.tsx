@@ -83,6 +83,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
                 <h1>{t.name}</h1>
                 <p className={styles.tagline}>{p.tagline}</p>
                 <div className={styles.pills}>
+                  {t.ours && <span className={`${styles.pill} ${styles.gold}`}>Made by GOLIDE</span>}
                   {live.includes(t.id) && <Link href="/affiliate-disclosure" className={`${styles.pill} ${styles.gold}`}>Partner</Link>}
                   <span className={styles.pill}>{t.category}</span>
                   <span className={styles.pill}>{p.pricing.model}</span>
@@ -202,7 +203,7 @@ export default async function ToolPage({ params }: { params: Promise<{ id: strin
           </div>
           {alts.length > 0 && <div className={styles.sideCard}>
             <h3>Alternatives</h3>
-            {alts.slice(0, 5).map((a) => <Link key={a.id} className={styles.alt} href={`/ai-tools/${a.id}`}><ToolLogo tool={a} /><span>{a.name}<small>{live.includes(a.id) ? "Partner · " : ""}{startingPrice(PROFILES[a.id]) === "$0" ? "Free" : `from ${startingPrice(PROFILES[a.id])}`}</small></span></Link>)}
+            {alts.slice(0, 5).map((a) => <Link key={a.id} className={styles.alt} href={`/ai-tools/${a.id}`}><ToolLogo tool={a} /><span>{a.name}<small>{a.ours ? "Made by us · " : live.includes(a.id) ? "Partner · " : ""}{startingPrice(PROFILES[a.id]) === "$0" ? "Free" : `from ${startingPrice(PROFILES[a.id])}`}</small></span></Link>)}
             <Link className={styles.ghost} href={`/compare?t=${[t.id, ...alts.slice(0, 2).map((a) => a.id)].join(",")}`}>Compare {t.name} with these</Link>
           </div>}
         </aside>

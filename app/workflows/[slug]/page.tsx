@@ -10,7 +10,6 @@ import ToolLogo from "../../ai/logo";
 import WorkflowRun from "../../ai/workflow-run";
 
 import { SaveButton } from "../../ai/library";
-import GoclipNote from "../../ai/goclip-note";
 import LeadCapture from "../../upsell";
 import { GatePanel, memberOnly } from "../../gate";
 import { atLeast, getAccess } from "../../access";
@@ -51,7 +50,6 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
       <ul className={r.tools}>
         {tools.map((t) => <li key={t.id}><ToolLogo tool={t} size="row" /><div><h3><Link href={`/ai-tools/${t.id}`}>{t.name}</Link></h3><p>{PROFILES[t.id]?.tagline || t.does}</p></div></li>)}
       </ul>
-      {w.slug === "long-video-to-shorts" && <GoclipNote />}
       {access.user && <LeadCapture source={`workflows/${w.slug}`} />}
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
